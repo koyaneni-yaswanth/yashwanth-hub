@@ -1,6 +1,7 @@
-import React from 'react';
-import { Mic, Plus, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Mic, MicOff, Plus, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import type { Area, Priority } from '../../types';
+import { VoiceCompanionController, getVoiceCapabilities } from '../../services/voiceCompanionService';
 
 interface HudAiCaptureBarProps {
   isOpen: boolean;
@@ -44,6 +45,40 @@ export const HudAiCaptureBar: React.FC<HudAiCaptureBarProps> = ({
   onSendToAI,
   onOpenQuickCapture,
 }) => {
+  const [micActive, setMicActive] = useState(false);
+  const voiceRef = useRef<VoiceCompanionController | null>(null);
+  const voiceCaps = useMemo(() => getVoiceCapabilities(), []);
+
+  useEffect(() => {
+    return () => {
+      voiceRef.current?.dispose();
+    };
+  }, []);
+
+  const toggleVoice = useCallback(() => {
+    if (!voiceCaps.sttSupported) {
+      onOpenQuickCapture?.();
+      return;
+    }
+    if (!voiceRef.current) {
+      voiceRef.current = new VoiceCompanionController({
+        onInterimTranscript: (text: string) => {
+          if (text.trim()) onQuickTextChange(text);
+        },
+        onFinalTranscript: (text: string) => {
+          const clean = text.trim();
+          if (clean) onQuickTextChange(clean);
+        },
+        onListeningChange: (listening: boolean) => setMicActive(listening),
+      });
+    }
+    if (micActive) {
+      voiceRef.current.stopListening();
+    } else {
+      void voiceRef.current.startListening();
+    }
+  }, [micActive, onOpenQuickCapture, onQuickTextChange, voiceCaps.sttSupported]);
+
   if (!isOpen) return null;
 
   return (
@@ -65,19 +100,23 @@ export const HudAiCaptureBar: React.FC<HudAiCaptureBarProps> = ({
             value={quickText}
             onChange={(e) => onQuickTextChange(e.target.value)}
             aria-label="Add a task, capture a thought, or ask AI"
-            placeholder="Ask Jarvis AI, add a task, or dictate a thought..."
-            className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[rgba(5,7,13,0.7)] border border-[rgba(59,232,255,0.2)] focus:border-[#3BE8FF] text-[#E6F1FF] text-sm focus:outline-none placeholder:text-[#7A8BA6]"
+            placeholder={micActive ? 'Listening… speak your thought or command' : 'Ask Jarvis AI, add a task, or dictate a thought...'}
+            className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[rgba(13,16,20,0.85)] border border-[rgba(226,164,91,0.28)] focus:border-[#e2a45b] text-[#f5f3ec] text-sm focus:outline-none placeholder:text-[#96a4b3]"
           />
 
-          {onOpenQuickCapture && (
+          {(voiceCaps.sttSupported || onOpenQuickCapture) && (
             <button
               type="button"
-              onClick={onOpenQuickCapture}
-              title="Voice & Smart Capture (Ctrl+Q)"
-              aria-label="Voice Capture"
-              className="p-2 rounded-xl bg-white/5 border border-white/10 text-[#7A8BA6] hover:text-[#3BE8FF] hover:border-[#3BE8FF]/40 transition-colors cursor-pointer flex-none"
+              onClick={toggleVoice}
+              title={micActive ? 'Stop voice dictation' : voiceCaps.sttSupported ? 'Voice dictation' : 'Voice & Smart Capture (Ctrl+Q)'}
+              aria-label={micActive ? 'Stop voice dictation' : 'Voice Capture'}
+              className={`p-2 rounded-xl border transition-colors cursor-pointer flex-none ${
+                micActive
+                  ? 'border-emerald-400/50 bg-emerald-400/15 text-emerald-300 animate-pulse'
+                  : 'bg-white/5 border-white/10 text-[#96a4b3] hover:text-[#e2a45b] hover:border-[#e2a45b]/40'
+              }`}
             >
-              <Mic className="w-4 h-4" />
+              {micActive ? <Mic className="w-4 h-4" /> : voiceCaps.sttSupported ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
             </button>
           )}
 

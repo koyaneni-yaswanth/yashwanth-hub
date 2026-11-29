@@ -348,34 +348,34 @@ export const UniversePage: React.FC<UniversePageProps> = ({ onNavigate }) => {
 
   return (
     <div
-      className="relative w-full h-[calc(100vh-3.5rem)] min-h-[600px] overflow-hidden bg-[#050608] text-[#F5F3EF] select-none"
+      className="relative w-full h-[calc(100vh-3.5rem)] min-h-[600px] overflow-hidden bg-[#0d1014] text-[#f5f3ec] select-none"
       data-testid="digital-universe-root"
     >
       {/* Ultra-Clean Floating Top Studio Header (>90% Pure 3D Viewport, clears left w-16 sidebar) */}
       <header className="pointer-events-none fixed top-14 left-0 md:left-16 right-0 z-20 flex items-center justify-between px-4 sm:px-6 pt-3">
-        <div className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#080B12]/78 backdrop-blur-md border border-white/10 shadow-lg">
+        <div className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#11161d]/92 backdrop-blur-md border border-white/12 shadow-lg">
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-200 hover:text-[#C6A46B] cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#f5f3ec] hover:text-[#e2a45b] cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#C6A46B]" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#e2a45b]" />
             <span>HUD</span>
           </button>
           <span className="h-3 w-px bg-white/15" />
-          <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#C6A46B]">
+          <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#e2a45b]">
             Yashwanth · 3D Studio
           </span>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#080B12]/78 backdrop-blur-md border border-white/10 shadow-lg">
+        <div className="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#11161d]/92 backdrop-blur-md border border-white/12 shadow-lg">
           <button
             type="button"
             onClick={() => void toggleAudio()}
             aria-pressed={audioEnabled}
             aria-label={audioEnabled ? 'Mute studio ambient audio' : 'Enable studio ambient audio'}
             className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
-              audioEnabled ? 'text-[#E9D7AE] bg-[#C6A46B]/20' : 'text-slate-300 hover:text-white'
+              audioEnabled ? 'text-[#fae4be] bg-[#e2a45b]/22' : 'text-[#aeb9c4] hover:text-white'
             }`}
           >
             {audioEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}

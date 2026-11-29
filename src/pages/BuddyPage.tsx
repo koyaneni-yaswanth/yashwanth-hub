@@ -696,9 +696,9 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
             data-testid="buddy-open-universe-btn"
             onClick={() => openUniverseStation('jarvis', onNavigate)}
             title="Inspect JARVIS Core inside 3D Studio (/universe)"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#C6A46B]/35 bg-[#C6A46B]/10 hover:bg-[#C6A46B]/20 px-2.5 py-1.5 text-xs text-[#E8D5B0] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2a45b]/35 bg-[#e2a45b]/12 hover:bg-[#e2a45b]/22 px-2.5 py-1.5 text-xs text-[#fae4be] transition cursor-pointer"
           >
-            <Compass className="h-3.5 w-3.5 text-[#C6A46B]" />
+            <Compass className="h-3.5 w-3.5 text-[#e2a45b]" />
             <span className="hidden sm:inline">3D Studio</span>
           </button>
 
@@ -708,7 +708,7 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
               setStudioTab('memory');
               setShowStudioModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#10151d] hover:bg-white/10 px-2.5 py-1.5 text-xs text-slate-200 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#10151c] hover:bg-white/10 px-2.5 py-1.5 text-xs text-[#f5f3ec] transition"
           >
             <Brain className="h-3.5 w-3.5 text-cyan-400" />
             <span>Memory ({memories.length})</span>
