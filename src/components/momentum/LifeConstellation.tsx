@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { releaseRenderer } from '../../lib/webglContext';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { hash01 } from '../../lib/lifeDomains';
 import { CINEMA, settleFactor, tierSettings, type QualityTier } from './cinema/cinemaConfig';
@@ -1060,8 +1061,7 @@ export const LifeConstellation: React.FC<LifeConstellationProps> = (props) => {
           else if (mat) disposeMat(mat);
         });
         atmosphere.dispose();
-        renderer.dispose();
-        renderer.domElement.remove();
+        releaseRenderer(renderer);
       };
     })();
 

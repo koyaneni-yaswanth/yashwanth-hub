@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { releaseRenderer, watchContextLoss } from '../../lib/webglContext';
 import {
   Box,
   Download,
@@ -165,6 +166,9 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
           if (mounted) setWebglStatus('fallback');
           return;
         }
+        const unwatchContextLoss = watchContextLoss(renderer.domElement, () => {
+          if (mounted) setWebglStatus('fallback');
+        });
 
         const width = Math.max(280, mount.clientWidth || 520);
         const height = Math.max(240, mount.clientHeight || (compact ? 260 : 380));
@@ -630,7 +634,8 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
           pmrem.dispose();
           pbrMaps.dispose();
           disposeObjectTree(THREE, scene);
-          renderer.dispose();
+          unwatchContextLoss();
+          releaseRenderer(renderer);
         };
       } catch {
         if (mounted) setWebglStatus('fallback');

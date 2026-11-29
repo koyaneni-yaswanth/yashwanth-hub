@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isWebGLAvailable } from '../lib/webglContext';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowLeft,
@@ -102,14 +103,18 @@ export const UniversePage: React.FC<UniversePageProps> = ({ onNavigate }) => {
       return false;
     }
   });
-  const [bootProgress, setBootProgress] = useState(40);
+  // Real boot progress reported by the scene (module downloads → build → first frame). No timers.
+  const [boot, setBoot] = useState<{ progress: number; stage: string }>({ progress: 0, stage: 'Loading studio' });
+  const handleLoadProgress = useCallback((progress: number, stage: string) => {
+    setBoot((prev) => (progress >= prev.progress ? { progress, stage } : prev));
+  }, []);
   const [activeStation, setActiveStation] = useState<UniverseStationId>(initialStation || 'overview');
   const [hoveredStation, setHoveredStation] = useState<UniverseStationId | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [showPins, setShowPins] = useState(true);
   const [lightingMood, setLightingMood] = useState<StudioLightingMood>('cinema');
-  const [use3D, setUse3D] = useState(true);
-  const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [webglUnavailable, setWebglUnavailable] = useState(() => !isWebGLAvailable());
+  const [use3D, setUse3D] = useState(() => isWebGLAvailable());
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [audioVolume, setAudioVolume] = useState(0.22);
   const [whiteboardDataUrl, setWhiteboardDataUrl] = useState<string | null>(null);
@@ -163,7 +168,6 @@ export const UniversePage: React.FC<UniversePageProps> = ({ onNavigate }) => {
   }, []);
 
   useEffect(() => {
-    const t1 = window.setTimeout(() => setBootProgress(100), 180);
     fetch('/api/ai/chat?action=health')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -181,10 +185,19 @@ export const UniversePage: React.FC<UniversePageProps> = ({ onNavigate }) => {
     });
 
     return () => {
-      window.clearTimeout(t1);
       audioRef.current?.dispose();
     };
   }, []);
+
+  const sceneActive = use3D && !webglUnavailable;
+  const bootPercent = sceneActive ? boot.progress * 100 : 100;
+  const bootLabel = !sceneActive
+    ? webglUnavailable
+      ? '3D unavailable on this device · 2D studio ready · Press Enter'
+      : '2D studio ready · Press Enter'
+    : boot.progress >= 1
+      ? 'Studio ready · Press Enter'
+      : `${boot.stage} · ${Math.round(bootPercent)}% · Enter anytime`;
 
   const handleEnterStudio = () => {
     setEntered(true);
@@ -533,6 +546,7 @@ export const UniversePage: React.FC<UniversePageProps> = ({ onNavigate }) => {
                 setWebglUnavailable(true);
                 setUse3D(false);
               }}
+              onLoadProgress={handleLoadProgress}
             />
           </Suspense>
         ) : (
@@ -754,9 +768,28 @@ export const UniversePage: React.FC<UniversePageProps> = ({ onNavigate }) => {
                   <Sparkles className="w-4 h-4 text-[#C6A46B] group-hover:text-[#3BE8FF] transition-colors" />
                   <span>START</span>
                 </button>
-                <span className="font-mono text-[11px] text-slate-400">
-                  Studio Ready · {bootProgress}% · Press Enter
+                <span
+                  className="font-mono text-[11px] text-slate-400"
+                  role="status"
+                  aria-live="polite"
+                  data-testid="universe-boot-status"
+                  data-progress={Math.round(bootPercent)}
+                >
+                  {bootLabel}
                 </span>
+                <div
+                  className="w-40 h-[2px] rounded-full bg-white/10 overflow-hidden"
+                  role="progressbar"
+                  aria-label="Studio loading progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(bootPercent)}
+                >
+                  <div
+                    className="h-full bg-[#C6A46B] transition-[width] duration-300 motion-reduce:transition-none"
+                    style={{ width: `${bootPercent}%` }}
+                  />
+                </div>
               </div>
 
               <div className="flex items-center justify-center gap-4 text-xs text-slate-300">

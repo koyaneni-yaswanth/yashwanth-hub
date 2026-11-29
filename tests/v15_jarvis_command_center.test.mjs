@@ -59,7 +59,7 @@ test('wiring: lazy, accessible, disposes, with a non-3D path', () => {
   assert.match(scene, /aria-hidden', 'true'/, 'canvas hidden from assistive tech');
   assert.match(scene, /aria-label=\{`\$\{n\.label\}/, 'each node is a labelled button');
   assert.match(scene, /webglcontextlost/, 'handles context loss');
-  assert.match(scene, /rig\.dispose\(\);[\s\S]*postFX\.dispose\(\);[\s\S]*lighting\.dispose\(\);[\s\S]*renderer\.dispose\(\);/);
+  assert.match(scene, /rig\.dispose\(\);[\s\S]*postFX\.dispose\(\);[\s\S]*lighting\.dispose\(\);[\s\S]*releaseRenderer\(renderer\);/);
   assert.match(scene, /status === 'unsupported'[\s\S]*<NodeButtons/, 'no-WebGL fallback lists the workspaces');
   assert.match(home, /<JarvisCommandCenter areas=\{areas\} onNavigate=\{onNavigate\} onSelectArea=\{onSelectArea\} \/>/);
 });

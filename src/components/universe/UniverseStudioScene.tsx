@@ -1,3 +1,4 @@
+import { isWebGLAvailable, releaseRenderer, watchContextLoss } from '../../lib/webglContext';
 import React, { useEffect, useRef } from 'react';
 import {
   STUDIO_LIGHTING_MOODS,
@@ -45,6 +46,8 @@ interface UniverseStudioSceneProps {
   onMetricsUpdate?: (metrics: { tier: string; fps: number; webglActive: boolean }) => void;
   onRegisterCapture?: (fn: (() => string | null) | null) => void;
   onWebglUnavailable: () => void;
+  /** Real boot progress: 0–1 plus a human-readable stage. Reaches 1 on the first rendered frame. */
+  onLoadProgress?: (progress: number, stage: string) => void;
 }
 
 const SCENE_PIN_ANCHORS: Array<{
@@ -192,6 +195,7 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
   onMetricsUpdate,
   onRegisterCapture,
   onWebglUnavailable,
+  onLoadProgress,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const pinRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -212,6 +216,7 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
   const onMetricsRef = useRef(onMetricsUpdate);
   const onRegisterCaptureRef = useRef(onRegisterCapture);
   const onFallbackRef = useRef(onWebglUnavailable);
+  const onProgressRef = useRef(onLoadProgress);
 
   useEffect(() => {
     stateRef.current = {
@@ -230,6 +235,7 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
     onMetricsRef.current = onMetricsUpdate;
     onRegisterCaptureRef.current = onRegisterCapture;
     onFallbackRef.current = onWebglUnavailable;
+    onProgressRef.current = onLoadProgress;
   }, [
     activeStation,
     hoveredStation,
@@ -245,6 +251,7 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
     onMetricsUpdate,
     onRegisterCapture,
     onWebglUnavailable,
+    onLoadProgress,
   ]);
 
   const cubeQueueRef = useRef<CubeActionCommand[]>([]);
@@ -265,9 +272,26 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
     let mounted = true;
     let cleanup = () => {};
 
+    // Boot stages, weighted by real work: module downloads dominate on cold loads.
+    const report = (p: number, stage: string) => onProgressRef.current?.(Math.min(1, p), stage);
+    if (!isWebGLAvailable()) {
+      report(1, 'WebGL unavailable');
+      onFallbackRef.current();
+      return;
+    }
+    const MODULE_COUNT = 8;
+    let modulesDone = 0;
+    const tracked = <T,>(promise: Promise<T>): Promise<T> =>
+      promise.then((mod) => {
+        modulesDone += 1;
+        if (mounted) report((modulesDone / MODULE_COUNT) * 0.7, `Loading engine modules ${modulesDone}/${MODULE_COUNT}`);
+        return mod;
+      });
+
     (async () => {
       try {
-        const THREE = await import('three');
+        report(0.02, 'Loading engine modules');
+        const THREE = await tracked(import('three'));
         const [
           { OrbitControls },
           { EffectComposer },
@@ -277,13 +301,13 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
           { ShaderPass },
           { RoomEnvironment },
         ] = await Promise.all([
-          import('three/examples/jsm/controls/OrbitControls.js'),
-          import('three/examples/jsm/postprocessing/EffectComposer.js'),
-          import('three/examples/jsm/postprocessing/RenderPass.js'),
-          import('three/examples/jsm/postprocessing/UnrealBloomPass.js'),
-          import('three/examples/jsm/postprocessing/OutputPass.js'),
-          import('three/examples/jsm/postprocessing/ShaderPass.js'),
-          import('three/examples/jsm/environments/RoomEnvironment.js'),
+          tracked(import('three/examples/jsm/controls/OrbitControls.js')),
+          tracked(import('three/examples/jsm/postprocessing/EffectComposer.js')),
+          tracked(import('three/examples/jsm/postprocessing/RenderPass.js')),
+          tracked(import('three/examples/jsm/postprocessing/UnrealBloomPass.js')),
+          tracked(import('three/examples/jsm/postprocessing/OutputPass.js')),
+          tracked(import('three/examples/jsm/postprocessing/ShaderPass.js')),
+          tracked(import('three/examples/jsm/environments/RoomEnvironment.js')),
         ]);
         if (!mounted || !mount) return;
 
@@ -294,6 +318,10 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
           onFallbackRef.current();
           return;
         }
+        report(0.75, 'Building studio');
+        const unwatchContextLoss = watchContextLoss(renderer.domElement, () => {
+          if (mounted) onFallbackRef.current();
+        });
 
         const isMobile = window.innerWidth < 768;
         const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75);
@@ -1396,10 +1424,16 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
         let airflowPhase = 0;
         let lastNow = performance.now();
         let raf = 0;
+        let firstFrameReported = false;
+        // Precompile every material before the first frame. Without this, the first
+        // postfx.render() compiles all shader programs synchronously and freezes the
+        // page (measured: 34.8s single long task on a software GPU). compileAsync uses
+        // KHR_parallel_shader_compile where available so the UI stays responsive.
+        const shaderState = { ready: false };
 
         const tick = (now: number) => {
           raf = requestAnimationFrame(tick);
-          if (document.hidden) return;
+          if (document.hidden || !shaderState.ready) return;
           const dt = Math.min(0.05, (now - lastNow) / 1000);
           lastNow = now;
           const t = now / 1000;
@@ -1588,6 +1622,10 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
           }
 
           postfx.render(t);
+          if (!firstFrameReported) {
+            firstFrameReported = true;
+            report(1, 'Studio ready');
+          }
 
           // Update projected 3D spatial pins smoothly without React re-renders
           if (stateRef.current.activeStation === 'overview' && stateRef.current.showPins) {
@@ -1611,9 +1649,27 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
             }
           }
         };
+        report(0.8, 'Compiling shaders');
+        // Yield one task so the stage text paints before compilation starts.
+        window.setTimeout(() => {
+          if (!mounted) return;
+          // RenderPass draws into the composer's offscreen buffer, which changes each
+          // material's program variant (tone mapping / color space), so compile against it.
+          renderer.setRenderTarget(postfx.composer.readBuffer);
+          const compiling = renderer.compileAsync(scene, camera);
+          renderer.setRenderTarget(null);
+          compiling
+            .catch(() => undefined)
+            .finally(() => {
+              if (!mounted) return;
+              shaderState.ready = true;
+              report(0.95, 'Rendering first frame');
+            });
+        }, 0);
         raf = requestAnimationFrame(tick);
 
         cleanup = () => {
+          unwatchContextLoss();
           onRegisterCaptureRef.current?.(null);
           cancelAnimationFrame(raf);
           resizeObs.disconnect();
@@ -1630,7 +1686,7 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
           managedGeos.forEach((g) => g.dispose());
           managedMats.forEach((m) => m.dispose());
           managedTexs.forEach((tx) => tx.dispose());
-          renderer.dispose();
+          releaseRenderer(renderer);
         };
       } catch {
         onFallbackRef.current();

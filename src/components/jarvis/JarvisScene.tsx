@@ -13,6 +13,7 @@
  * - Deep #05070D background, volumetric FogExp2, fading hex/radar floor grid, DPR <= 1.75.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { releaseRenderer } from '../../lib/webglContext';
 import type { WorkspaceNode } from '../../lib/jarvisWorkspaces';
 import { nodeAngles } from '../../lib/jarvisWorkspaces';
 import type { HudWorkspaceSummary } from '../../lib/jarvisHud';
@@ -1011,8 +1012,7 @@ export const JarvisScene: React.FC<Props> = ({ nodes, onOpen, onOpenCore }) => {
           else if (mat) d(mat);
         });
         disc.dispose();
-        renderer.dispose();
-        renderer.domElement.remove();
+        releaseRenderer(renderer);
       };
     })();
 

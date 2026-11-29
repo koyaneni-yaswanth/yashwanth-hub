@@ -103,7 +103,7 @@ test('GLSL Shaders, Physical Monitors, Whiteboard, Experiment Station & Reusable
   assert.ok(sceneSrc.includes('cycWall'));
   assert.ok(sceneSrc.includes('beaconGroup'));
   assert.ok(sceneSrc.includes('onPointerUp'));
-  assert.ok(sceneSrc.includes('renderer.dispose()'));
+  assert.ok(sceneSrc.includes('releaseRenderer(renderer)'));
 
   const wbSrc = read('src/components/universe/StudioWhiteboardPanel.tsx');
   for (const c of ['#14171C', '#DC2626', '#059669', '#2563EB']) {
@@ -125,7 +125,7 @@ test('GLSL Shaders, Physical Monitors, Whiteboard, Experiment Station & Reusable
   assert.ok(viewerSrc.includes('CAD_CAMERA_PRESETS'));
   assert.ok(viewerSrc.includes('localClippingEnabled'));
   assert.ok(viewerSrc.includes('cad-envelope-readout'));
-  assert.ok(viewerSrc.includes('renderer.dispose()'));
+  assert.ok(viewerSrc.includes('releaseRenderer(renderer)'));
 
   const simSrc = read('src/components/universe/StudioExperimentConsole.tsx');
   assert.ok(simSrc.includes('sim-drive-turbine-btn'));

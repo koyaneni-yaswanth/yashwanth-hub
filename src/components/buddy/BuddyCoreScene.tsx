@@ -4,6 +4,7 @@
  * idle | listening | thinking | speaking | observing | working | attention | error
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { releaseRenderer, watchContextLoss } from '../../lib/webglContext';
 import { BUDDY_VISUAL_STATES } from '../../lib/companionIdentity';
 import { LightingDirector } from '../momentum/cinema/LightingDirector';
 import { Atmosphere } from '../momentum/cinema/Atmosphere';
@@ -117,6 +118,9 @@ export const BuddyCoreScene: React.FC<Props> = ({
           antialias: true,
           alpha: true,
           powerPreference: 'high-performance',
+        });
+        const unwatchContextLoss = watchContextLoss(renderer.domElement, () => {
+          if (isMounted) setWebglStatus('fallback');
         });
         const isSoft = detectSoftwareGpu(renderer);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSoft ? 1.0 : 1.75));
@@ -404,10 +408,8 @@ export const BuddyCoreScene: React.FC<Props> = ({
           atmosphere.dispose();
           lighting.dispose();
           postFX?.dispose();
-          renderer.dispose();
-          if (mount.contains(renderer.domElement)) {
-            mount.removeChild(renderer.domElement);
-          }
+          unwatchContextLoss();
+          releaseRenderer(renderer);
         };
       } catch {
         if (isMounted) {
