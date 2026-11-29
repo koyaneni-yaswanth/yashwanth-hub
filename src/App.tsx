@@ -519,7 +519,7 @@ function HubMain() {
         isHome
           ? 'jarvis-hud text-[#E6F1FF]'
           : isBuddy || isUniverse
-          ? 'bg-[#05070D] text-slate-100'
+          ? 'bg-[#0d1014] text-[#f5f3ec]'
           : 'text-[var(--hub-ink)]'
       }`}
     >

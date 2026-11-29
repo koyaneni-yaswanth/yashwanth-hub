@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Sparkles,
@@ -26,6 +26,10 @@ import {
   Square,
   Lock,
   ImagePlus,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { db } from '../db';
 import type {
@@ -48,6 +52,7 @@ import { prepareImageFile, type PreparedImageAttachment } from '../lib/imageUplo
 import { buildExecutiveDailyBriefing, type ExecutiveBriefingReport } from '../services/ai/executiveBriefing';
 import type { ProviderHealthReport } from '../../api/_lib/aiProviderAdapters';
 import { beginAiThinking, endAiThinking } from '../lib/aiActivity';
+import { VoiceCompanionController, getVoiceCapabilities } from '../services/voiceCompanionService';
 import { getSupabaseClient } from '../lib/supabase';
 import { toast } from '../lib/toast';
 import { guardActionExecution } from '../services/selfHealingService';
@@ -158,6 +163,51 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
   const [isComparing, setIsComparing] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const streamAbortRef = useRef<AbortController | null>(null);
+
+  // ── Voice companion ──────────────────────────────────────────────────────
+  const [micActive, setMicActive] = useState(false);
+  const [speakingActive, setSpeakingActive] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const voiceRef = useRef<VoiceCompanionController | null>(null);
+  const voiceCaps = useMemo(() => getVoiceCapabilities(), []);
+
+  const ensureVoiceController = useCallback((): VoiceCompanionController => {
+    if (!voiceRef.current) {
+      voiceRef.current = new VoiceCompanionController({
+        onInterimTranscript: (text: string) => {
+          if (text.trim()) setInputMessage(text);
+        },
+        onFinalTranscript: (text: string) => {
+          const clean = text.trim();
+          if (clean) {
+            setInputMessage((prev) => {
+              if (!prev.trim() || clean.toLowerCase().startsWith(prev.trim().toLowerCase())) {
+                return clean;
+              }
+              return `${prev.trim()} ${clean}`;
+            });
+          }
+        },
+        onSpeakingChange: (speaking: boolean) => setSpeakingActive(speaking),
+        onListeningChange: (listening: boolean) => setMicActive(listening),
+      });
+    }
+    return voiceRef.current;
+  }, []);
+
+  const toggleMic = useCallback(() => {
+    const vc = ensureVoiceController();
+    if (micActive) {
+      vc.stopListening();
+    } else {
+      vc.startListening();
+    }
+  }, [micActive, ensureVoiceController]);
+
+  // Cleanup voice on unmount
+  useEffect(() => {
+    return () => { voiceRef.current?.dispose(); };
+  }, []);
 
   const refreshGatewayAndLocalStatus = () => {
     AIGateway.discoverTools().then((res) => {
@@ -437,6 +487,10 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
         response.estimatedCostUSD
       );
       responded = true;
+      // Auto-speak the response if voice is enabled
+      if (voiceEnabled && voiceCaps.ttsSupported && response.text) {
+        ensureVoiceController().speak(response.text);
+      }
     } catch (err: any) {
       if (abortCtrl.signal.aborted || err?.name === 'AbortError') {
         setMessages((prev) =>
@@ -1321,6 +1375,23 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
               >
                 <ImagePlus className="w-4 h-4" />
               </button>
+              {/* Voice mic button */}
+              {voiceCaps.sttSupported && (
+                <button
+                  type="button"
+                  onClick={toggleMic}
+                  disabled={isProcessing}
+                  aria-label={micActive ? 'Stop microphone' : 'Start voice input'}
+                  title={micActive ? 'Listening — click to stop' : 'Voice input'}
+                  className={`p-2.5 rounded-xl border transition-colors cursor-pointer disabled:opacity-50 ${
+                    micActive
+                      ? 'border-emerald-400/50 bg-emerald-400/10 text-emerald-300 animate-pulse'
+                      : 'border-[var(--hub-line)] bg-[var(--hub-surface)] text-[var(--hub-muted)] hover:text-[var(--hub-ink)]'
+                  }`}
+                >
+                  {micActive ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+                </button>
+              )}
               <input
                 type="text"
                 value={inputMessage}
@@ -1334,7 +1405,7 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
                   if (imgFiles.length > 0) void handleAttachImages(imgFiles);
                 }}
                 aria-label="Message Jarvis AI"
-                placeholder="Ask your Chief of Staff (or attach/paste screenshot)..."
+                placeholder={micActive ? 'Listening…' : 'Ask your Chief of Staff (or attach/paste screenshot)...'}
                 disabled={isProcessing}
                 className="flex-1 px-4 py-2.5 rounded-xl border border-[var(--hub-line)] bg-[var(--hub-surface)] text-sm text-[var(--hub-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--hub-accent)]"
               />
@@ -1357,6 +1428,28 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
               >
                 <Send className="w-4 h-4" />
               </button>
+              {/* Voice speaker toggle */}
+              {voiceCaps.ttsSupported && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (speakingActive) {
+                      voiceRef.current?.stopSpeaking();
+                    } else {
+                      setVoiceEnabled((v) => !v);
+                    }
+                  }}
+                  aria-label={voiceEnabled || speakingActive ? 'Disable auto-speak' : 'Enable auto-speak'}
+                  title={voiceEnabled || speakingActive ? 'Auto-speak ON — click to disable' : 'Enable auto-speak replies'}
+                  className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
+                    voiceEnabled || speakingActive
+                      ? 'border-sky-400/40 bg-sky-400/10 text-sky-300'
+                      : 'border-[var(--hub-line)] bg-[var(--hub-surface)] text-[var(--hub-muted)] hover:text-[var(--hub-ink)]'
+                  }`}
+                >
+                  {voiceEnabled || speakingActive ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                </button>
+              )}
             </form>
           </div>
         </div>

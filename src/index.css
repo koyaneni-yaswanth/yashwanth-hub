@@ -14,42 +14,43 @@
    scales, so the existing `teal-*` / `sky-*` classes follow the brand.
    ========================================================================== */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Sans', 'Iowan Old Style', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Brand gold (replaces teal) */
-  --color-teal-50: #fbf7ef;
-  --color-teal-100: #f4ebd6;
-  --color-teal-200: #e9d7ae;
-  --color-teal-300: #dcc08a;
-  --color-teal-400: #cfae76;
-  --color-teal-500: #c6a46b;
-  --color-teal-600: #a88650;
-  --color-teal-700: #86693d;
-  --color-teal-800: #64502f;
-  --color-teal-900: #453722;
-  --color-teal-950: #2a2115;
+  /* Brand gold/amber — sylva-glass amber palette */
+  --color-teal-50: #fdf6ed;
+  --color-teal-100: #f9ecd6;
+  --color-teal-200: #f2d8ac;
+  --color-teal-300: #ebc082;
+  --color-teal-400: #eeb771;
+  --color-teal-500: #e2a45b;
+  --color-teal-600: #c8863a;
+  --color-teal-700: #a06829;
+  --color-teal-800: #784e1d;
+  --color-teal-900: #503313;
+  --color-teal-950: #2c1c09;
 
-  /* Steel blue (replaces sky) */
-  --color-sky-50: #f2f6fa;
-  --color-sky-100: #e1e9f2;
-  --color-sky-200: #c7d5e5;
-  --color-sky-300: #a9bfd6;
-  --color-sky-400: #8ba8c8;
-  --color-sky-500: #6f8fb3;
-  --color-sky-600: #56769a;
-  --color-sky-700: #435d7b;
-  --color-sky-800: #33475e;
-  --color-sky-900: #243243;
-  --color-sky-950: #151e29;
+  /* Cyan/teal secondary — sylva-glass AI/JARVIS accent */
+  --color-sky-50: #f0fdfb;
+  --color-sky-100: #ccfaf6;
+  --color-sky-200: #9af4ee;
+  --color-sky-300: #5ce3e8;
+  --color-sky-400: #2ed4db;
+  --color-sky-500: #17bcc3;
+  --color-sky-600: #1197a1;
+  --color-sky-700: #0e7880;
+  --color-sky-800: #0b5e65;
+  --color-sky-900: #084548;
+  --color-sky-950: #04272a;
 
-  /* Named brand colours for new code */
-  --color-gold: #c6a46b;
-  --color-steel: #8ba8c8;
-  --color-ivory: #f5f3ef;
-  --color-night: #050608;
+  /* Named brand colours — sylva-glass */
+  --color-gold: #e2a45b;
+  --color-gold-hover: #eeb771;
+  --color-steel: #5ce3e8;
+  --color-ivory: #f5f3ec;
+  --color-night: #0d1014;
 }
 
 @layer base {
@@ -108,42 +109,42 @@
   }
 
   :root.dark, html[data-theme="dark"], body.dark {
-    --hub-bg: #050608;
-    --hub-surface: #10151d;
+    --hub-bg: #0d1014;
+    --hub-surface: #10151c;
     --hub-surface-subtle: #0a0d12;
-    --hub-ink: #f5f3ef;
-    --hub-muted: #969ba6;
-    --hub-line: rgba(255, 255, 255, 0.08);
-    --hub-accent: #c6a46b;
-    --hub-accent-hover: #d6b985;
-    --hub-accent-ink: #050608;
-    --hub-accent-2: #8ba8c8;
-    --hub-amber: #e8a04a;
+    --hub-ink: #f5f3ec;
+    --hub-muted: #96a4b3;
+    --hub-line: rgba(255, 255, 255, 0.10);
+    --hub-accent: #e2a45b;
+    --hub-accent-hover: #eeb771;
+    --hub-accent-ink: #12161c;
+    --hub-accent-2: #5ce3e8;
+    --hub-amber: #e2a45b;
     --hub-red: #f08a80;
-    --hub-done: #121c17;
+    --hub-done: #0f1c14;
     --hub-done-border: #2b4536;
-    --hub-card-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.8);
-    --hub-surface-hover: #161c26;
-    --hub-surface-raised: #141a24;
+    --hub-card-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.9);
+    --hub-surface-hover: #141a22;
+    --hub-surface-raised: #141a22;
     --hub-border: var(--hub-line);
-    --hub-card: var(--hub-surface);
-    --hub-card-bg: var(--hub-surface);
-    --hub-card-hover: var(--hub-surface-hover);
-    --hub-shadow-hover: 0 14px 32px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(198, 164, 107, 0.14);
-    --hub-glow: rgba(198, 164, 107, 0.07);
-    --hub-glow-2: rgba(139, 168, 200, 0.05);
-    --viz-series-1: #c6a46b;
+    --hub-card: #141a22;
+    --hub-card-bg: #141a22;
+    --hub-card-hover: #18202a;
+    --hub-shadow-hover: 0 14px 32px -16px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(226, 164, 91, 0.16);
+    --hub-glow: rgba(226, 164, 91, 0.08);
+    --hub-glow-2: rgba(92, 227, 232, 0.05);
+    --viz-series-1: #e2a45b;
     --viz-deemph: #3a404b;
-    --viz-grid: #1a2029;
-    --viz-axis: #2a313c;
-    --viz-ord-1: #453722;
-    --viz-ord-2: #86693d;
-    --viz-ord-3: #c6a46b;
-    --viz-ord-4: #e9d7ae;
-    --viz-ord-1-ink: #f5f3ef;
-    --viz-ord-2-ink: #f5f3ef;
-    --viz-ord-3-ink: #050608;
-    --viz-ord-4-ink: #050608;
+    --viz-grid: #141a22;
+    --viz-axis: #1e2630;
+    --viz-ord-1: #2c1c09;
+    --viz-ord-2: #a06829;
+    --viz-ord-3: #e2a45b;
+    --viz-ord-4: #f9ecd6;
+    --viz-ord-1-ink: #f5f3ec;
+    --viz-ord-2-ink: #f5f3ec;
+    --viz-ord-3-ink: #12161c;
+    --viz-ord-4-ink: #12161c;
     color-scheme: dark;
   }
 
@@ -861,4 +862,111 @@ header.sticky.is-scrolled {
   .hud-enter-nodes {
     animation: none !important;
   }
+}
+
+
+/* ==========================================================================
+   Sylva-Glass design system utilities
+   Amber scrollbars, display font helpers, studio slider, glass nav
+   ========================================================================== */
+
+/* Amber scrollbar — universe-scroll */
+.universe-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.universe-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 9999px; }
+.universe-scroll::-webkit-scrollbar-thumb { background: rgba(226,164,91,0.28); border-radius: 9999px; }
+.universe-scroll::-webkit-scrollbar-thumb:hover { background: rgba(226,164,91,0.48); }
+
+/* Syne display font helper */
+.font-display { font-family: 'Syne', ui-sans-serif, system-ui, sans-serif; }
+
+/* Tabular mono */
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sylva-glass amber studio slider */
+input[type='range'].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 9999px;
+  outline: none;
+}
+input[type='range'].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: #e2a45b;
+  border-radius: 9999px;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(226,164,91,0.18);
+  transition: box-shadow 0.15s;
+}
+input[type='range'].studio-slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 4px rgba(226,164,91,0.32);
+}
+input[type='range'].studio-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: #e2a45b;
+  border-radius: 9999px;
+  cursor: pointer;
+  border: none;
+}
+
+/* Sylva-glass amber tooltip */
+.tooltip-glass {
+  border: 1px solid rgba(226,164,91,0.40);
+  background: rgba(17,22,29,0.92);
+  color: #f5e7cc;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  backdrop-filter: blur(12px);
+}
+
+/* Glass nav header style (use on nav container) */
+.glass-nav {
+  background: rgba(17,22,29,0.92);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Glass panel style (use on card containers) */
+.glass-panel {
+  background: #141a22;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 12px;
+}
+
+/* Station panel style (full-screen inset panel) */
+.station-panel {
+  background: rgba(16,21,28,0.95);
+  border: 1px solid rgba(226,164,91,0.25);
+  border-radius: 16px;
+}
+
+/* Amber progress bar */
+.progress-amber {
+  background: #e2a45b;
+  border-radius: 9999px;
+}
+
+/* Active nav item */
+.nav-active {
+  background: rgba(226,164,91,0.22);
+  color: #fae4be;
+}
+
+/* Inactive nav item */
+.nav-inactive {
+  color: #aeb9c4;
+}
+.nav-inactive:hover {
+  background: rgba(255,255,255,0.06);
+  color: #fff;
 }

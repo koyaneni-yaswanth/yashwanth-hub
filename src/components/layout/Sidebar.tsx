@@ -410,7 +410,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         /* 64px Glass Icon Rail on Home (Desktop): 6 Primary Destinations + Focus Mode + Browse + Search */
         <aside
           aria-label="HUD Quick Rail"
-          className="hud-enter-rail hidden lg:flex flex-col items-center w-16 flex-none relative z-30 border-r border-[rgba(59,232,255,0.18)] bg-[rgba(10,16,28,0.55)] backdrop-blur-xl py-3 gap-1.5"
+          className="hud-enter-rail hidden lg:flex flex-col items-center w-16 flex-none relative z-30 border-r border-[rgba(92,227,232,0.18)] bg-[rgba(13,16,20,0.75)] backdrop-blur-xl py-3 gap-1.5"
         >
           <nav className="flex-1 flex flex-col items-center gap-1.5 w-full px-2" aria-label="Primary HUD navigation">
             {HUB_DESTINATIONS.map((dest) => {
@@ -606,7 +606,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </aside>
       ) : (
         /* Standard Expanded Desktop Sidebar for non-Home destinations */
-        <aside className="hidden lg:block w-60 flex-none bg-[var(--hub-surface)] border-r border-[var(--hub-line)] min-h-[calc(100vh-57px)]">
+        <aside className="hidden lg:block w-60 flex-none bg-[#11161d]/90 border-r border-white/10 min-h-[calc(100vh-57px)]">
           {navContent}
         </aside>
       )}

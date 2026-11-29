@@ -127,11 +127,11 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className={`sticky top-0 z-30 backdrop-blur-md px-2.5 sm:px-6 py-2 safe-area-header transition-colors${
+      className={`sticky top-0 z-30 backdrop-blur-xl px-2.5 sm:px-4 py-2 safe-area-header transition-colors${
         hudMode
-          ? ' bg-[rgba(5,7,13,0.78)] border-b border-[rgba(59,232,255,0.18)] text-[#E6F1FF]'
-          : ' bg-[var(--hub-surface)]/95 border-b border-[var(--hub-line)]'
-      }${isScrolled ? ' is-scrolled' : ''}`}
+          ? ' bg-[rgba(5,7,13,0.85)] border-b border-[rgba(92,227,232,0.18)] text-[#E6F1FF]'
+          : ' bg-[#11161d]/92 border-b border-white/12'
+      }${isScrolled ? ' is-scrolled shadow-xl' : ''}`}
     >
       <div className={`flex items-center justify-between gap-1.5 sm:gap-3 ${hudMode ? 'w-full' : 'max-w-7xl mx-auto'}`}>
         {/* Left: Menu + Brand */}
@@ -151,7 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <TurbineLogo size={26} durationSeconds={turbineDuration} />
             <div className="min-w-0">
-              <h1 className="text-[14px] sm:text-lg font-bold font-heading text-[var(--hub-ink)] tracking-tight leading-tight whitespace-nowrap">
+              <h1 className="text-[14px] sm:text-lg font-bold font-display text-[var(--hub-ink)] tracking-tight leading-tight whitespace-nowrap">
                 Yashwanth Hub
               </h1>
               <div className="text-[10px] sm:text-[11px] text-[var(--hub-muted)] font-medium leading-tight">
@@ -175,11 +175,11 @@ export const Header: React.FC<HeaderProps> = ({
                   className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? hudMode
-                        ? 'bg-[#3BE8FF]/20 text-[#3BE8FF] border border-[#3BE8FF]/45'
-                        : 'bg-[var(--hub-accent)] text-[var(--hub-accent-ink)]'
+                        ? 'bg-[#5ce3e8]/20 text-[#5ce3e8] border border-[#5ce3e8]/45'
+                        : 'bg-[#e2a45b]/22 text-[#fae4be]'
                       : hudMode
                       ? 'text-[#A8B8D0] hover:text-[#E6F1FF] hover:bg-white/5'
-                      : 'text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:bg-[var(--hub-bg)]'
+                      : 'text-[#aeb9c4] hover:bg-white/6 hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -214,11 +214,11 @@ export const Header: React.FC<HeaderProps> = ({
             title="Open Interactive 3D Engineering Studio"
             className={`lg:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${
               currentTab === 'universe'
-                ? 'border-[#C6A46B]/60 bg-[#C6A46B]/18 text-[#C6A46B]'
+                ? 'border-[#e2a45b]/60 bg-[#e2a45b]/18 text-[#e2a45b]'
                 : 'border-[var(--hub-line)] bg-[var(--hub-bg)]/80 text-[var(--hub-ink)]'
             }`}
           >
-            <Compass className="w-3.5 h-3.5 text-[#C6A46B]" />
+            <Compass className="w-3.5 h-3.5 text-[#e2a45b]" />
             <span>3D</span>
           </button>
 
@@ -367,7 +367,7 @@ export const Header: React.FC<HeaderProps> = ({
             title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
           >
             {isDark ? (
-              <Sun className="w-4 h-4 text-amber-800 dark:text-amber-300" />
+              <Sun className="w-4 h-4 text-[#e2a45b]" />
             ) : (
               <Moon className="w-4 h-4 text-slate-600" />
             )}
