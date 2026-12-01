@@ -40,6 +40,11 @@ import {
   type TaskRouteCategory,
 } from '../../src/lib/modelRouter5.ts';
 import { applyCors } from '../_lib/http.ts';
+import {
+  getHiggsfieldStatus,
+  listMediaJobs,
+  submitMagi2Generation,
+} from '../_lib/higgsfieldMedia.ts';
 
 /** Provider model defaults — configurable via Vercel env vars so ids never go stale. */
 const OPENAI_DEFAULT_MODEL = (env: Record<string, string | undefined> = process.env) => (env.OPENAI_MODEL || 'gpt-4o-mini').trim();
@@ -1006,6 +1011,14 @@ export function createAiChatHandler(
         });
       }
 
+      if (actionParam === 'media_status') {
+        return res.status(200).json(getHiggsfieldStatus(process.env));
+      }
+
+      if (actionParam === 'media_jobs') {
+        return res.status(200).json({ success: true, jobs: listMediaJobs() });
+      }
+
       if (actionParam === 'providers') {
         const auth = await resolveAuthenticatedUser(req, dbClient);
         if (!auth.authenticated || !auth.userId) {
@@ -1055,6 +1068,11 @@ export function createAiChatHandler(
 
     try {
       const body = req.body || {};
+
+      if (actionParam === 'media_generate' || body.action === 'media_generate') {
+        const result = await submitMagi2Generation(body, process.env);
+        return res.status(result.status).json(result.body);
+      }
 
       if (actionParam === 'provider_config' || body.action === 'provider_config') {
         const auth = await resolveAuthenticatedUser(req, dbClient);

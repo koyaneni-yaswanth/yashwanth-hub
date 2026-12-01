@@ -63,6 +63,18 @@
       "destination": "/api/neosapien/mcp?action=webhook"
     },
     {
+      "source": "/api/media/generate",
+      "destination": "/api/ai/chat?action=media_generate"
+    },
+    {
+      "source": "/api/media/jobs",
+      "destination": "/api/ai/chat?action=media_jobs"
+    },
+    {
+      "source": "/api/media/assets",
+      "destination": "/api/ai/chat?action=media_status"
+    },
+    {
       "source": "/((?!api/|sw\\.js|manifest\\.webmanifest|registerSW\\.js).*)",
       "destination": "/index.html"
     }

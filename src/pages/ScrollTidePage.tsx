@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Compass,
   Cpu,
+  Film,
   Layers,
   SlidersHorizontal,
   Sparkles,
@@ -16,6 +17,8 @@ import {
 import type { NavigationTab } from '../types';
 import { isWebGLAvailable } from '../lib/webglContext';
 import { CinematicMediaBackdrop } from '../components/common/CinematicMediaBackdrop';
+import { CinematicStudioPanel } from '../components/media/CinematicStudioPanel';
+import { listPublishedAssets } from '../services/media/mediaAssetService';
 import {
   DEFAULT_SCROLLTIDE_PARAMS,
   SCROLLTIDE_CHAPTERS,
@@ -58,6 +61,8 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
   const [scrollPct, setScrollPct] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [drawerChapter, setDrawerChapter] = useState<ScrollTideChapterSpec | null>(null);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [publishedAssets, setPublishedAssets] = useState(() => listPublishedAssets());
   const [params, setParams] = useState<ScrollTideParams>(() => ({
     ...DEFAULT_SCROLLTIDE_PARAMS,
     autoDrift: !prefersReducedMotion,
@@ -308,6 +313,7 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
       {/* Optional Higgsfield MAGI-2 Atmospheric Loop (silent, non-blocking, hidden if not uploaded) */}
       <CinematicMediaBackdrop
         filename="hero-universe.mp4"
+        videoUrl={publishedAssets[SCROLLTIDE_CHAPTERS[activeIndex]?.id]?.url}
         className="fixed inset-0 z-0 h-full w-full"
       />
 
@@ -369,8 +375,18 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
             })}
           </div>
 
-          {/* Right Controls: 2D/3D Toggle + Scroll % */}
+          {/* Right Controls: Cinematic Studio + 2D/3D Toggle + Scroll % */}
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setStudioOpen(true)}
+              data-testid="scrolltide-studio-btn"
+              title="Open Cinematic Studio (Higgsfield MAGI-2)"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-[#e4e9ef] hover:bg-white/10 cursor-pointer"
+            >
+              <Film className="w-3.5 h-3.5 text-[#e2a45b]" />
+              <span className="hidden sm:inline">Studio</span>
+            </button>
             <button
               type="button"
               onClick={() => setMode2D((v) => !v)}
@@ -635,6 +651,11 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
           </div>
         </div>
       )}
+      <CinematicStudioPanel
+        isOpen={studioOpen}
+        onClose={() => setStudioOpen(false)}
+        onPublishedChange={() => setPublishedAssets(listPublishedAssets())}
+      />
     </div>
   );
 };
