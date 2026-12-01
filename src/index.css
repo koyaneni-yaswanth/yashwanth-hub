@@ -970,3 +970,15 @@ input[type='range'].studio-slider::-moz-range-thumb {
   background: rgba(255,255,255,0.06);
   color: #fff;
 }
+
+/* Cinematic atmospheric lighting & vignette layers */
+.cinematic-stage-glow {
+  background:
+    radial-gradient(65% 55% at 50% 42%, rgba(226, 164, 91, 0.09) 0%, transparent 65%),
+    radial-gradient(45% 45% at 72% 28%, rgba(92, 227, 232, 0.06) 0%, transparent 70%),
+    #0d1014;
+}
+
+.cinematic-vignette {
+  background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(5, 7, 10, 0.72) 100%);
+}

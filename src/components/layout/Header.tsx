@@ -152,7 +152,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <TurbineLogo size={26} durationSeconds={turbineDuration} />
             <div className="min-w-0">
-              <h1 className="text-[14px] sm:text-lg font-bold font-display text-[var(--hub-ink)] tracking-tight leading-tight whitespace-nowrap">
+              <h1 className="text-[13px] sm:text-lg font-bold font-display text-[var(--hub-ink)] tracking-tight leading-tight truncate">
                 Yashwanth Hub
               </h1>
               <div className="text-[10px] sm:text-[11px] text-[var(--hub-muted)] font-medium leading-tight">
@@ -162,18 +162,19 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        {/* Center: 1-Click Core Bar (lg+) + Search Bar */}
+        {/* Center: 1-Click Core Bar (xl+) + Search Bar */}
         <div className="hidden md:flex items-center gap-2 min-w-0">
-          <nav aria-label="Quick switch" className="hidden lg:flex items-center gap-1 mr-1">
-            {HEADER_QUICK_TABS.map((item) => {
+          <nav aria-label="Quick switch" className="hidden xl:flex items-center gap-1 mr-1">
+            {HEADER_QUICK_TABS.map((item, idx) => {
               const active = currentTab === item.tab;
+              const hideAtXl = idx >= 4 ? 'hidden 2xl:inline-flex' : '';
               return (
                 <button
                   key={item.tab}
                   type="button"
                   onClick={() => onNavigate(item.tab)}
                   aria-current={active ? 'page' : undefined}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${hideAtXl} ${
                     active
                       ? hudMode
                         ? 'bg-[#5ce3e8]/20 text-[#5ce3e8] border border-[#5ce3e8]/45'
@@ -192,7 +193,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onOpenCommandPalette}
             aria-label="Search (Ctrl+K)"
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[var(--hub-line)] bg-[var(--hub-bg)]/80 text-xs text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:border-[var(--hub-accent)] transition-all cursor-pointer md:w-36 lg:w-36 xl:w-52 min-w-0 justify-between"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[var(--hub-line)] bg-[var(--hub-bg)]/80 text-xs text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:border-[var(--hub-accent)] transition-all cursor-pointer md:w-40 lg:w-48 xl:w-52 shrink-0 justify-between"
           >
             <span className="flex items-center gap-2 min-w-0">
               <Search className="w-3.5 h-3.5 shrink-0" />

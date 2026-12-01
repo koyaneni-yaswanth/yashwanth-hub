@@ -529,14 +529,20 @@ const DashboardHudShell: React.FC<ShellProps> = ({
 
       {/* Top Greeting & Status Strip */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-1 sm:pt-4">
-        <div className="min-w-0">
-          <div className="font-mono-tabular text-[10px] uppercase tracking-[0.2em] text-[#e2a45b]">
-            YASHWANTH — THE ENGINEERING UNIVERSE
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex items-center gap-2">
+            <span className="font-mono-tabular text-[10px] uppercase tracking-[0.22em] text-[#e2a45b]">
+              YASHWANTH — THE ENGINEERING UNIVERSE
+            </span>
+            <span className="hidden sm:inline-block h-px w-6 bg-[#e2a45b]/40" />
+            <span className="hidden md:inline font-mono-tabular text-[10px] text-[#96a4b3]">
+              Robotics · AI · Embedded · Renewable Energy
+            </span>
           </div>
-          <h2 className="text-lg sm:text-xl font-bold font-display text-[#f5f3ec] tracking-tight truncate">
+          <h2 className="text-xl sm:text-2xl font-bold font-display text-[#f5f3ec] tracking-tight truncate">
             {focus.enabled ? `Focused · ${focus.workspace.label}` : getGreeting('Yaswanth')}
           </h2>
-          <p className="text-xs text-[#7A8BA6] hud-tabular">
+          <p className="text-xs text-[#96a4b3] hud-tabular">
             {focus.enabled
               ? `${focus.workspace.previewSummary} · Your next move is highlighted`
               : dueAndOverdueTasks.length === 0
@@ -557,10 +563,10 @@ const DashboardHudShell: React.FC<ShellProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('scrolltide')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#e2a45b]/40 bg-[#e2a45b]/15 text-xs font-semibold text-[#fae4be] hover:bg-[#e2a45b]/25 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#e2a45b] text-[#12161c] text-xs font-semibold hover:bg-[#eeb771] transition-colors cursor-pointer shadow-sm"
                 title="Enter 7-Chapter Scrolltide 3D Story"
               >
-                <span>Scrolltide</span>
+                <span>Scrolltide Story</span>
               </button>
               <button
                 type="button"
@@ -584,10 +590,10 @@ const DashboardHudShell: React.FC<ShellProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('scrolltide')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#e2a45b]/40 bg-[#e2a45b]/15 text-xs font-semibold text-[#fae4be] hover:bg-[#e2a45b]/25 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#e2a45b] text-[#12161c] text-xs font-semibold hover:bg-[#eeb771] transition-colors cursor-pointer shadow-sm"
                 title="Enter 7-Chapter Scrolltide 3D Story"
               >
-                <span>Scrolltide</span>
+                <span>Scrolltide Story</span>
               </button>
               <button
                 type="button"

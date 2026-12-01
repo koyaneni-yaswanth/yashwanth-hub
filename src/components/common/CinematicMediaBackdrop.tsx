@@ -1,45 +1,37 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 interface CinematicMediaBackdropProps {
   /** Filename inside /media/cinematic/, e.g. "hero-universe.mp4" */
   filename: string;
+  /** Set true once matching MP4 assets are uploaded into public/media/cinematic/ */
+  hasUploadedMedia?: boolean;
   className?: string;
 }
 
 /**
- * Non-blocking atmospheric video backdrop for Higgsfield MAGI-2 loops.
- * Respects prefers-reduced-motion and hides silently if the media file
- * has not been uploaded yet (no 404 console spam or broken UI).
+ * Non-blocking atmospheric backdrop for Higgsfield MAGI-2 loops.
+ * Renders a zero-network CSS radial lighting stage by default so missing
+ * optional MP4s never trigger 404/aborted network errors, and upgrades to
+ * <video> playback when `hasUploadedMedia` is enabled.
  */
 export const CinematicMediaBackdrop: React.FC<CinematicMediaBackdropProps> = ({
   filename,
+  hasUploadedMedia = false,
   className = '',
 }) => {
-  const [available, setAvailable] = useState(false);
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-
-    let cancelled = false;
-    const url = `/media/cinematic/${filename}`;
-    fetch(url, { method: 'HEAD' })
-      .then((res) => {
-        const ct = res.headers.get('content-type') || '';
-        if (!cancelled && res.ok && ct.startsWith('video/')) {
-          setAvailable(true);
-        }
-      })
-      .catch(() => {
-        /* Media not uploaded yet — WebGL / CSS fallback stays active */
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [filename]);
-
-  if (!available) return null;
+  if (!hasUploadedMedia || reducedMotion) {
+    return (
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none cinematic-stage-glow ${className}`}
+      />
+    );
+  }
 
   return (
     <video
@@ -50,7 +42,6 @@ export const CinematicMediaBackdrop: React.FC<CinematicMediaBackdropProps> = ({
       playsInline
       preload="none"
       aria-hidden="true"
-      onError={() => setAvailable(false)}
       className={`pointer-events-none object-cover opacity-25 mix-blend-screen ${className}`}
     />
   );

@@ -313,12 +313,15 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
 
       {/* Fixed 3D WebGL Canvas Stage */}
       {is3DActive && (
-        <canvas
-          ref={canvasRef}
-          data-testid="scrolltide-canvas"
-          aria-label="Interactive Scrolltide 3D Scene"
-          className="fixed inset-0 z-0 h-full w-full block cursor-grab active:cursor-grabbing"
-        />
+        <>
+          <canvas
+            ref={canvasRef}
+            data-testid="scrolltide-canvas"
+            aria-label="Interactive Scrolltide 3D Scene"
+            className="fixed inset-0 z-0 h-full w-full block cursor-grab active:cursor-grabbing"
+          />
+          <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] cinematic-vignette" />
+        </>
       )}
 
       {/* Floating Top Glass Navigation Pill */}
@@ -359,7 +362,7 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
                   }`}
                 >
                   {CHAPTER_ICONS[ch.id]}
-                  <span className="hidden md:inline">{ch.title.split(' ')[0]}</span>
+                  <span className="hidden md:inline">{ch.shortLabel}</span>
                   <span className="md:hidden font-mono-tabular">0{idx + 1}</span>
                 </button>
               );
@@ -508,7 +511,7 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
             <p className="text-sm text-[#b5c0cc] mt-2">
               {webglLost
                 ? 'WebGL context was released — displaying the 2D Bento fallback.'
-                : 'Accessible 2D Bento view of all 5 Scrolltide stations.'}
+                : 'Accessible 2D Bento view of all 7 Scrolltide stations.'}
             </p>
           </div>
 

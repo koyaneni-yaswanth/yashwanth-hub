@@ -14,6 +14,7 @@ export type ScrollTideChapterId =
 export interface ScrollTideChapterSpec {
   id: ScrollTideChapterId;
   index: number;
+  shortLabel: string;
   eyebrow: string;
   title: string;
   summary: string;
@@ -40,12 +41,13 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
   {
     id: 'hero',
     index: 0,
+    shortLabel: 'Core',
     eyebrow: '01 · HERO CORE',
     title: 'Engineering the Future, One System at a Time.',
     summary:
       'I build intelligent systems at the intersection of robotics, AI, embedded engineering, and renewable energy. Scroll to glide through the 3D universe or drag to orbit.',
     align: 'left',
-    cameraPos: [0, 1.35, 7.2],
+    cameraPos: [0.6, 1.15, 6.2],
     cameraTarget: [0, 0.25, 0],
     telemetry: [
       { label: 'EDUCATION', value: 'VNIT MME · 2026', tone: 'amber' },
@@ -55,8 +57,8 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
       overview:
         'Yashwanth Koyaneni — VNIT B.Tech in Metallurgical and Materials Engineering (2026). This Scrolltide stage couples vertical momentum to damped Three.js camera splines and Sylva-Glass telemetry.',
       specs: [
+        'Multi-layer gyroscopic core with counter-rotating gimbals',
         'Frame-rate-independent exponential camera damping',
-        'Automatic OrbitControls yield on pointer drag',
         'Zero-leak WebGL context lifecycle & 2D Bento fallback',
       ],
       hubTab: 'universe',
@@ -66,13 +68,14 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
   {
     id: 'engineering',
     index: 1,
+    shortLabel: 'Robotics',
     eyebrow: '02 · ROBOTICS LABORATORY',
     title: '6-DOF Articulated Arm',
     summary:
       'ROS / ROS 2 manipulation, TurtleBot SLAM, OpenCV & ArUco vision, and Jetson embedded control. Scrub the joint sweep slider to articulate the rig in real time.',
     align: 'right',
-    cameraPos: [-4.4, 2.0, 4.4],
-    cameraTarget: [-2.4, 0.45, -0.4],
+    cameraPos: [-13.8, 1.9, -1.6],
+    cameraTarget: [-18.0, 0.7, -6.0],
     telemetry: [
       { label: 'STACK', value: 'ROS 2 · OpenCV', tone: 'cyan' },
       { label: 'SOLVER', value: '6-DOF Pose', tone: 'amber' },
@@ -81,7 +84,7 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
       overview:
         'Models the PiPER 6-DOF manipulator bench alongside autonomous robotics workflows built with ROS 2, SLAM localization, OpenCV/ArUco fiducials, and Jetson compute.',
       specs: [
-        'Base + shoulder + elbow kinematic chain',
+        'Machined turret base, dual servo housings & gripper jaws',
         'Live pose sweep slider bound directly to Three.js transforms',
         'Synced with Robotics Lab & 3D Studio CAD pipeline',
       ],
@@ -92,13 +95,14 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
   {
     id: 'energy',
     index: 2,
+    shortLabel: 'Pawan Shakti',
     eyebrow: '03 · PAWAN SHAKTI',
     title: 'Low-Wind Turbine System',
     summary:
-      'Three-blade rotor assembly with planetary & magnetic gear concepts and aerodynamic airflow rings. Note: RPM & airflow visuals are conceptual interactive models.',
+      'Three-blade rotor assembly with planetary & magnetic gear ring and aerodynamic airflow streams. Note: RPM & airflow visuals are conceptual interactive models.',
     align: 'left',
-    cameraPos: [4.5, 2.2, 4.6],
-    cameraTarget: [2.4, 0.7, -0.4],
+    cameraPos: [22.2, 2.2, -1.5],
+    cameraTarget: [18.0, 1.35, -6.0],
     telemetry: [
       { label: 'PROGRAM', value: 'TRL 4 → 6 Path', tone: 'amber' },
       { label: 'MODEL', value: 'Conceptual Sim', tone: 'cyan' },
@@ -108,7 +112,7 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
         'Pawan Shakti low-wind-speed turbine R&D covering rotor/blade geometry, planetary & magnetic gear concepts, generator integration, structural design, and validation gates.',
       specs: [
         'Live rotor RPM multiplier (0.0× to 4.0×) — visual model',
-        'Nacelle + 3-blade hub + tower structural mesh',
+        'Tapered tower, nacelle cowling, gear cutaway ring & 3 airfoil blades',
         'Connected to Startup Command telemetry & V3F gates',
       ],
       hubTab: 'startup-command',
@@ -118,13 +122,14 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
   {
     id: 'ai',
     index: 3,
+    shortLabel: 'JARVIS',
     eyebrow: '04 · AI & JARVIS CORE',
     title: 'JARVIS 5.0 Neural Workforce',
     summary:
       'Multi-provider AI orchestration (Gemini, Claude, OpenAI, OpenRouter, Ollama) with voice STT/TTS, tool execution, and persistent Dexie/Supabase state.',
     align: 'right',
-    cameraPos: [0.4, 2.9, 3.8],
-    cameraTarget: [0, 1.15, -2.6],
+    cameraPos: [3.8, 2.4, -17.5],
+    cameraTarget: [0.0, 0.8, -22.0],
     telemetry: [
       { label: 'ROUTER', value: 'Multi-AI Live', tone: 'cyan' },
       { label: 'VOICE', value: 'STT + TTS Ready', tone: 'green' },
@@ -133,7 +138,7 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
       overview:
         'JARVIS connects natural-language commands, project-aware reasoning, document drafting, and specialist agent routing across cloud and local Ollama models.',
       specs: [
-        'Orbiting satellite telemetry nodes',
+        'Nested geodesic lattice with fiber-optic node pathways',
         'Emissive neural core intensity control',
         'Direct bridge to JARVIS Buddy & Chief of Staff',
       ],
@@ -144,13 +149,14 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
   {
     id: 'research',
     index: 4,
+    shortLabel: 'Research',
     eyebrow: '05 · RESEARCH STUDIO',
     title: 'AI Biosensor & Materials Lab',
     summary:
       'Exploring AI-assisted biosensor data analysis, metallurgical materials engineering, and live OpenAlex scientific literature indexing.',
     align: 'left',
-    cameraPos: [-3.2, 2.5, -1.8],
-    cameraTarget: [-1.4, 0.4, -3.2],
+    cameraPos: [-12.2, 1.9, -20.0],
+    cameraTarget: [-16.0, 0.45, -24.0],
     telemetry: [
       { label: 'DOMAIN', value: 'Biosensors · MME', tone: 'amber' },
       { label: 'INDEX', value: 'OpenAlex Live', tone: 'cyan' },
@@ -159,7 +165,7 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
       overview:
         'Combines VNIT Metallurgical & Materials Engineering foundations with AI biosensor experimentation and live scholarly literature synthesis inside Research Intelligence.',
       specs: [
-        'Optical spectrometer & biosensor array representation',
+        'Optical breadboard, microfluidic plate & gold electrode array',
         'Direct bridge to OpenAlex Research Intelligence feed',
         'Knowledge Graph linking papers to active projects',
       ],
@@ -170,13 +176,14 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
   {
     id: 'projects',
     index: 5,
+    shortLabel: 'Rover',
     eyebrow: '06 · SELECTED PROJECTS & ROVER',
     title: 'Autonomous Rover & Portfolio',
     summary:
-      '4-wheel autonomous rover with spinning LiDAR scan ring and trajectory arc alongside exploded system layers for Pawan Shakti, Robotics, and Yashwanth Hub.',
+      '4-wheel rocker-bogie rover with stereo camera mast, spinning LiDAR scan ring, and trajectory arc alongside exploded system layers.',
     align: 'right',
-    cameraPos: [3.4, 2.1, -1.6],
-    cameraTarget: [1.8, -0.35, -3.2],
+    cameraPos: [19.6, 1.8, -20.2],
+    cameraTarget: [16.0, 0.25, -24.0],
     telemetry: [
       { label: 'LIDAR', value: '360° Scan Ring', tone: 'cyan' },
       { label: 'EXPLODE', value: 'Layer View', tone: 'amber' },
@@ -185,7 +192,7 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
       overview:
         'Showcases verified engineering projects — Pawan Shakti, Autonomous Rover / ROS 2 stack, AI Biosensor Research, and Yashwanth Hub — with live layer separation.',
       specs: [
-        '4-wheel rover chassis + spinning LiDAR puck + scan sweep',
+        '4-wheel rover chassis, stereo mast, LiDAR puck & scan ring',
         'Exploded layer separation slider on central core',
         'Direct deep link to full Projects Portfolio',
       ],
@@ -196,13 +203,14 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
   {
     id: 'command',
     index: 6,
+    shortLabel: 'Command',
     eyebrow: '07 · PERSONAL COMMAND CENTER',
     title: 'Enter the Engineering OS',
     summary:
-      'Full constellation overview connecting tasks, calendar, goals, robotics, startup command, and JARVIS. Open the Hub Command Center or connect to collaborate.',
+      'Elevated constellation overview uniting all engineering labs, projects, tasks, and JARVIS into one connected universe.',
     align: 'left',
-    cameraPos: [-1.8, 4.1, 8.0],
-    cameraTarget: [0, 0.35, -0.8],
+    cameraPos: [0.0, 13.5, 11.5],
+    cameraTarget: [0.0, 0.0, -13.0],
     telemetry: [
       { label: 'STATIONS', value: '7 Chapters Live', tone: 'green' },
       { label: 'STATUS', value: 'Local-First OS', tone: 'amber' },
@@ -264,19 +272,30 @@ export class ScrollTideController {
   private targetLook = new THREE.Vector3(...SCROLLTIDE_CHAPTERS[0].cameraTarget);
   private params: ScrollTideParams = { ...DEFAULT_SCROLLTIDE_PARAMS };
 
-  // Scene objects animated on each frame
+  // Animated scene assemblies
   private heroCore!: THREE.Mesh;
+  private heroInnerCore!: THREE.Mesh;
   private heroRingA!: THREE.Mesh;
   private heroRingB!: THREE.Mesh;
+  private heroRingC!: THREE.Mesh;
   private heroSlices: THREE.Mesh[] = [];
   private particlePoints!: THREE.Points;
+
   private armBase!: THREE.Group;
   private armShoulder!: THREE.Group;
   private armElbow!: THREE.Group;
+  private armWrist!: THREE.Group;
+
   private turbineRotor!: THREE.Group;
+  private windRings: THREE.Mesh[] = [];
+
   private neuralGroup!: THREE.Group;
+  private neuralOuterCage!: THREE.Mesh;
   private neuralCoreMat!: THREE.MeshStandardMaterial;
+
   private biosensorEmitterMat!: THREE.MeshStandardMaterial;
+  private biosensorBeam!: THREE.Mesh;
+
   private roverLidarHead!: THREE.Group;
   private roverScanRing!: THREE.Mesh;
 
@@ -301,7 +320,7 @@ export class ScrollTideController {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.2;
     this.renderer = renderer;
 
     this.unwatchLoss = watchContextLoss(this.canvas, () => {
@@ -310,15 +329,14 @@ export class ScrollTideController {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#0d1014');
-    this.scene.fog = new THREE.FogExp2('#0d1014', 0.045);
+    this.scene.fog = new THREE.FogExp2('#0d1014', 0.026);
 
-    this.camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 80);
+    this.camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 120);
     this.camera.position.copy(this.targetPos);
 
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
-    // Let wheel scroll drive the story smoothly instead of zooming the canvas
     this.controls.enableZoom = false;
     this.controls.enablePan = false;
     this.controls.target.copy(this.targetLook);
@@ -327,7 +345,7 @@ export class ScrollTideController {
     });
 
     this.buildLights();
-    this.buildGridAndParticles();
+    this.buildUniverseFloor();
     this.buildHeroCore();
     this.buildRoboticsRig();
     this.buildWindTurbine();
@@ -350,350 +368,409 @@ export class ScrollTideController {
   }
 
   private buildLights(): void {
-    const ambient = new THREE.AmbientLight('#b5c0cc', 0.65);
-    this.scene.add(ambient);
+    this.scene.add(new THREE.AmbientLight('#b5c0cc', 0.55));
+    this.scene.add(new THREE.HemisphereLight('#5ce3e8', '#141a22', 0.45));
 
-    const amberKey = new THREE.DirectionalLight('#e2a45b', 2.2);
-    amberKey.position.set(5, 7, 5);
-    this.scene.add(amberKey);
+    const key = new THREE.DirectionalLight('#e2a45b', 2.4);
+    key.position.set(12, 18, 10);
+    this.scene.add(key);
 
-    const cyanRim = new THREE.PointLight('#5ce3e8', 3.2, 22);
-    cyanRim.position.set(-4, 3.5, -3);
-    this.scene.add(cyanRim);
-
-    const warmFill = new THREE.PointLight('#e2a45b', 2.0, 18);
-    warmFill.position.set(3, 1.5, 4);
-    this.scene.add(warmFill);
+    const cyanFill = new THREE.DirectionalLight('#5ce3e8', 1.2);
+    cyanFill.position.set(-16, 10, -14);
+    this.scene.add(cyanFill);
   }
 
-  private buildGridAndParticles(): void {
-    const grid = new THREE.GridHelper(26, 36, '#2a3340', '#161c24');
-    grid.position.y = -1.2;
+  private buildUniverseFloor(): void {
+    const grid = new THREE.GridHelper(70, 56, '#26303d', '#141a22');
+    grid.position.set(0, -1.2, -12);
     this.scene.add(grid);
 
-    const count = 260;
+    const count = 420;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.sin(i * 12.9898) * 0.5) * 18;
-      positions[i * 3 + 1] = ((i % 19) / 19) * 6.5 - 0.8;
-      positions[i * 3 + 2] = (Math.cos(i * 78.233) * 0.5) * 18;
+      positions[i * 3] = Math.sin(i * 12.9898) * 28;
+      positions[i * 3 + 1] = ((i % 23) / 23) * 11 - 1.0;
+      positions[i * 3 + 2] = Math.cos(i * 78.233) * 28 - 12;
     }
     const geo = this.trackGeo(new THREE.BufferGeometry());
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const mat = this.trackMat(
       new THREE.PointsMaterial({
         color: '#e2a45b',
-        size: 0.055,
+        size: 0.075,
         transparent: true,
-        opacity: 0.65,
+        opacity: 0.55,
       })
     );
     this.particlePoints = new THREE.Points(geo, mat);
     this.scene.add(this.particlePoints);
   }
 
+  private createStationPad(x: number, z: number, accent = '#e2a45b'): THREE.Group {
+    const pad = new THREE.Group();
+    pad.position.set(x, -1.2, z);
+
+    const disc = new THREE.Mesh(
+      this.trackGeo(new THREE.CylinderGeometry(2.1, 2.25, 0.12, 48)),
+      this.trackMat(new THREE.MeshStandardMaterial({ color: '#141a22', metalness: 0.75, roughness: 0.35 }))
+    );
+    disc.position.y = 0.06;
+    pad.add(disc);
+
+    const rim = new THREE.Mesh(
+      this.trackGeo(new THREE.RingGeometry(2.05, 2.12, 64)),
+      this.trackMat(
+        new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })
+      )
+    );
+    rim.rotation.x = -Math.PI / 2;
+    rim.position.y = 0.13;
+    pad.add(rim);
+
+    const localLight = new THREE.PointLight(accent, 2.4, 9);
+    localLight.position.set(0, 3.2, 1.5);
+    pad.add(localLight);
+
+    this.scene.add(pad);
+    return pad;
+  }
+
   private buildHeroCore(): void {
-    const group = new THREE.Group();
-    group.position.set(0, 0.25, 0);
+    const group = this.createStationPad(0, 0, '#e2a45b');
+    const center = new THREE.Group();
+    center.position.y = 1.45;
+    group.add(center);
 
-    const coreGeo = this.trackGeo(new THREE.IcosahedronGeometry(0.85, 1));
-    const coreMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: '#141a22',
-        emissive: '#e2a45b',
-        emissiveIntensity: 0.55,
-        roughness: 0.25,
-        metalness: 0.85,
-        wireframe: true,
-      })
+    this.heroInnerCore = new THREE.Mesh(
+      this.trackGeo(new THREE.IcosahedronGeometry(0.56, 2)),
+      this.trackMat(
+        new THREE.MeshStandardMaterial({
+          color: '#18202c',
+          emissive: '#e2a45b',
+          emissiveIntensity: 0.45,
+          metalness: 0.9,
+          roughness: 0.18,
+        })
+      )
     );
-    this.heroCore = new THREE.Mesh(coreGeo, coreMat);
-    group.add(this.heroCore);
+    center.add(this.heroInnerCore);
 
-    const ringGeo = this.trackGeo(new THREE.TorusGeometry(1.35, 0.025, 16, 96));
-    const ringMatA = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: '#e2a45b',
-        emissive: '#e2a45b',
-        emissiveIntensity: 0.8,
-        roughness: 0.2,
-      })
+    this.heroCore = new THREE.Mesh(
+      this.trackGeo(new THREE.IcosahedronGeometry(0.92, 1)),
+      this.trackMat(
+        new THREE.MeshStandardMaterial({
+          color: '#e2a45b',
+          emissive: '#e2a45b',
+          emissiveIntensity: 0.65,
+          wireframe: true,
+        })
+      )
     );
-    this.heroRingA = new THREE.Mesh(ringGeo, ringMatA);
+    center.add(this.heroCore);
+
+    const ringGeoA = this.trackGeo(new THREE.TorusGeometry(1.38, 0.028, 16, 96));
+    this.heroRingA = new THREE.Mesh(
+      ringGeoA,
+      this.trackMat(new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.7 }))
+    );
     this.heroRingA.rotation.x = Math.PI / 3;
-    group.add(this.heroRingA);
+    center.add(this.heroRingA);
 
-    const ringMatB = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: '#5ce3e8',
-        emissive: '#5ce3e8',
-        emissiveIntensity: 0.7,
-        roughness: 0.2,
-      })
+    const ringGeoB = this.trackGeo(new THREE.TorusGeometry(1.62, 0.018, 16, 96));
+    this.heroRingB = new THREE.Mesh(
+      ringGeoB,
+      this.trackMat(new THREE.MeshStandardMaterial({ color: '#5ce3e8', emissive: '#5ce3e8', emissiveIntensity: 0.75 }))
     );
-    this.heroRingB = new THREE.Mesh(ringGeo, ringMatB);
     this.heroRingB.rotation.y = Math.PI / 3;
-    group.add(this.heroRingB);
+    center.add(this.heroRingB);
 
-    // Explodable constellation layers
-    const sliceGeo = this.trackGeo(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 24));
+    const ringGeoC = this.trackGeo(new THREE.TorusGeometry(1.86, 0.014, 12, 96));
+    this.heroRingC = new THREE.Mesh(
+      ringGeoC,
+      this.trackMat(new THREE.MeshStandardMaterial({ color: '#b5c0cc', metalness: 0.8, roughness: 0.25 }))
+    );
+    this.heroRingC.rotation.x = -Math.PI / 4;
+    center.add(this.heroRingC);
+
+    const sliceGeo = this.trackGeo(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 32));
     const sliceMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: '#1c2430',
-        metalness: 0.7,
-        roughness: 0.25,
-        transparent: true,
-        opacity: 0.85,
-      })
+      new THREE.MeshStandardMaterial({ color: '#222b38', metalness: 0.75, roughness: 0.22, transparent: true, opacity: 0.8 })
     );
     for (let i = -1; i <= 1; i++) {
       const slice = new THREE.Mesh(sliceGeo, sliceMat);
-      slice.position.y = i * 0.25;
-      slice.userData.baseY = i * 0.25;
+      slice.position.y = i * 0.26;
+      slice.userData.baseY = i * 0.26;
       slice.userData.dir = i;
       this.heroSlices.push(slice);
-      group.add(slice);
+      center.add(slice);
     }
-
-    this.scene.add(group);
   }
 
   private buildRoboticsRig(): void {
-    const metalMat = this.trackMat(
-      new THREE.MeshStandardMaterial({ color: '#222b38', metalness: 0.8, roughness: 0.28 })
+    const pad = this.createStationPad(-18, -6, '#5ce3e8');
+    const metalMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#242e3c', metalness: 0.85, roughness: 0.24 }));
+    const darkMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#10151c', metalness: 0.7, roughness: 0.4 }));
+    const amberMat = this.trackMat(
+      new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.4, metalness: 0.55, roughness: 0.25 })
     );
-    const amberJointMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: '#e2a45b',
-        emissive: '#e2a45b',
-        emissiveIntensity: 0.45,
-        metalness: 0.5,
-        roughness: 0.3,
-      })
-    );
+    const cyanMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#5ce3e8', emissive: '#5ce3e8', emissiveIntensity: 0.8 }));
 
     this.armBase = new THREE.Group();
-    this.armBase.position.set(-2.4, -1.2, -0.4);
+    this.armBase.position.y = 0.12;
+    pad.add(this.armBase);
 
-    const pedestal = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.45, 0.55, 0.35, 24)), metalMat);
-    pedestal.position.y = 0.175;
-    this.armBase.add(pedestal);
+    const turret = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.46, 0.56, 0.38, 28)), darkMat);
+    turret.position.y = 0.19;
+    this.armBase.add(turret);
+
+    const collar = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.49, 0.49, 0.07, 28)), amberMat);
+    collar.position.y = 0.39;
+    this.armBase.add(collar);
 
     this.armShoulder = new THREE.Group();
-    this.armShoulder.position.y = 0.38;
-    const shoulderJoint = new THREE.Mesh(this.trackGeo(new THREE.SphereGeometry(0.18, 20, 20)), amberJointMat);
-    this.armShoulder.add(shoulderJoint);
+    this.armShoulder.position.y = 0.44;
+    this.armBase.add(this.armShoulder);
 
-    const lowerArm = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.18, 1.15, 0.18)), metalMat);
-    lowerArm.position.y = 0.58;
-    this.armShoulder.add(lowerArm);
+    const servoA = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.2, 0.2, 0.44, 20)), amberMat);
+    servoA.rotation.x = Math.PI / 2;
+    this.armShoulder.add(servoA);
+
+    const lowerLink = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.2, 1.25, 0.22)), metalMat);
+    lowerLink.position.y = 0.64;
+    this.armShoulder.add(lowerLink);
+
+    const actuatorRod = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.045, 0.045, 0.95, 12)), darkMat);
+    actuatorRod.position.set(0.14, 0.58, 0);
+    this.armShoulder.add(actuatorRod);
 
     this.armElbow = new THREE.Group();
-    this.armElbow.position.y = 1.15;
-    const elbowJoint = new THREE.Mesh(this.trackGeo(new THREE.SphereGeometry(0.15, 20, 20)), amberJointMat);
-    this.armElbow.add(elbowJoint);
-
-    const upperArm = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.14, 0.95, 0.14)), metalMat);
-    upperArm.position.set(0, 0.48, 0);
-    this.armElbow.add(upperArm);
-
-    const tip = new THREE.Mesh(
-      this.trackGeo(new THREE.ConeGeometry(0.11, 0.24, 16)),
-      this.trackMat(
-        new THREE.MeshStandardMaterial({ color: '#5ce3e8', emissive: '#5ce3e8', emissiveIntensity: 0.8 })
-      )
-    );
-    tip.position.y = 1.05;
-    this.armElbow.add(tip);
-
+    this.armElbow.position.y = 1.26;
     this.armShoulder.add(this.armElbow);
-    this.armBase.add(this.armShoulder);
-    this.scene.add(this.armBase);
+
+    const servoB = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.16, 0.16, 0.36, 20)), amberMat);
+    servoB.rotation.x = Math.PI / 2;
+    this.armElbow.add(servoB);
+
+    const upperLink = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.15, 1.05, 0.15)), metalMat);
+    upperLink.position.y = 0.52;
+    this.armElbow.add(upperLink);
+
+    this.armWrist = new THREE.Group();
+    this.armWrist.position.y = 1.06;
+    this.armElbow.add(this.armWrist);
+
+    const wristHub = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.12, 0.14, 0.16, 16)), darkMat);
+    this.armWrist.add(wristHub);
+
+    // Dual gripper fingers
+    const jawGeo = this.trackGeo(new THREE.BoxGeometry(0.04, 0.24, 0.06));
+    const jawL = new THREE.Mesh(jawGeo, cyanMat);
+    jawL.position.set(-0.08, 0.18, 0);
+    const jawR = new THREE.Mesh(jawGeo, cyanMat);
+    jawR.position.set(0.08, 0.18, 0);
+    this.armWrist.add(jawL, jawR);
   }
 
   private buildWindTurbine(): void {
-    const root = new THREE.Group();
-    root.position.set(2.4, -1.2, -0.4);
-
-    const towerMat = this.trackMat(
-      new THREE.MeshStandardMaterial({ color: '#b5c0cc', metalness: 0.55, roughness: 0.35 })
+    const pad = this.createStationPad(18, -6, '#e2a45b');
+    const towerMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#d5dde6', metalness: 0.45, roughness: 0.3 }));
+    const darkMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#1c2430', metalness: 0.75, roughness: 0.28 }));
+    const amberMat = this.trackMat(
+      new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.45, metalness: 0.6 })
     );
-    const tower = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.08, 0.16, 2.2, 20)), towerMat);
-    tower.position.y = 1.1;
-    root.add(tower);
 
-    const nacelle = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.26, 0.22, 0.44)), towerMat);
-    nacelle.position.set(0, 2.2, 0.05);
-    root.add(nacelle);
+    const tower = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.1, 0.22, 2.55, 24)), towerMat);
+    tower.position.y = 1.38;
+    pad.add(tower);
+
+    const nacelle = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.36, 0.3, 0.72)), darkMat);
+    nacelle.position.set(0, 2.66, -0.05);
+    pad.add(nacelle);
+
+    // Visible planetary / magnetic gear cutaway ring inside nacelle front
+    const gearRing = new THREE.Mesh(this.trackGeo(new THREE.TorusGeometry(0.17, 0.035, 12, 24)), amberMat);
+    gearRing.position.set(0, 2.66, 0.32);
+    pad.add(gearRing);
 
     this.turbineRotor = new THREE.Group();
-    this.turbineRotor.position.set(0, 2.2, 0.28);
+    this.turbineRotor.position.set(0, 2.66, 0.38);
+    pad.add(this.turbineRotor);
 
-    const hub = new THREE.Mesh(
-      this.trackGeo(new THREE.SphereGeometry(0.12, 16, 16)),
-      this.trackMat(new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.5 }))
-    );
-    this.turbineRotor.add(hub);
+    const noseCone = new THREE.Mesh(this.trackGeo(new THREE.ConeGeometry(0.15, 0.36, 20)), amberMat);
+    noseCone.rotation.x = Math.PI / 2;
+    noseCone.position.z = 0.16;
+    this.turbineRotor.add(noseCone);
 
-    const bladeGeo = this.trackGeo(new THREE.BoxGeometry(0.09, 1.05, 0.025));
-    const bladeMat = this.trackMat(
-      new THREE.MeshStandardMaterial({ color: '#f5f3ec', metalness: 0.3, roughness: 0.25 })
+    // Tapered airfoil blades
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(-0.075, 0);
+    bladeShape.lineTo(0.075, 0);
+    bladeShape.lineTo(0.022, 1.32);
+    bladeShape.lineTo(-0.022, 1.32);
+    bladeShape.closePath();
+
+    const bladeGeo = this.trackGeo(
+      new THREE.ExtrudeGeometry(bladeShape, { depth: 0.025, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008 })
     );
+    const bladeMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#f5f3ec', metalness: 0.25, roughness: 0.22 }));
+
     for (let i = 0; i < 3; i++) {
       const holder = new THREE.Group();
       holder.rotation.z = (i * Math.PI * 2) / 3;
       const blade = new THREE.Mesh(bladeGeo, bladeMat);
-      blade.position.y = 0.55;
+      blade.position.y = 0.08;
+      blade.rotation.y = 0.18;
       holder.add(blade);
       this.turbineRotor.add(holder);
     }
 
-    // Cyan aerodynamic ring
-    const aeroRing = new THREE.Mesh(
-      this.trackGeo(new THREE.TorusGeometry(1.18, 0.014, 12, 72)),
-      this.trackMat(
-        new THREE.MeshStandardMaterial({
-          color: '#5ce3e8',
-          emissive: '#5ce3e8',
-          emissiveIntensity: 0.65,
-          transparent: true,
-          opacity: 0.7,
-        })
-      )
-    );
-    this.turbineRotor.add(aeroRing);
-
-    root.add(this.turbineRotor);
-    this.scene.add(root);
+    // Laminar wind-stream rings
+    for (let i = 0; i < 3; i++) {
+      const wr = new THREE.Mesh(
+        this.trackGeo(new THREE.TorusGeometry(1.42 + i * 0.18, 0.012, 10, 64)),
+        this.trackMat(
+          new THREE.MeshBasicMaterial({ color: '#5ce3e8', transparent: true, opacity: 0.42 - i * 0.1 })
+        )
+      );
+      wr.position.set(0, 2.66, 0.38 - i * 0.45);
+      this.windRings.push(wr);
+      pad.add(wr);
+    }
   }
 
   private buildNeuralLattice(): void {
+    const pad = this.createStationPad(0, -22, '#5ce3e8');
     this.neuralGroup = new THREE.Group();
-    this.neuralGroup.position.set(0, 1.15, -2.6);
+    this.neuralGroup.position.y = 1.95;
+    pad.add(this.neuralGroup);
 
     this.neuralCoreMat = this.trackMat(
       new THREE.MeshStandardMaterial({
         color: '#5ce3e8',
         emissive: '#5ce3e8',
-        emissiveIntensity: 0.9,
-        roughness: 0.2,
-        metalness: 0.6,
+        emissiveIntensity: 0.95,
+        roughness: 0.18,
+        metalness: 0.65,
       })
     );
-    const center = new THREE.Mesh(this.trackGeo(new THREE.OctahedronGeometry(0.42, 1)), this.neuralCoreMat);
-    this.neuralGroup.add(center);
+    this.neuralGroup.add(new THREE.Mesh(this.trackGeo(new THREE.OctahedronGeometry(0.48, 2)), this.neuralCoreMat));
 
-    const nodeGeo = this.trackGeo(new THREE.SphereGeometry(0.09, 16, 16));
-    const nodeMat = this.trackMat(
-      new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.75 })
+    this.neuralOuterCage = new THREE.Mesh(
+      this.trackGeo(new THREE.IcosahedronGeometry(1.05, 1)),
+      this.trackMat(new THREE.MeshBasicMaterial({ color: '#5ce3e8', wireframe: true, transparent: true, opacity: 0.35 }))
     );
-    for (let i = 0; i < 6; i++) {
-      const angle = (i * Math.PI * 2) / 6;
-      const sat = new THREE.Mesh(nodeGeo, nodeMat);
-      sat.position.set(Math.cos(angle) * 1.1, Math.sin(angle * 2) * 0.28, Math.sin(angle) * 1.1);
-      this.neuralGroup.add(sat);
-    }
+    this.neuralGroup.add(this.neuralOuterCage);
 
-    this.scene.add(this.neuralGroup);
+    const nodeGeo = this.trackGeo(new THREE.SphereGeometry(0.085, 16, 16));
+    const nodeMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.8 }));
+    const linePoints: THREE.Vector3[] = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI * 2) / 8;
+      const pos = new THREE.Vector3(Math.cos(a) * 1.4, Math.sin(a * 2) * 0.45, Math.sin(a) * 1.4);
+      const sat = new THREE.Mesh(nodeGeo, nodeMat);
+      sat.position.copy(pos);
+      this.neuralGroup.add(sat);
+      linePoints.push(new THREE.Vector3(0, 0, 0), pos);
+    }
+    const lineGeo = this.trackGeo(new THREE.BufferGeometry().setFromPoints(linePoints));
+    this.neuralGroup.add(
+      new THREE.LineSegments(
+        lineGeo,
+        this.trackMat(new THREE.LineBasicMaterial({ color: '#5ce3e8', transparent: true, opacity: 0.45 }))
+      )
+    );
   }
 
   private buildResearchBench(): void {
-    const bench = new THREE.Group();
-    bench.position.set(-1.4, -1.2, -3.2);
+    const pad = this.createStationPad(-16, -24, '#e2a45b');
 
-    const baseMat = this.trackMat(
-      new THREE.MeshStandardMaterial({ color: '#1b232e', metalness: 0.75, roughness: 0.3 })
+    const bench = new THREE.Mesh(
+      this.trackGeo(new THREE.BoxGeometry(2.1, 0.48, 1.2)),
+      this.trackMat(new THREE.MeshStandardMaterial({ color: '#1b232e', metalness: 0.8, roughness: 0.28 }))
     );
-    const base = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(1.5, 0.45, 0.9)), baseMat);
-    base.position.y = 0.225;
-    bench.add(base);
+    bench.position.y = 0.36;
+    pad.add(bench);
 
-    // Biosensor microfluidic slide
-    const slideMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: '#5ce3e8',
-        transparent: true,
-        opacity: 0.55,
-        roughness: 0.15,
-        metalness: 0.2,
-      })
+    // Glass microfluidic chip + gold electrode traces
+    const chip = new THREE.Mesh(
+      this.trackGeo(new THREE.BoxGeometry(1.1, 0.06, 0.56)),
+      this.trackMat(new THREE.MeshStandardMaterial({ color: '#5ce3e8', transparent: true, opacity: 0.55, roughness: 0.1 }))
     );
-    const slide = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.85, 0.06, 0.42)), slideMat);
-    slide.position.y = 0.49;
-    bench.add(slide);
+    chip.position.y = 0.64;
+    pad.add(chip);
+
+    const goldMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#e2a45b', metalness: 0.9, roughness: 0.15 }));
+    for (let i = -2; i <= 2; i++) {
+      const trace = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.05, 0.02, 0.42)), goldMat);
+      trace.position.set(i * 0.16, 0.68, 0);
+      pad.add(trace);
+    }
 
     this.biosensorEmitterMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: '#e2a45b',
-        emissive: '#e2a45b',
-        emissiveIntensity: 0.9,
-      })
+      new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.9 })
     );
-    const emitter = new THREE.Mesh(
-      this.trackGeo(new THREE.CylinderGeometry(0.12, 0.16, 0.55, 16)),
-      this.biosensorEmitterMat
-    );
-    emitter.position.set(0.35, 0.78, 0);
-    bench.add(emitter);
+    const lensBarrel = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.14, 0.18, 0.68, 20)), this.biosensorEmitterMat);
+    lensBarrel.position.set(0.65, 1.0, 0);
+    pad.add(lensBarrel);
 
-    this.scene.add(bench);
+    this.biosensorBeam = new THREE.Mesh(
+      this.trackGeo(new THREE.CylinderGeometry(0.025, 0.18, 0.55, 16)),
+      this.trackMat(new THREE.MeshBasicMaterial({ color: '#5ce3e8', transparent: true, opacity: 0.42 }))
+    );
+    this.biosensorBeam.position.set(0.25, 0.92, 0);
+    this.biosensorBeam.rotation.z = Math.PI / 4;
+    pad.add(this.biosensorBeam);
   }
 
   private buildAutonomousRover(): void {
-    const rover = new THREE.Group();
-    rover.position.set(1.8, -1.2, -3.2);
+    const pad = this.createStationPad(16, -24, '#5ce3e8');
+    const chassisMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#242e3c', metalness: 0.8, roughness: 0.3 }));
+    const wheelMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#10151c', roughness: 0.75, metalness: 0.25 }));
+    const amberMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.55 }));
 
-    const chassisMat = this.trackMat(
-      new THREE.MeshStandardMaterial({ color: '#222b38', metalness: 0.75, roughness: 0.32 })
-    );
-    const chassis = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(1.1, 0.24, 0.78)), chassisMat);
-    chassis.position.y = 0.32;
-    rover.add(chassis);
+    const body = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(1.3, 0.26, 0.86)), chassisMat);
+    body.position.y = 0.48;
+    pad.add(body);
 
-    const wheelGeo = this.trackGeo(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 20));
+    const wheelGeo = this.trackGeo(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 24));
     wheelGeo.rotateX(Math.PI / 2);
-    const wheelMat = this.trackMat(
-      new THREE.MeshStandardMaterial({ color: '#10151c', roughness: 0.7, metalness: 0.3 })
-    );
     for (const [wx, wz] of [
-      [-0.4, -0.44],
-      [0.4, -0.44],
-      [-0.4, 0.44],
-      [0.4, 0.44],
+      [-0.48, -0.52],
+      [0.48, -0.52],
+      [-0.48, 0.52],
+      [0.48, 0.52],
     ]) {
       const wheel = new THREE.Mesh(wheelGeo, wheelMat);
-      wheel.position.set(wx, 0.18, wz);
-      rover.add(wheel);
+      wheel.position.set(wx, 0.34, wz);
+      pad.add(wheel);
+
+      const hub = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 12)), amberMat);
+      hub.rotation.x = Math.PI / 2;
+      hub.position.set(wx, 0.34, wz);
+      pad.add(hub);
     }
 
-    // Spinning LiDAR puck + cyan scan ring
+    // Stereo camera mast
+    const mast = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.04, 0.04, 0.52, 12)), chassisMat);
+    mast.position.set(0.35, 0.85, 0);
+    pad.add(mast);
+    const camHead = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.18, 0.12, 0.34)), chassisMat);
+    camHead.position.set(0.35, 1.12, 0);
+    pad.add(camHead);
+
+    // Spinning LiDAR puck + scan ring
     this.roverLidarHead = new THREE.Group();
-    this.roverLidarHead.position.set(0, 0.56, 0);
-    const puck = new THREE.Mesh(
-      this.trackGeo(new THREE.CylinderGeometry(0.14, 0.14, 0.14, 20)),
-      this.trackMat(
-        new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.55 })
-      )
-    );
-    this.roverLidarHead.add(puck);
-    rover.add(this.roverLidarHead);
+    this.roverLidarHead.position.set(-0.1, 0.72, 0);
+    this.roverLidarHead.add(new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.15, 0.15, 0.16, 20)), amberMat));
+    pad.add(this.roverLidarHead);
 
     this.roverScanRing = new THREE.Mesh(
-      this.trackGeo(new THREE.RingGeometry(0.65, 0.7, 48)),
-      this.trackMat(
-        new THREE.MeshBasicMaterial({
-          color: '#5ce3e8',
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.45,
-        })
-      )
+      this.trackGeo(new THREE.RingGeometry(0.85, 0.92, 48)),
+      this.trackMat(new THREE.MeshBasicMaterial({ color: '#5ce3e8', side: THREE.DoubleSide, transparent: true, opacity: 0.5 }))
     );
     this.roverScanRing.rotation.x = -Math.PI / 2;
-    this.roverScanRing.position.y = 0.04;
-    rover.add(this.roverScanRing);
-
-    this.scene.add(rover);
+    this.roverScanRing.position.y = 0.14;
+    pad.add(this.roverScanRing);
   }
 
   public setScrollProgress(progress: number): void {
@@ -749,11 +826,10 @@ export class ScrollTideController {
     this.lastTime = now;
     this.elapsed += dt;
 
-    // Smooth camera interpolation unless user is dragging OrbitControls
     if (!this.userOrbiting) {
-      const alpha = 1 - Math.exp(-5.5 * dt);
-      const driftX = this.params.autoDrift ? Math.sin(this.elapsed * 0.45) * 0.14 : 0;
-      const driftY = this.params.autoDrift ? Math.cos(this.elapsed * 0.35) * 0.08 : 0;
+      const alpha = 1 - Math.exp(-5.0 * dt);
+      const driftX = this.params.autoDrift ? Math.sin(this.elapsed * 0.45) * 0.16 : 0;
+      const driftY = this.params.autoDrift ? Math.cos(this.elapsed * 0.35) * 0.09 : 0;
       this.camera.position.lerp(
         new THREE.Vector3(this.targetPos.x + driftX, this.targetPos.y + driftY, this.targetPos.z),
         alpha
@@ -762,37 +838,40 @@ export class ScrollTideController {
     }
     this.controls.update();
 
-    // Animate Hero Core + Rings + Exploded Layers
     const pulse = this.params.corePulseSpeed;
+    this.heroInnerCore.rotation.y -= dt * 0.3 * pulse;
     this.heroCore.rotation.y += dt * 0.45 * pulse;
     this.heroCore.rotation.x += dt * 0.2 * pulse;
     this.heroRingA.rotation.z += dt * 0.55 * pulse;
     this.heroRingB.rotation.z -= dt * 0.42 * pulse;
+    this.heroRingC.rotation.y += dt * 0.35 * pulse;
     for (const slice of this.heroSlices) {
       const baseY = slice.userData.baseY as number;
       const dir = slice.userData.dir as number;
-      slice.position.y = baseY + dir * this.params.explodeFactor * 0.65;
+      slice.position.y = baseY + dir * this.params.explodeFactor * 0.7;
     }
 
-    // Animate Particle Halo
-    this.particlePoints.rotation.y = this.elapsed * 0.04 + this.scrollProgress * 0.8;
+    this.particlePoints.rotation.y = this.elapsed * 0.025 + this.scrollProgress * 0.5;
 
-    // Animate 6-DOF Robotics Rig
-    this.armBase.rotation.y = this.params.armSweep * 1.1;
-    this.armShoulder.rotation.z = Math.sin(this.elapsed * 0.8) * 0.12 + this.params.armSweep * 0.35;
-    this.armElbow.rotation.z = -0.55 + Math.cos(this.elapsed * 0.9) * 0.14;
+    this.armBase.rotation.y = this.params.armSweep * 1.15;
+    this.armShoulder.rotation.z = Math.sin(this.elapsed * 0.8) * 0.14 + this.params.armSweep * 0.35;
+    this.armElbow.rotation.z = -0.6 + Math.cos(this.elapsed * 0.9) * 0.15;
+    this.armWrist.rotation.y = this.elapsed * 0.9;
 
-    // Animate Wind Turbine Rotor
-    this.turbineRotor.rotation.z -= dt * this.params.turbineRpm * 1.9;
+    this.turbineRotor.rotation.z -= dt * this.params.turbineRpm * 2.1;
+    this.windRings.forEach((wr, idx) => {
+      wr.position.z = 0.45 - (((this.elapsed * 0.8 + idx * 0.33) % 1) * 1.5);
+    });
 
-    // Animate Neural Lattice
-    this.neuralGroup.rotation.y += dt * 0.5;
+    this.neuralGroup.rotation.y += dt * 0.45;
+    this.neuralOuterCage.rotation.x -= dt * 0.22;
     this.neuralCoreMat.emissiveIntensity = 0.5 + this.params.neuralGlow * 0.85;
 
-    // Animate Biosensor Emitter & Autonomous Rover LiDAR
-    this.biosensorEmitterMat.emissiveIntensity = 0.55 + Math.sin(this.elapsed * 2.2) * 0.35;
-    this.roverLidarHead.rotation.y += dt * 3.2;
-    const scanScale = 0.9 + ((this.elapsed * 0.65) % 1) * 0.9;
+    this.biosensorEmitterMat.emissiveIntensity = 0.55 + Math.sin(this.elapsed * 2.4) * 0.35;
+    this.biosensorBeam.rotation.y = this.elapsed * 1.4;
+
+    this.roverLidarHead.rotation.y += dt * 3.5;
+    const scanScale = 0.85 + ((this.elapsed * 0.65) % 1) * 0.95;
     this.roverScanRing.scale.set(scanScale, scanScale, 1);
 
     this.renderer?.render(this.scene, this.camera);
