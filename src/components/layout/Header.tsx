@@ -152,10 +152,18 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <TurbineLogo size={26} durationSeconds={turbineDuration} />
             <div className="min-w-0">
-              <h1 className="text-[13px] sm:text-lg font-bold font-display text-[var(--hub-ink)] tracking-tight leading-tight truncate">
+              <h1
+                className={`text-[13px] sm:text-lg font-bold font-display tracking-tight leading-tight truncate ${
+                  hudMode ? 'text-[#f5f3ec]' : 'text-[var(--hub-ink)]'
+                }`}
+              >
                 Yashwanth Hub
               </h1>
-              <div className="text-[10px] sm:text-[11px] text-[var(--hub-muted)] font-medium leading-tight">
+              <div
+                className={`text-[10px] sm:text-[11px] font-medium leading-tight ${
+                  hudMode ? 'text-[#96a4b3]' : 'text-[var(--hub-muted)]'
+                }`}
+              >
                 {todayStr}
               </div>
             </div>

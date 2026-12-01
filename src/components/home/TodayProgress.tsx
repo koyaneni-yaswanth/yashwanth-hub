@@ -56,10 +56,10 @@ export const TodayProgress: React.FC<TodayProgressProps> = ({ tasks, today, curr
       aria-labelledby="today-progress-heading"
       className="rounded-2xl border border-[var(--hub-line)] bg-[var(--hub-surface)] shadow-[var(--hub-card-shadow)] p-4 sm:p-5"
     >
-      <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6">
+      <div className="flex flex-col gap-4">
         {/* Task progress */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="today-progress-heading" className="text-sm font-bold text-[var(--hub-ink)]">
               Today&apos;s progress
             </h2>
@@ -92,7 +92,7 @@ export const TodayProgress: React.FC<TodayProgressProps> = ({ tasks, today, curr
         </div>
 
         {/* Habits */}
-        <div className="md:w-[45%] min-w-0">
+        <div className="min-w-0 pt-3 border-t border-[var(--hub-line)]">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-[var(--hub-ink)]">
               Habits{habits.length > 0 && <span className="font-medium text-[var(--hub-muted)]"> · {habitsDone}/{habits.length}</span>}

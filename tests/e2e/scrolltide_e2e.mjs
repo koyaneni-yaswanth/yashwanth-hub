@@ -60,9 +60,15 @@ try {
   const initialPct = await page.textContent('[data-testid="scrolltide-progress-pct"]');
   assert.equal(initialPct?.trim(), '0%', 'initial scroll should be 0%');
 
-  // Scroll down to ~50%
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight * 0.45));
-  await page.waitForTimeout(350);
+  // Scroll down to ~50% and wait for rAF scroll-tide progress update
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight * 0.45);
+    window.dispatchEvent(new Event('scroll'));
+  });
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="scrolltide-progress-pct"]')?.textContent?.trim() !== '0%',
+    { timeout: 5000 }
+  );
   const scrolledPct = await page.textContent('[data-testid="scrolltide-progress-pct"]');
   assert.notEqual(scrolledPct?.trim(), '0%', 'scroll progress should advance after scrolling');
 
