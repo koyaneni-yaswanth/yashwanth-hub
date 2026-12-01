@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowLeft,
+  BookOpen,
   Box,
   ChevronRight,
+  Compass,
   Cpu,
   Layers,
   SlidersHorizontal,
@@ -13,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { NavigationTab } from '../types';
 import { isWebGLAvailable } from '../lib/webglContext';
+import { CinematicMediaBackdrop } from '../components/common/CinematicMediaBackdrop';
 import {
   DEFAULT_SCROLLTIDE_PARAMS,
   SCROLLTIDE_CHAPTERS,
@@ -31,7 +34,9 @@ const CHAPTER_ICONS: Record<ScrollTideChapterId, React.ReactNode> = {
   engineering: <Cpu className="w-3.5 h-3.5" />,
   energy: <Wind className="w-3.5 h-3.5" />,
   ai: <Box className="w-3.5 h-3.5" />,
+  research: <BookOpen className="w-3.5 h-3.5" />,
   projects: <Layers className="w-3.5 h-3.5" />,
+  command: <Compass className="w-3.5 h-3.5" />,
 };
 
 export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) => {
@@ -240,6 +245,41 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
         </div>
       );
     }
+    if (chapterId === 'research') {
+      return (
+        <div className="space-y-2 pt-2 border-t border-white/10">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[#96a4b3]">Biosensor & Core Pulse</span>
+            <span className="font-mono-tabular text-[#e2a45b]">{params.corePulseSpeed.toFixed(1)}×</span>
+          </div>
+          <input
+            type="range"
+            min={0.2}
+            max={3.0}
+            step={0.1}
+            value={params.corePulseSpeed}
+            onChange={(e) => updateParam('corePulseSpeed', Number(e.target.value))}
+            aria-label="Biosensor & Core Pulse"
+            className="studio-slider w-full"
+          />
+        </div>
+      );
+    }
+    if (chapterId === 'command') {
+      return (
+        <div className="space-y-2 pt-2 border-t border-white/10">
+          <label className="flex items-center justify-between text-xs text-[#b5c0cc] cursor-pointer">
+            <span>Orbital Constellation Drift</span>
+            <input
+              type="checkbox"
+              checked={params.autoDrift}
+              onChange={(e) => updateParam('autoDrift', e.target.checked)}
+              className="accent-[#e2a45b] w-4 h-4 rounded cursor-pointer"
+            />
+          </label>
+        </div>
+      );
+    }
     return (
       <div className="space-y-2 pt-2 border-t border-white/10">
         <div className="flex items-center justify-between text-xs">
@@ -265,6 +305,12 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
       data-testid="scrolltide-root"
       className="relative min-h-screen w-full bg-[#0d1014] text-[#f5f3ec] overflow-x-hidden"
     >
+      {/* Optional Higgsfield MAGI-2 Atmospheric Loop (silent, non-blocking, hidden if not uploaded) */}
+      <CinematicMediaBackdrop
+        filename="hero-universe.mp4"
+        className="fixed inset-0 z-0 h-full w-full"
+      />
+
       {/* Fixed 3D WebGL Canvas Stage */}
       {is3DActive && (
         <canvas

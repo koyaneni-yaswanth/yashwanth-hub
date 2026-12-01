@@ -54,6 +54,9 @@ try {
   await page.waitForSelector('[data-testid="scrolltide-root"]', { timeout: 10000 });
   await page.waitForSelector('[data-testid="scrolltide-canvas"]', { timeout: 10000 });
 
+  const chapterCount = await page.locator('[data-testid="scrolltide-root"] section').count();
+  assert.equal(chapterCount, 7, 'Scrolltide should render all 7 story chapters');
+
   const initialPct = await page.textContent('[data-testid="scrolltide-progress-pct"]');
   assert.equal(initialPct?.trim(), '0%', 'initial scroll should be 0%');
 

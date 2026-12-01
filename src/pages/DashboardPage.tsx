@@ -530,7 +530,10 @@ const DashboardHudShell: React.FC<ShellProps> = ({
       {/* Top Greeting & Status Strip */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-1 sm:pt-4">
         <div className="min-w-0">
-          <h2 className="text-lg sm:text-xl font-bold font-heading text-[#E6F1FF] tracking-tight truncate">
+          <div className="font-mono-tabular text-[10px] uppercase tracking-[0.2em] text-[#e2a45b]">
+            YASHWANTH — THE ENGINEERING UNIVERSE
+          </div>
+          <h2 className="text-lg sm:text-xl font-bold font-display text-[#f5f3ec] tracking-tight truncate">
             {focus.enabled ? `Focused · ${focus.workspace.label}` : getGreeting('Yaswanth')}
           </h2>
           <p className="text-xs text-[#7A8BA6] hud-tabular">
@@ -553,6 +556,14 @@ const DashboardHudShell: React.FC<ShellProps> = ({
             <>
               <button
                 type="button"
+                onClick={() => onNavigate('scrolltide')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#e2a45b]/40 bg-[#e2a45b]/15 text-xs font-semibold text-[#fae4be] hover:bg-[#e2a45b]/25 transition-colors cursor-pointer"
+                title="Enter 7-Chapter Scrolltide 3D Story"
+              >
+                <span>Scrolltide</span>
+              </button>
+              <button
+                type="button"
                 onClick={focus.openPicker}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hud-glass-pill text-xs font-semibold text-[#E6F1FF] hover:text-[#3BE8FF] transition-colors cursor-pointer"
               >
@@ -570,6 +581,14 @@ const DashboardHudShell: React.FC<ShellProps> = ({
             </>
           ) : (
             <>
+              <button
+                type="button"
+                onClick={() => onNavigate('scrolltide')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#e2a45b]/40 bg-[#e2a45b]/15 text-xs font-semibold text-[#fae4be] hover:bg-[#e2a45b]/25 transition-colors cursor-pointer"
+                title="Enter 7-Chapter Scrolltide 3D Story"
+              >
+                <span>Scrolltide</span>
+              </button>
               <button
                 type="button"
                 onClick={focus.openPicker}
