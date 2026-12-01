@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Film, Play, CheckCircle2, AlertTriangle, RefreshCw, X, UploadCloud } from 'lucide-react';
-import { CINEMATIC_PROMPT_LIBRARY } from '../../services/media/cinematicPromptLibrary';
+import { CINEMATIC_PROMPT_LIBRARY, NATURE_PROMPT_LIBRARY } from '../../services/media/cinematicPromptLibrary';
 import {
   fetchHiggsfieldStatus,
   fetchMediaJobs,
@@ -26,8 +26,10 @@ export const CinematicStudioPanel: React.FC<CinematicStudioPanelProps> = ({
   onClose,
   onPublishedChange,
 }) => {
+  const [category, setCategory] = useState<'engineering' | 'nature'>('engineering');
+  const activeLibrary = category === 'nature' ? NATURE_PROMPT_LIBRARY : CINEMATIC_PROMPT_LIBRARY;
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const spec = CINEMATIC_PROMPT_LIBRARY[selectedIdx];
+  const spec = activeLibrary[selectedIdx] || activeLibrary[0];
 
   const [prompt, setPrompt] = useState(spec.prompt);
   const [duration, setDuration] = useState<number>(spec.duration);
@@ -57,8 +59,9 @@ export const CinematicStudioPanel: React.FC<CinematicStudioPanelProps> = ({
     void refresh();
   }, [isOpen]);
 
-  const selectChapter = (idx: number) => {
-    const next = CINEMATIC_PROMPT_LIBRARY[idx];
+  const selectChapter = (idx: number, nextCat: 'engineering' | 'nature' = category) => {
+    const lib = nextCat === 'nature' ? NATURE_PROMPT_LIBRARY : CINEMATIC_PROMPT_LIBRARY;
+    const next = lib[idx] || lib[0];
     setSelectedIdx(idx);
     setPrompt(next.prompt);
     setDuration(next.duration);
@@ -144,12 +147,39 @@ export const CinematicStudioPanel: React.FC<CinematicStudioPanelProps> = ({
       </div>
 
       <div className="flex-1 overflow-y-auto universe-scroll p-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Left: Curated 7-Scene Prompt Selector */}
+        {/* Left: Curated Engineering & Nature Scene Selector */}
         <div className="space-y-2">
-          <div className="font-mono-tabular text-[11px] uppercase tracking-[0.18em] text-[#e2a45b]">
-            7 Curated Scenes
+          <div className="flex items-center gap-1.5 pb-1">
+            <button
+              type="button"
+              onClick={() => {
+                setCategory('engineering');
+                selectChapter(0, 'engineering');
+              }}
+              className={`flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer border ${
+                category === 'engineering'
+                  ? 'border-[#e2a45b]/50 bg-[#e2a45b]/20 text-[#fae4be]'
+                  : 'border-white/10 bg-[#141a22] text-[#96a4b3]'
+              }`}
+            >
+              Engineering (7)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCategory('nature');
+                selectChapter(0, 'nature');
+              }}
+              className={`flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer border ${
+                category === 'nature'
+                  ? 'border-[#6dd492]/50 bg-[#6dd492]/20 text-[#bdf5d0]'
+                  : 'border-white/10 bg-[#141a22] text-[#96a4b3]'
+              }`}
+            >
+              Nature (5)
+            </button>
           </div>
-          {CINEMATIC_PROMPT_LIBRARY.map((item, idx) => {
+          {activeLibrary.map((item, idx) => {
             const isPublished = Boolean(published[item.chapterId]);
             return (
               <button

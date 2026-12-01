@@ -117,7 +117,7 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
   // JARVIS 5.0 Gateway / Local Runtime & Stream Control state
   const [routeCategory, setRouteCategory] = useState<'AUTO' | TaskRouteCategory>('AUTO');
   const [privateOfflineOnly, setPrivateOfflineOnly] = useState(false);
-  const [systemStatusPill, setSystemStatusPill] = useState<'LOCAL ONLINE' | 'CLOUD ONLINE' | 'DEGRADED' | 'OFFLINE'>('DEGRADED');
+  const [systemStatusPill, setSystemStatusPill] = useState<'LOCAL ONLINE' | 'CLOUD ONLINE' | 'CHECKING' | 'DEGRADED' | 'OFFLINE'>('CHECKING');
   const [showAllHistory, setShowAllHistory] = useState(false);
   const [attachedImages, setAttachedImages] = useState<PreparedImageAttachment[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -624,6 +624,8 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
                 ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
                 : systemStatusPill === 'CLOUD ONLINE'
                 ? 'bg-sky-500/15 border-sky-400/40 text-sky-300'
+                : systemStatusPill === 'CHECKING'
+                ? 'bg-white/5 border-white/15 text-slate-300'
                 : systemStatusPill === 'DEGRADED'
                 ? 'bg-amber-500/15 border-amber-400/40 text-amber-300'
                 : 'bg-rose-500/15 border-rose-400/40 text-rose-300'

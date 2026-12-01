@@ -1,5 +1,6 @@
 export interface CinematicPromptSpec {
   chapterId: string;
+  category?: 'engineering' | 'nature';
   title: string;
   filename: string;
   duration: 5 | 10 | 15 | 30;
@@ -102,5 +103,78 @@ export const CINEMATIC_PROMPT_LIBRARY: CinematicPromptSpec[] = [
     lighting: 'Dramatic dark exhibition hall with reflective obsidian floor',
     prompt:
       'A breathtaking cinematic finale showing a collection of advanced engineering systems in one cohesive dark futuristic environment, robotic arm, compact wind turbine, autonomous rover and intelligent computational core arranged as a beautifully composed engineering exhibition, dramatic but elegant lighting, reflective floor, slow camera pullback revealing the complete environment, premium aerospace brand-film cinematography, realistic materials, extraordinary visual depth, no text, no logos, no watermark.',
+  },
+];
+
+export const NATURE_PROMPT_LIBRARY: CinematicPromptSpec[] = [
+  {
+    chapterId: 'nature_hero',
+    category: 'nature',
+    title: 'Nature 01 — Mountain Valley Sunrise',
+    filename: 'nature/mountains/valley-sunrise.mp4',
+    duration: 10,
+    resolution: '1080p',
+    aspect_ratio: '16:9',
+    generate_audio: false,
+    cameraMovement: 'Slow smooth aerial camera dolly',
+    lighting: 'Volumetric golden sunrise through moving clouds',
+    prompt:
+      'Ultra-photorealistic cinematic nature cinematography, sweeping aerial view over an extraordinary green mountain valley at sunrise, layers of distant mountains disappearing into soft atmospheric mist, volumetric golden sunlight passing through moving clouds, subtle wind moving through trees and grass, realistic cloud movement, natural colors, extremely detailed environment, slow smooth aerial camera movement, premium documentary cinematography, beautiful exposure, realistic physical motion, no text, no logos, no watermark.',
+  },
+  {
+    chapterId: 'nature_ocean',
+    category: 'nature',
+    title: 'Nature 02 — Ocean Waves Slow Motion',
+    filename: 'nature/ocean/ocean-slowmo.mp4',
+    duration: 5,
+    resolution: '1080p',
+    aspect_ratio: '16:9',
+    generate_audio: false,
+    cameraMovement: 'Slow coastal tracking shot',
+    lighting: 'Natural sunlight reflecting on turquoise water',
+    prompt:
+      'Photorealistic cinematic slow-motion ocean footage, beautiful turquoise waves moving toward a pristine coastline, sunlight reflecting naturally on the water, detailed foam and water droplets, graceful wave movement, realistic fluid physics, subtle atmospheric haze, slow tracking camera, natural cinematic color grading, premium nature documentary cinematography, no text, no logos, no watermark.',
+  },
+  {
+    chapterId: 'nature_forest',
+    category: 'nature',
+    title: 'Nature 03 — Sunlit Forest Mist',
+    filename: 'nature/forest/forest-sunlight.mp4',
+    duration: 5,
+    resolution: '1080p',
+    aspect_ratio: '16:9',
+    generate_audio: false,
+    cameraMovement: 'Slow cinematic dolly between trees',
+    lighting: 'Natural light rays filtering through tall canopy',
+    prompt:
+      'Ultra-realistic cinematic forest environment, sunlight filtering through tall trees, gentle breeze moving leaves and vegetation, delicate morning mist between tree trunks, beautiful natural light rays, subtle depth of field, detailed moss and foliage, realistic movement, slow cinematic camera dolly, sophisticated nature documentary cinematography, no artificial fantasy appearance, no text, no logos, no watermark.',
+  },
+  {
+    chapterId: 'nature_waterfall',
+    category: 'nature',
+    title: 'Nature 04 — Waterfall Macro Slow Motion',
+    filename: 'nature/waterfalls/waterfall-macro.mp4',
+    duration: 5,
+    resolution: '1080p',
+    aspect_ratio: '16:9',
+    generate_audio: false,
+    cameraMovement: 'Smooth macro slider pass',
+    lighting: 'Soft natural daylight with crisp water speculars',
+    prompt:
+      'Photorealistic macro slow-motion cinematography of a natural waterfall, crystal-clear water flowing over detailed rocks, realistic droplets suspended in slow motion, soft natural light, subtle reflections, beautiful green surroundings, shallow depth of field, extremely detailed water textures, smooth camera movement, natural color grading, no text, no logos, no watermark.',
+  },
+  {
+    chapterId: 'nature_wind',
+    category: 'nature',
+    title: 'Nature 05 — Rural Wind & Renewable Energy',
+    filename: 'nature/sunlight/rural-wind-fields.mp4',
+    duration: 10,
+    resolution: '1080p',
+    aspect_ratio: '16:9',
+    generate_audio: false,
+    cameraMovement: 'Smooth aerial glide over tall grass toward turbine',
+    lighting: 'Golden-hour sunlight across rolling fields',
+    prompt:
+      'Premium photorealistic cinematic film of a beautiful rural landscape at golden hour, tall grass moving naturally in a gentle breeze, dramatic but realistic clouds, distant trees and rolling fields, soft sunlight, atmospheric depth, smooth aerial camera movement, natural documentary cinematography, a subtle transition toward a compact engineering wind turbine, no text, no logos, no watermark.',
   },
 ];

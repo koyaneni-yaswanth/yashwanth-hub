@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { releaseRenderer, watchContextLoss } from '../lib/webglContext';
 
 export type ScrollTideChapterId =
@@ -301,6 +302,7 @@ export class ScrollTideController {
 
   private disposableGeometries: THREE.BufferGeometry[] = [];
   private disposableMaterials: THREE.Material[] = [];
+  private envRenderTarget: THREE.WebGLRenderTarget | null = null;
 
   constructor(canvas: HTMLCanvasElement, onContextLost: () => void) {
     this.canvas = canvas;
@@ -330,6 +332,14 @@ export class ScrollTideController {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#0d1014');
     this.scene.fog = new THREE.FogExp2('#0d1014', 0.026);
+
+    // Match /universe Studio HDR PBR reflections via RoomEnvironment
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    this.envRenderTarget = pmrem.fromScene(roomEnv, 0.04);
+    this.scene.environment = this.envRenderTarget.texture;
+    roomEnv.dispose();
+    pmrem.dispose();
 
     this.camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 120);
     this.camera.position.copy(this.targetPos);
@@ -892,6 +902,8 @@ export class ScrollTideController {
     }
     this.disposableGeometries = [];
     this.disposableMaterials = [];
+    this.envRenderTarget?.dispose();
+    this.envRenderTarget = null;
 
     const renderer = this.renderer;
     this.renderer = null;
