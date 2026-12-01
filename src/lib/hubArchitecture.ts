@@ -44,6 +44,7 @@ export const HUB_DESTINATIONS: HubDestinationMeta[] = [
     routes: [
       { tab: 'dashboard', label: 'Home Command', description: 'Jarvis 3D Core & Next Move', tier: 'primary' },
       { tab: 'universe', label: '3D Universe', description: 'Interactive 3D Studio, monitors & labs', tier: 'primary' },
+      { tab: 'scrolltide', label: 'Scrolltide 3D', description: 'Scroll-driven 3D storytelling & Sylva-Glass stations', tier: 'primary' },
       { tab: 'momentum', label: 'Momentum', description: 'Momentum score & life constellation', tier: 'secondary' },
     ],
   },

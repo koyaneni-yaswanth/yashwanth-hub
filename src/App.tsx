@@ -63,6 +63,7 @@ const pageLoaders = {
   FocusPage: () => import('./pages/FocusPage'),
   MomentumPage: () => import('./pages/MomentumPage'),
   UniversePage: () => import('./pages/UniversePage'),
+  ScrollTidePage: () => import('./pages/ScrollTidePage'),
 };
 
 const DashboardPage = lazy(() => pageLoaders.DashboardPage().then((m) => ({ default: m.DashboardPage })));
@@ -95,6 +96,7 @@ const FocusPage = lazy(() => pageLoaders.FocusPage().then((m) => ({ default: m.F
 const BuddyPage = lazy(() => pageLoaders.BuddyPage().then((m) => ({ default: m.BuddyPage })));
 const MomentumPage = lazy(() => pageLoaders.MomentumPage().then((m) => ({ default: m.MomentumPage })));
 const UniversePage = lazy(() => pageLoaders.UniversePage().then((m) => ({ default: m.UniversePage })));
+const ScrollTidePage = lazy(() => pageLoaders.ScrollTidePage().then((m) => ({ default: m.ScrollTidePage })));
 
 function HubMain() {
   const { isDark } = useTheme();
@@ -495,6 +497,8 @@ function HubMain() {
         return <SettingsPage areas={areas} />;
       case 'universe':
         return <UniversePage onNavigate={(tab) => setCurrentTab(tab)} />;
+      case 'scrolltide':
+        return <ScrollTidePage onNavigate={(tab) => setCurrentTab(tab)} />;
       default:
         return (
           <DashboardPage
@@ -511,6 +515,23 @@ function HubMain() {
   const isHome = currentTab === 'dashboard';
   const isBuddy = currentTab === 'buddy';
   const isUniverse = currentTab === 'universe';
+  const isScrollTide = currentTab === 'scrolltide';
+
+  if (isScrollTide) {
+    return (
+      <FocusModeProvider onAreaChange={setCurrentArea}>
+        <PageErrorBoundary
+          resetKey={currentTab}
+          pageName="Scrolltide 3D"
+          onGoHome={() => setCurrentTab('dashboard')}
+        >
+          <Suspense fallback={<PageSkeleton label="Loading Scrolltide 3D" />}>
+            <ScrollTidePage onNavigate={(tab) => setCurrentTab(tab)} />
+          </Suspense>
+        </PageErrorBoundary>
+      </FocusModeProvider>
+    );
+  }
 
   return (
     <FocusModeProvider onAreaChange={setCurrentArea}>

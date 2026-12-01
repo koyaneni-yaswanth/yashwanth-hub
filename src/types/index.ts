@@ -633,7 +633,8 @@ export type NavigationTab =
   | 'focus'
   | 'momentum'
   | 'research-feed'
-  | 'universe';
+  | 'universe'
+  | 'scrolltide';
 
 // ==========================================
 // REAL-TIME AI OPERATING SYSTEM SCHEMA (SUPABASE & DEXIE)
