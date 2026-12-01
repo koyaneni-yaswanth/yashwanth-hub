@@ -19,13 +19,37 @@ import {
   Zap,
 } from 'lucide-react';
 import { AIGateway, type ProviderConfigState, type ReliabilitySnapshot } from '../../services/ai/aiGateway';
+import { SUPPORTED_MODELS } from '../../services/ai/aiModels';
 import { LocalAgentClient, type LocalAgentStatusSnapshot } from '../../services/ai/localAgentClient';
 import { AI_PROVIDER_REGISTRY, type CloudOrLocalProviderId, type ProviderHealthReport } from '../../../api/_lib/aiProviderAdapters';
+
+const AGENT_ROUTING_ROLES = [
+  { id: 'jarvis', label: 'JARVIS (Chief of Staff)', defaultModel: 'auto-fastest' },
+  { id: 'research', label: 'Research Agent', defaultModel: 'gemini-auto' },
+  { id: 'software', label: 'Software Development Agent', defaultModel: 'gemini-auto-pro' },
+  { id: 'robotics', label: 'Robotics Agent', defaultModel: 'gemini-auto' },
+  { id: 'engineering', label: 'Engineering Agent', defaultModel: 'gemini-auto-pro' },
+  { id: 'startup', label: 'Startup Agent', defaultModel: 'gemini-auto' },
+  { id: 'documentation', label: 'Documentation Agent', defaultModel: 'gemini-auto' },
+] as const;
+
+function formatStatusBadge(
+  enabled: boolean,
+  isChecking: boolean,
+  h?: ProviderHealthReport
+): { label: string; cls: string } {
+  if (!enabled) return { label: 'DISABLED', cls: 'bg-slate-500/15 border-slate-500/30 text-slate-400' };
+  if (isChecking) return { label: 'CHECKING', cls: 'bg-amber-500/15 border-amber-400/30 text-amber-300 animate-pulse' };
+  if (!h || h.status === 'not_configured') return { label: 'NOT CONFIGURED', cls: 'bg-white/5 border-white/10 text-slate-400' };
+  if (h.status === 'connected') return { label: 'CONNECTED', cls: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300' };
+  if (h.status === 'unreachable') return { label: 'UNAVAILABLE', cls: 'bg-rose-500/15 border-rose-400/30 text-rose-300' };
+  return { label: 'ERROR', cls: 'bg-rose-500/15 border-rose-400/30 text-rose-300' };
+}
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  initialTab?: 'reliability' | 'providers' | 'local';
+  initialTab?: 'reliability' | 'providers' | 'local' | 'agents';
   onStatusRefresh?: () => void;
 }
 
@@ -35,7 +59,22 @@ export const ProviderGatewayModal: React.FC<Props> = ({
   initialTab = 'providers',
   onStatusRefresh,
 }) => {
-  const [tab, setTab] = useState<'providers' | 'local' | 'reliability'>(initialTab);
+  const [tab, setTab] = useState<'providers' | 'agents' | 'local' | 'reliability'>(initialTab);
+  const [lastHealthCheckedAt, setLastHealthCheckedAt] = useState<string | null>(null);
+  const [defaultProvider, setDefaultProvider] = useState<string>(() =>
+    typeof localStorage !== 'undefined' ? localStorage.getItem('yash_default_ai_provider') || 'auto' : 'auto'
+  );
+  const [defaultModel, setDefaultModel] = useState<string>(() =>
+    typeof localStorage !== 'undefined' ? localStorage.getItem('yash_default_ai_model') || 'auto-fastest' : 'auto-fastest'
+  );
+  const [agentModels, setAgentModels] = useState<Record<string, string>>(() => {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('yash_agent_model_overrides') : null;
+      return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    } catch {
+      return {};
+    }
+  });
   const [providersHealth, setProvidersHealth] = useState<ProviderHealthReport[]>([]);
   const [providerConfigs, setProviderConfigs] = useState<ProviderConfigState[]>([]);
   const [vaultReady, setVaultReady] = useState<boolean | null>(null);
@@ -71,7 +110,10 @@ export const ProviderGatewayModal: React.FC<Props> = ({
       AIGateway.healthCheck({ includeLocalOllama: hasLocalOptIn }).catch(() => null),
       AIGateway.getProviderConfigs().catch(() => null),
     ]);
-    if (health?.providers) setProvidersHealth(health.providers);
+    if (health?.providers) {
+      setProvidersHealth(health.providers);
+      setLastHealthCheckedAt(new Date().toLocaleTimeString());
+    }
     if (cfgRes) {
       setProviderConfigs(cfgRes.configs);
       setVaultReady(cfgRes.vaultEncryptionReady);
@@ -218,6 +260,7 @@ export const ProviderGatewayModal: React.FC<Props> = ({
             {(
               [
                 { id: 'providers', label: 'AI Providers & Credentials' },
+                { id: 'agents', label: 'Agent Routing & Defaults' },
                 { id: 'local', label: 'Local Runtime & Ollama GPU' },
                 { id: 'reliability', label: 'Reliability, Circuits & Logs' },
               ] as const
@@ -263,6 +306,7 @@ export const ProviderGatewayModal: React.FC<Props> = ({
                   const h = providersHealth.find((r) => r.id === id);
                   const cfg = providerConfigs.find((c) => c.provider === id);
                   const enabled = cfg ? cfg.enabled : true;
+                  const badge = formatStatusBadge(enabled, busyProvider === id, h);
 
                   return (
                     <div key={id} className="rounded-xl border border-white/10 bg-[#121923] p-3.5 space-y-2.5">
@@ -270,18 +314,8 @@ export const ProviderGatewayModal: React.FC<Props> = ({
                         <div>
                           <div className="font-semibold text-slate-100 flex items-center gap-2">
                             <span>{meta.name}</span>
-                            <span
-                              className={`text-[10px] px-2 py-0.5 rounded-full border ${
-                                !enabled
-                                  ? 'bg-slate-500/15 border-slate-500/30 text-slate-400'
-                                  : h?.status === 'connected'
-                                  ? 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300'
-                                  : h?.status === 'degraded' || h?.status === 'unreachable'
-                                  ? 'bg-rose-500/15 border-rose-400/30 text-rose-300'
-                                  : 'bg-white/5 border-white/10 text-slate-400'
-                              }`}
-                            >
-                              {!enabled ? 'disabled' : h?.status || 'unknown'}
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full border font-mono ${badge.cls}`}>
+                              {badge.label}
                             </span>
                           </div>
                           <div className="text-[11px] text-slate-400 mt-0.5">{meta.strengthSummary}</div>
@@ -297,10 +331,25 @@ export const ProviderGatewayModal: React.FC<Props> = ({
                         </label>
                       </div>
 
+                      <div className="flex flex-wrap gap-1.5 text-[10px]">
+                        {meta.capabilities.chat && <span className="px-1.5 py-0.5 rounded bg-white/5 text-slate-300">Chat</span>}
+                        {meta.capabilities.tools && <span className="px-1.5 py-0.5 rounded bg-white/5 text-slate-300">Tools</span>}
+                        {meta.capabilities.vision && <span className="px-1.5 py-0.5 rounded bg-white/5 text-cyan-300">Vision</span>}
+                        {meta.capabilities.embeddings && <span className="px-1.5 py-0.5 rounded bg-white/5 text-amber-300">Embeddings</span>}
+                        {meta.capabilities.modelDiscovery && <span className="px-1.5 py-0.5 rounded bg-white/5 text-slate-300">Discovery</span>}
+                        {meta.capabilities.localPrivate && <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300">Local Private</span>}
+                      </div>
+
                       <div className="flex flex-wrap gap-2 text-[10px] text-slate-400">
                         <span>Key: <strong className="text-slate-200">{cfg?.key_hint || (h?.configured ? 'server-env' : 'Not set')}</strong></span>
                         <span>·</span>
                         <span>Latency: <strong className="text-slate-200">{h?.latencyMs != null ? `${h.latencyMs}ms` : '—'}</strong></span>
+                        {lastHealthCheckedAt && (
+                          <>
+                            <span>·</span>
+                            <span>Checked: <strong className="text-slate-200">{lastHealthCheckedAt}</strong></span>
+                          </>
+                        )}
                         {h?.discoveredModelsCount && (
                           <>
                             <span>·</span>
@@ -356,7 +405,7 @@ export const ProviderGatewayModal: React.FC<Props> = ({
                             onClick={() => handleTestProvider(id)}
                             className="px-2.5 py-1 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10"
                           >
-                            Test
+                            {busyProvider === id ? 'Checking...' : 'Test Connection'}
                           </button>
                         </div>
                         {cfg?.hasUserKey && (
@@ -373,6 +422,87 @@ export const ProviderGatewayModal: React.FC<Props> = ({
                     </div>
                   );
                 })}
+              </div>
+            </div>
+          )}
+
+          {tab === 'agents' && (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-white/10 bg-[#121923] p-4 space-y-3">
+                <div className="font-semibold text-slate-100">Default Provider & Model</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">Default Provider</label>
+                    <select
+                      value={defaultProvider}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setDefaultProvider(val);
+                        if (typeof localStorage !== 'undefined') localStorage.setItem('yash_default_ai_provider', val);
+                      }}
+                      className="w-full rounded-lg border border-white/10 bg-[#0b0f17] px-2.5 py-2 text-xs text-slate-100"
+                    >
+                      <option value="auto">Smart Auto Router</option>
+                      {(Object.keys(AI_PROVIDER_REGISTRY) as CloudOrLocalProviderId[]).map((pid) => (
+                        <option key={pid} value={pid}>
+                          {AI_PROVIDER_REGISTRY[pid].name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">Default Model</label>
+                    <select
+                      value={defaultModel}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setDefaultModel(val);
+                        if (typeof localStorage !== 'undefined') localStorage.setItem('yash_default_ai_model', val);
+                      }}
+                      className="w-full rounded-lg border border-white/10 bg-[#0b0f17] px-2.5 py-2 text-xs text-slate-100"
+                    >
+                      {SUPPORTED_MODELS.map((m) => (
+                        <option key={m.modelId} value={m.modelId}>
+                          {m.displayName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-white/10 bg-[#121923] p-4 space-y-3">
+                <div>
+                  <div className="font-semibold text-slate-100">Per-Agent Model Assignment</div>
+                  <div className="text-[11px] text-slate-400">
+                    Assign a dedicated model independently for each specialist agent.
+                  </div>
+                </div>
+                <div className="space-y-2.5">
+                  {AGENT_ROUTING_ROLES.map((role) => (
+                    <div key={role.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b0f17]/70 px-3 py-2">
+                      <span className="text-xs font-medium text-slate-200">{role.label}</span>
+                      <select
+                        aria-label={`Model for ${role.label}`}
+                        value={agentModels[role.id] || role.defaultModel}
+                        onChange={(e) => {
+                          const next = { ...agentModels, [role.id]: e.target.value };
+                          setAgentModels(next);
+                          if (typeof localStorage !== 'undefined') {
+                            localStorage.setItem('yash_agent_model_overrides', JSON.stringify(next));
+                          }
+                        }}
+                        className="rounded-lg border border-white/10 bg-[#10151c] px-2.5 py-1.5 text-xs text-slate-100"
+                      >
+                        {SUPPORTED_MODELS.map((m) => (
+                          <option key={m.modelId} value={m.modelId}>
+                            {m.displayName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           )}
