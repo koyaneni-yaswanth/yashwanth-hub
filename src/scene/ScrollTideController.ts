@@ -183,8 +183,8 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
     summary:
       '4-wheel rocker-bogie rover with stereo camera mast, spinning LiDAR scan ring, and trajectory arc alongside exploded system layers.',
     align: 'right',
-    cameraPos: [19.6, 1.8, -20.2],
-    cameraTarget: [16.0, 0.25, -24.0],
+    cameraPos: [20.4, 1.9, -20.0],
+    cameraTarget: [16.9, 0.25, -24.0],
     telemetry: [
       { label: 'LIDAR', value: '360° Scan Ring', tone: 'cyan' },
       { label: 'EXPLODE', value: 'Layer View', tone: 'amber' },
@@ -210,8 +210,8 @@ export const SCROLLTIDE_CHAPTERS: ScrollTideChapterSpec[] = [
     summary:
       'Elevated constellation overview uniting all engineering labs, projects, tasks, and JARVIS into one connected universe.',
     align: 'left',
-    cameraPos: [0.0, 13.5, 11.5],
-    cameraTarget: [0.0, 0.0, -13.0],
+    cameraPos: [2.5, 14.5, 17.5],
+    cameraTarget: [-2.2, 0.0, -11.0],
     telemetry: [
       { label: 'STATIONS', value: '7 Chapters Live', tone: 'green' },
       { label: 'STATUS', value: 'Local-First OS', tone: 'amber' },
