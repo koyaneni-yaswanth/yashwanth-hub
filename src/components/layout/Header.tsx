@@ -43,8 +43,6 @@ const HEADER_QUICK_TABS: Array<{ tab: NavigationTab; label: string }> = [
   { tab: 'universe', label: '3D Studio' },
   { tab: 'scrolltide', label: 'Scrolltide' },
   { tab: 'buddy', label: 'JARVIS' },
-  { tab: 'tasks', label: 'Tasks' },
-  { tab: 'calendar', label: 'Calendar' },
   { tab: 'projects', label: 'Projects' },
 ];
 
@@ -170,19 +168,18 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        {/* Center: 1-Click Core Bar (xl+) + Search Bar */}
+        {/* Center: 5 Core Tabs (xl+) + Search Bar */}
         <div className="hidden md:flex items-center gap-2 min-w-0">
           <nav aria-label="Quick switch" className="hidden xl:flex items-center gap-1 mr-1">
-            {HEADER_QUICK_TABS.map((item, idx) => {
+            {HEADER_QUICK_TABS.map((item) => {
               const active = currentTab === item.tab;
-              const hideAtXl = idx >= 4 ? 'hidden 2xl:inline-flex' : '';
               return (
                 <button
                   key={item.tab}
                   type="button"
                   onClick={() => onNavigate(item.tab)}
                   aria-current={active ? 'page' : undefined}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${hideAtXl} ${
+                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? hudMode
                         ? 'bg-[#5ce3e8]/20 text-[#5ce3e8] border border-[#5ce3e8]/45'

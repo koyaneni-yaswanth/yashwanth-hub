@@ -43,13 +43,8 @@ interface SidebarProps {
 const PINNED_QUICK_LINKS: Array<{ tab: NavigationTab; label: string; icon: React.ElementType }> = [
   { tab: 'dashboard', label: 'Home', icon: Home },
   { tab: 'universe', label: '3D Studio', icon: Compass },
+  { tab: 'scrolltide', label: 'Scrolltide', icon: Layers },
   { tab: 'buddy', label: 'JARVIS', icon: Sparkles },
-  { tab: 'my-day', label: 'My Day', icon: Sun },
-  { tab: 'tasks', label: 'Tasks', icon: CheckSquare },
-  { tab: 'calendar', label: 'Calendar', icon: Calendar },
-  { tab: 'projects', label: 'Projects', icon: FolderKanban },
-  { tab: 'ai-assistant', label: 'Ask AI', icon: Brain },
-  { tab: 'notes', label: 'Notes', icon: FileText },
 ];
 
 const DESTINATION_ICONS: Record<HubDestinationId, React.ElementType> = {
