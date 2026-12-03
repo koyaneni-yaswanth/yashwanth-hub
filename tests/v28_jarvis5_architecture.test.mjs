@@ -237,14 +237,12 @@ test('JARVIS 5.0 Hub Integration & Legacy Server Hardening Checks', () => {
   assert.match(settingsPage, /ProviderGatewayModal/);
 
   const headerSrc = fs.readFileSync(path.join(root, 'src', 'components', 'layout', 'Header.tsx'), 'utf8');
-  assert.match(headerSrc, /HEADER_QUICK_TABS/);
+  assert.match(headerSrc, /CORE_NAV_ITEMS/);
+  assert.match(headerSrc, /aria-label="Primary Navigation"/);
 
   const sidebarSrc = fs.readFileSync(path.join(root, 'src', 'components', 'layout', 'Sidebar.tsx'), 'utf8');
-  assert.match(sidebarSrc, /PINNED_QUICK_LINKS/);
+  assert.match(sidebarSrc, /CORE_NAV_ITEMS/);
   assert.match(sidebarSrc, /Jump to any page/);
-
-  const destBarSrc = fs.readFileSync(path.join(root, 'src', 'components', 'layout', 'HubDestinationBar.tsx'), 'utf8');
-  assert.match(destBarSrc, /Back to Home/);
 });
 
 test('JARVIS 5.0 Multimodal Image Sanitizer & Server Vision Routing', async () => {

@@ -15,12 +15,14 @@ import {
   AlertTriangle,
   Compass,
   Crosshair,
+  ChevronDown,
 } from 'lucide-react';
 import { db } from '../../db';
 import { TurbineLogo } from '../common/TurbineLogo';
 import { useTheme } from '../../context/ThemeContext';
 import { useSync } from '../../context/SyncContext';
 import { useFocusMode } from '../../context/FocusModeContext';
+import { CORE_NAV_ITEMS } from '../../lib/hubArchitecture';
 import { SupabaseAuthService, type AuthState } from '../../services/auth/supabaseAuthService';
 import type { Area, NavigationTab } from '../../types';
 
@@ -37,14 +39,6 @@ interface HeaderProps {
   turbineDuration?: number;
   hudMode?: boolean;
 }
-
-const HEADER_QUICK_TABS: Array<{ tab: NavigationTab; label: string }> = [
-  { tab: 'dashboard', label: 'Home' },
-  { tab: 'universe', label: '3D Studio' },
-  { tab: 'scrolltide', label: 'Scrolltide' },
-  { tab: 'buddy', label: 'JARVIS' },
-  { tab: 'projects', label: 'Projects' },
-];
 
 export const Header: React.FC<HeaderProps> = ({
   currentTab,
@@ -63,10 +57,34 @@ export const Header: React.FC<HeaderProps> = ({
   const { status, queueCount, failedCount, signedIn, statusMessage, syncNow } = useSync();
   const focus = useFocusMode();
   const [authState, setAuthState] = React.useState<AuthState>(() => SupabaseAuthService.getState());
+  const [openDropdownId, setOpenDropdownId] = React.useState<string | null>(null);
+  const navRef = React.useRef<HTMLElement>(null);
 
   React.useEffect(() => {
     return SupabaseAuthService.subscribe(setAuthState);
   }, []);
+
+  React.useEffect(() => {
+    setOpenDropdownId(null);
+  }, [currentTab]);
+
+  React.useEffect(() => {
+    if (!openDropdownId) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdownId(null);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenDropdownId(null);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [openDropdownId]);
 
   // Soft shadow under the header once content scrolls beneath it.
   const [isScrolled, setIsScrolled] = React.useState(false);
@@ -125,19 +143,22 @@ export const Header: React.FC<HeaderProps> = ({
   const syncInfo = getSyncDot();
 
   return (
-    <header
-      className={`sticky top-0 z-30 backdrop-blur-xl px-2.5 sm:px-4 py-2 safe-area-header transition-colors${
-        hudMode
-          ? ' bg-[rgba(5,7,13,0.85)] border-b border-[rgba(92,227,232,0.18)] text-[#E6F1FF]'
-          : ' bg-[#11161d]/92 border-b border-white/12'
-      }${isScrolled ? ' is-scrolled shadow-xl' : ''}`}
-    >
-      <div className={`flex items-center justify-between gap-1.5 sm:gap-3 ${hudMode ? 'w-full' : 'max-w-7xl mx-auto'}`}>
+    <header className="sticky top-0 z-30 px-2.5 sm:px-4 pt-2 sm:pt-3 pb-1 safe-area-header pointer-events-none">
+      <div
+        className={`pointer-events-auto mx-auto rounded-2xl backdrop-blur-2xl px-2.5 sm:px-3.5 py-2 border transition-all duration-200 ${
+          hudMode ? 'max-w-[1440px]' : 'max-w-7xl'
+        } ${
+          hudMode
+            ? 'bg-[rgba(7,10,18,0.78)] border-[rgba(92,227,232,0.22)] text-[#E6F1FF]'
+            : 'bg-[#11161d]/82 border-white/12 text-[var(--hub-ink)]'
+        }${isScrolled ? ' is-scrolled shadow-[0_14px_40px_rgba(0,0,0,0.45)]' : ' shadow-[0_8px_28px_rgba(0,0,0,0.28)]'}`}
+      >
+        <div className="flex items-center justify-between gap-1.5 sm:gap-3 w-full">
         {/* Left: Menu + Brand */}
-        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
           <button
             onClick={onOpenMobileMenu}
-            className="lg:hidden p-1.5 sm:p-2 rounded-xl text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:bg-[var(--hub-bg)] cursor-pointer shrink-0"
+            className="lg:hidden p-1.5 sm:p-2 rounded-xl text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:bg-white/6 cursor-pointer shrink-0"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
@@ -146,19 +167,19 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
-            className="flex items-center gap-2 sm:gap-2.5 cursor-pointer text-left min-w-0"
+            className="flex items-center gap-2 cursor-pointer text-left min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce3e8] rounded-xl pr-1"
           >
             <TurbineLogo size={26} durationSeconds={turbineDuration} />
             <div className="min-w-0">
               <h1
-                className={`text-[13px] sm:text-lg font-bold font-display tracking-tight leading-tight truncate ${
+                className={`text-[13px] sm:text-base font-bold font-display tracking-tight leading-tight truncate ${
                   hudMode ? 'text-[#f5f3ec]' : 'text-[var(--hub-ink)]'
                 }`}
               >
                 Yashwanth Hub
               </h1>
               <div
-                className={`text-[10px] sm:text-[11px] font-medium leading-tight ${
+                className={`hidden sm:block text-[10px] font-medium leading-tight ${
                   hudMode ? 'text-[#96a4b3]' : 'text-[var(--hub-muted)]'
                 }`}
               >
@@ -168,44 +189,106 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        {/* Center: 5 Core Tabs (xl+) + Search Bar */}
-        <div className="hidden md:flex items-center gap-2 min-w-0">
-          <nav aria-label="Quick switch" className="hidden xl:flex items-center gap-1 mr-1">
-            {HEADER_QUICK_TABS.map((item) => {
-              const active = currentTab === item.tab;
+        {/* Center: Floating Glass Core Navigation + Command Palette */}
+        <div className="hidden lg:flex items-center gap-1.5 min-w-0">
+          <nav ref={navRef} aria-label="Primary Navigation" className="flex items-center gap-0.5">
+            {CORE_NAV_ITEMS.map((item) => {
+              if (item.tab) {
+                const active = currentTab === item.tab;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onNavigate(item.tab!)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce3e8] ${
+                      active
+                        ? hudMode
+                          ? 'bg-[#5ce3e8]/18 text-[#5ce3e8] border border-[#5ce3e8]/45'
+                          : 'bg-[#e2a45b]/22 text-[#fae4be] border border-[#e2a45b]/35'
+                        : hudMode
+                        ? 'text-[#A8B8D0] hover:text-[#E6F1FF] hover:bg-white/6 border border-transparent'
+                        : 'text-[#aeb9c4] hover:text-white hover:bg-white/6 border border-transparent'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              }
+
+              const children = item.children || [];
+              const hasActiveChild = children.some((c) => c.tab === currentTab);
+              const isOpen = openDropdownId === item.id;
               return (
-                <button
-                  key={item.tab}
-                  type="button"
-                  onClick={() => onNavigate(item.tab)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? hudMode
-                        ? 'bg-[#5ce3e8]/20 text-[#5ce3e8] border border-[#5ce3e8]/45'
-                        : 'bg-[#e2a45b]/22 text-[#fae4be]'
-                      : hudMode
-                      ? 'text-[#A8B8D0] hover:text-[#E6F1FF] hover:bg-white/5'
-                      : 'text-[#aeb9c4] hover:bg-white/6 hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                </button>
+                <div key={item.id} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdownId(isOpen ? null : item.id)}
+                    aria-expanded={isOpen}
+                    aria-haspopup="menu"
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce3e8] ${
+                      hasActiveChild || isOpen
+                        ? hudMode
+                          ? 'bg-[#5ce3e8]/16 text-[#5ce3e8] border border-[#5ce3e8]/40'
+                          : 'bg-[#e2a45b]/20 text-[#fae4be] border border-[#e2a45b]/35'
+                        : hudMode
+                        ? 'text-[#A8B8D0] hover:text-[#E6F1FF] hover:bg-white/6 border border-transparent'
+                        : 'text-[#aeb9c4] hover:text-white hover:bg-white/6 border border-transparent'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <ChevronDown
+                      className={`w-3 h-3 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <div
+                      role="menu"
+                      aria-label={`${item.label} menu`}
+                      className="absolute left-0 top-full mt-2 w-60 rounded-2xl border border-white/15 bg-[#0c1118]/95 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.65)] p-1.5 z-50"
+                    >
+                      {children.map((child) => {
+                        const childActive = currentTab === child.tab;
+                        return (
+                          <button
+                            key={child.tab}
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setOpenDropdownId(null);
+                              onNavigate(child.tab);
+                            }}
+                            className={`w-full text-left px-3 py-2 rounded-xl transition-colors cursor-pointer flex flex-col gap-0.5 ${
+                              childActive
+                                ? 'bg-[#5ce3e8]/15 text-[#5ce3e8]'
+                                : 'text-[#E6F1FF] hover:bg-white/8'
+                            }`}
+                          >
+                            <span className="text-xs font-semibold">{child.label}</span>
+                            <span className="text-[11px] text-[#8FA2BC] leading-snug">
+                              {child.description}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </nav>
 
           <button
             onClick={onOpenCommandPalette}
-            aria-label="Search (Ctrl+K)"
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[var(--hub-line)] bg-[var(--hub-bg)]/80 text-xs text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:border-[var(--hub-accent)] transition-all cursor-pointer md:w-40 lg:w-48 xl:w-52 shrink-0 justify-between"
+            aria-label="Search or jump to any page (Ctrl+K)"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 text-xs text-[#A8B8D0] hover:text-[#E6F1FF] hover:border-[#5ce3e8]/50 transition-all cursor-pointer shrink-0"
           >
-            <span className="flex items-center gap-2 min-w-0">
-              <Search className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Jump or search...</span>
-            </span>
-            <kbd className="shrink-0 px-1.5 py-0.5 text-[10px] font-mono bg-[var(--hub-surface)] border border-[var(--hub-line)] rounded">
-              Ctrl K
+            <Search className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden xl:inline truncate">Jump…</span>
+            <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-black/35 border border-white/12 rounded">
+              ⌘K
             </kbd>
           </button>
         </div>
@@ -399,6 +482,7 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </p>
         )}
+      </div>
       </div>
     </header>
   );

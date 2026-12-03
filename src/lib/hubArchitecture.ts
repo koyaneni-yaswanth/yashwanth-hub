@@ -245,3 +245,56 @@ export function filterItemsForFocusWorkspace<T extends { area?: string; text?: s
     return ws.areaMatches.some((kw) => hay.includes(kw));
   });
 }
+
+export interface CoreNavChild {
+  tab: NavigationTab;
+  label: string;
+  description: string;
+}
+
+export interface CoreNavItem {
+  id: string;
+  label: string;
+  tab?: NavigationTab;
+  children?: CoreNavChild[];
+}
+
+/**
+ * Streamlined Focused-Core navigation shown in the floating glass top navbar
+ * and mobile drawer. Secondary utilities (Travel, Gmail, Contacts, Health, etc.)
+ * stay accessible via the Ctrl+K Command Palette and deep links without cluttering chrome.
+ */
+export const CORE_NAV_ITEMS: CoreNavItem[] = [
+  { id: 'home', label: 'Home', tab: 'dashboard' },
+  { id: 'universe', label: '3D Universe', tab: 'universe' },
+  { id: 'scrolltide', label: 'Scrolltide', tab: 'scrolltide' },
+  {
+    id: 'labs',
+    label: 'Labs',
+    children: [
+      { tab: 'robotics-lab', label: 'Robotics Lab', description: 'PiPER arm, Swarm & AWR2944' },
+      { tab: 'startup-command', label: 'Pawan Shakti', description: 'Wind turbine TRL & V3F evidence' },
+    ],
+  },
+  { id: 'buddy', label: 'JARVIS', tab: 'buddy' },
+  {
+    id: 'workspace',
+    label: 'Workspace',
+    children: [
+      { tab: 'projects', label: 'Projects', description: 'Active portfolio & milestones' },
+      { tab: 'tasks', label: 'Tasks', description: 'Priority board & due actions' },
+      { tab: 'calendar', label: 'Calendar', description: 'Schedule & deadlines' },
+      { tab: 'focus', label: 'Deep Work', description: 'Timed focus & distraction capture' },
+    ],
+  },
+  {
+    id: 'vault-ai',
+    label: 'Vault & AI',
+    children: [
+      { tab: 'knowledge-memory', label: 'Memory Vault', description: 'Journal, Knowledge Graph & Neo 1' },
+      { tab: 'ai-assistant', label: 'Ask AI', description: 'Chief of Staff, agents & model router' },
+      { tab: 'research-feed', label: 'Research', description: 'Live arXiv, OpenAlex & Crossref papers' },
+      { tab: 'settings', label: 'Settings', description: 'Theme, areas & preferences' },
+    ],
+  },
+];

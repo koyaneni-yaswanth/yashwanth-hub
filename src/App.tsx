@@ -8,7 +8,6 @@ import { FocusModeProvider } from './context/FocusModeContext';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
 import { MobileNav } from './components/layout/MobileNav';
-import { HubDestinationBar } from './components/layout/HubDestinationBar';
 import { FocusModePickerModal } from './components/focus/FocusModePickerModal';
 import { CommandPalette } from './components/common/CommandPalette';
 import { Modal } from './components/common/Modal';
@@ -563,9 +562,9 @@ function HubMain() {
         hudMode={isHome || isUniverse}
       />
 
-      {/* Main Container */}
+      {/* Main Container (Floating Top Navbar — full-bleed canvas without desktop sidebar) */}
       <div className={`flex-1 flex w-full ${isHome || isUniverse ? 'relative' : 'max-w-7xl mx-auto'}`}>
-        {/* Navigation Sidebar (64px glass icon rail on Home; full sidebar on other tabs) */}
+        {/* Mobile Slide-Over Navigation Drawer */}
         <Sidebar
           currentTab={currentTab}
           onSelectTab={setCurrentTab}
@@ -575,7 +574,7 @@ function HubMain() {
           isOpenMobile={isMobileMenuOpen}
           onCloseMobile={() => setIsMobileMenuOpen(false)}
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-          compactRail={isHome || isUniverse}
+          mobileOnly
         />
 
         {/* Dynamic Page Content */}
@@ -602,9 +601,6 @@ function HubMain() {
             >
               <Suspense fallback={<PageSkeleton label={`Loading ${TAB_TITLES[currentTab]}`} />}>
                 <div key={currentTab} className="hub-page-enter">
-                  {!isHome && !isUniverse && (
-                    <HubDestinationBar currentTab={currentTab} onSelectTab={setCurrentTab} />
-                  )}
                   {renderActiveTab()}
                 </div>
               </Suspense>

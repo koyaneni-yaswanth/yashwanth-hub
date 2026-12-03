@@ -200,7 +200,7 @@ test('Jarvis HUD shaders, DPR cap, 64px rail, scoped theme tokens and accessibil
   assert.match(sceneSrc, /__JARVIS_HUD_METRICS__/);
   assert.match(cssSrc, /\.jarvis-hud\s*\{[\s\S]*#05070d/);
   assert.match(cssSrc, /:focus-visible/);
-  assert.match(sidebarSrc, /compactRail/);
-  assert.match(sidebarSrc, /aria-label="HUD Quick Rail"[\s\S]*\bw-16\b/);
+  assert.match(sidebarSrc, /mobileOnly/);
+  assert.match(sidebarSrc, /CORE_NAV_ITEMS/);
   assert.match(dockSrc, /Mission Dock/);
 });

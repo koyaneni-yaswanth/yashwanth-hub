@@ -213,18 +213,19 @@ test('Server /api/ai/chat supports GET ?action=health and routes OpenRouter with
 
 test('UX Progressive Disclosure: Home caps task preview, collapses secondary actions, and wires Focus Mode', () => {
   const sidebarSrc = read('src/components/layout/Sidebar.tsx');
+  const headerSrc = read('src/components/layout/Header.tsx');
   const dashSrc = read('src/pages/DashboardPage.tsx');
   const rightSrc = read('src/components/jarvis/HudRightPanel.tsx');
   const dockSrc = read('src/components/jarvis/HudMissionDock.tsx');
   const appSrc = read('src/App.tsx');
 
-  assert.match(sidebarSrc, /HUB_DESTINATIONS/);
-  assert.match(sidebarSrc, /aria-label="HUD Quick Rail"[\s\S]*\bw-16\b/);
+  assert.match(sidebarSrc, /CORE_NAV_ITEMS/);
+  assert.match(headerSrc, /CORE_NAV_ITEMS/);
   assert.match(rightSrc, /Planning &amp; quick actions/);
   assert.match(rightSrc, /focusMode\?\.enabled/);
   assert.match(dockSrc, /dueAndOverdueTasks\.slice\(0, 3\)/);
   assert.match(dashSrc, /useFocusMode/);
   assert.match(dashSrc, /!focus\.enabled && \(\s*<HudMissionDock/);
-  assert.match(appSrc, /<HubDestinationBar/);
+  assert.match(appSrc, /<CommandPalette/);
   assert.match(appSrc, /<FocusModePickerModal/);
 });
