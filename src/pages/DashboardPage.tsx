@@ -45,6 +45,7 @@ import { HudFrameOverlay } from '../components/jarvis/HudFrameOverlay';
 import { HudRightPanel } from '../components/jarvis/HudRightPanel';
 import { HudMissionDock } from '../components/jarvis/HudMissionDock';
 import { HudAiCaptureBar } from '../components/jarvis/HudAiCaptureBar';
+import { NatureEngineeringShowcase } from '../components/home/NatureEngineeringShowcase';
 
 interface DashboardPageProps {
   currentArea: string;
@@ -204,6 +205,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         deadlines={deadlines}
         activeGoalsCount={activeGoalsCount}
         neoMemories={neoMemories}
+        roboticsRecords={roboticsRecords}
         hasVerifiedPvTelemetry={Boolean((pvSetting?.value as { meetsV3f1HzRequirement?: boolean } | undefined)?.meetsV3f1HzRequirement)}
       />
     </JarvisHudProvider>
@@ -234,6 +236,7 @@ interface ShellProps {
   deadlines: ReturnType<typeof collectDeadlines>;
   activeGoalsCount: number;
   neoMemories: any[];
+  roboticsRecords: number;
   hasVerifiedPvTelemetry: boolean;
 }
 
@@ -261,6 +264,7 @@ const DashboardHudShell: React.FC<ShellProps> = ({
   deadlines,
   activeGoalsCount,
   neoMemories,
+  roboticsRecords,
   hasVerifiedPvTelemetry,
 }) => {
   const hud = useJarvisHud()!;
@@ -523,12 +527,12 @@ const DashboardHudShell: React.FC<ShellProps> = ({
   };
 
   return (
-    <div className="relative flex-1 flex flex-col gap-3 min-h-[calc(100vh-88px)] lg:h-[calc(100vh-84px)] lg:overflow-hidden">
+    <div className="relative flex-1 flex flex-col gap-6 max-w-[1440px] w-full mx-auto px-1 sm:px-3 py-2 sm:py-4">
       {/* Decorative HUD Frame Overlay (Corner brackets, live clock, SYSTEMS NOMINAL line) */}
       <HudFrameOverlay coreState={hud.coreState} perf={hud.perf} is3DEnabled={hud.is3DEnabled} />
 
       {/* Top Greeting & Status Strip */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-1 sm:pt-4">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-4 px-1 pt-1 sm:pt-2">
         <div className="min-w-0 space-y-0.5">
           <div className="flex items-center gap-2">
             <span className="font-mono-tabular text-[10px] uppercase tracking-[0.22em] text-[#e2a45b]">
@@ -590,7 +594,7 @@ const DashboardHudShell: React.FC<ShellProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('scrolltide')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#e2a45b] text-[#12161c] text-xs font-semibold hover:bg-[#eeb771] transition-colors cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#e2a45b] text-[#12161c] text-xs font-semibold hover:bg-[#eeb771] transition-colors cursor-pointer shadow-sm whitespace-nowrap"
                 title="Enter 7-Chapter Scrolltide 3D Story"
               >
                 <span>Scrolltide Story</span>
@@ -598,10 +602,10 @@ const DashboardHudShell: React.FC<ShellProps> = ({
               <button
                 type="button"
                 onClick={focus.openPicker}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hud-glass-pill text-xs font-semibold text-[#E6F1FF] hover:text-[#3BE8FF] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hud-glass-pill text-xs font-semibold text-[#E6F1FF] hover:text-[#3BE8FF] transition-colors cursor-pointer whitespace-nowrap"
                 title="Enter single-workspace Focus Mode (Ctrl+Shift+F)"
               >
-                <Crosshair className="w-3.5 h-3.5 text-[#7C5CFF]" />
+                <Crosshair className="w-3.5 h-3.5 text-[#7C5CFF] shrink-0" />
                 <span>Focus Mode</span>
               </button>
               <button
@@ -656,10 +660,10 @@ const DashboardHudShell: React.FC<ShellProps> = ({
       )}
 
       {/* Middle Row: Center 3D/2D Stage + Right Contextual Panel */}
-      <div className="relative z-20 flex-1 min-h-0 flex flex-col md:flex-row gap-3">
-        {/* Center Jarvis Core Stage (top ~40vh on mobile, flex-1 on desktop) */}
-        <div className="relative flex-1 min-h-[260px] md:min-h-0 flex flex-col gap-2">
-          <div className="relative flex-1 min-h-[240px] md:min-h-0">
+      <div className="relative z-20 flex flex-col md:flex-row gap-5">
+        {/* Center Jarvis Core Stage (spacious open height on desktop & mobile) */}
+        <div className="relative flex-1 min-h-[340px] md:min-h-[480px] lg:min-h-[520px] flex flex-col gap-3">
+          <div className="relative flex-1 min-h-[320px] md:min-h-[460px]">
             <JarvisCommandCenter areas={areas} onNavigate={onNavigate} onSelectArea={onSelectArea} />
           </div>
 
@@ -748,6 +752,18 @@ const DashboardHudShell: React.FC<ShellProps> = ({
           onToggleTask={handleToggleTask}
           onToggleStar={handleToggleStar}
           onDeleteTask={handleDeleteTask}
+          onNavigate={onNavigate}
+        />
+      )}
+
+      {/* Spacious Nature Atmosphere & Real-World Engineering Pillars */}
+      {!focus.enabled && (
+        <NatureEngineeringShowcase
+          activeProjectsCount={allProjects.filter((p) => p.status === 'active' || p.status === 'planning').length}
+          openTasksCount={openTasks.length}
+          roboticsRecordsCount={roboticsRecords}
+          neoMemoriesCount={neoMemories.length}
+          hasPvTelemetry={hasVerifiedPvTelemetry}
           onNavigate={onNavigate}
         />
       )}

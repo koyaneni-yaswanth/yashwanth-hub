@@ -131,7 +131,7 @@ export const JarvisCommandCenter: React.FC<{
   return (
     <section
       aria-labelledby="jarvis-cc-title"
-      className="relative flex flex-col w-full h-[42vh] min-h-[270px] max-h-[380px] md:h-full md:max-h-none md:min-h-[380px] overflow-hidden rounded-2xl border border-[rgba(59,232,255,0.18)] bg-[rgba(5,7,13,0.45)]"
+      className="relative flex flex-col w-full min-h-[340px] md:h-full md:min-h-[480px] overflow-hidden rounded-3xl border border-[rgba(59,232,255,0.18)] bg-[rgba(5,7,13,0.45)]"
     >
       {/* Subtle Top HUD Stage Controls */}
       <div className="relative z-20 flex items-center justify-between gap-2 px-3.5 sm:px-5 pt-3">

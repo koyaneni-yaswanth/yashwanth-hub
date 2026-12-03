@@ -1,0 +1,247 @@
+import React, { useState } from 'react';
+import {
+  Wind,
+  Cpu,
+  BrainCircuit,
+  Compass,
+  Layers,
+  ArrowUpRight,
+  Sunrise,
+  Waves,
+  Trees,
+} from 'lucide-react';
+import { dayPartFor } from '../../lib/dayPart';
+
+export interface NatureEngineeringShowcaseProps {
+  activeProjectsCount: number;
+  openTasksCount: number;
+  roboticsRecordsCount: number;
+  neoMemoriesCount: number;
+  hasPvTelemetry: boolean;
+  onNavigate: (tab: string) => void;
+}
+
+type NatureMoodId = 'sunrise' | 'ocean' | 'forest' | 'wind';
+
+interface NatureMood {
+  id: NatureMoodId;
+  label: string;
+  subtitle: string;
+  gradient: string;
+  accent: string;
+  icon: React.ElementType;
+}
+
+const NATURE_MOODS: NatureMood[] = [
+  {
+    id: 'sunrise',
+    label: 'Mountain Sunrise',
+    subtitle: 'Alpine ridge thermal updrafts · Clean dawn clarity',
+    gradient:
+      'radial-gradient(circle at 78% 22%, rgba(226,164,91,0.30), rgba(92,227,232,0.10) 42%, rgba(9,13,20,0.92) 82%)',
+    accent: '#e2a45b',
+    icon: Sunrise,
+  },
+  {
+    id: 'ocean',
+    label: 'Ocean Horizon',
+    subtitle: 'Offshore laminar flow · Deep pelagic stillness',
+    gradient:
+      'radial-gradient(circle at 72% 28%, rgba(59,232,255,0.26), rgba(45,108,223,0.14) 45%, rgba(7,11,19,0.94) 84%)',
+    accent: '#3BE8FF',
+    icon: Waves,
+  },
+  {
+    id: 'forest',
+    label: 'Forest Mist',
+    subtitle: 'Sylva-Glass canopy · Quiet bio-inspired equilibrium',
+    gradient:
+      'radial-gradient(circle at 74% 25%, rgba(79,195,184,0.26), rgba(34,197,94,0.10) 45%, rgba(8,14,16,0.94) 84%)',
+    accent: '#4fc3b8',
+    icon: Trees,
+  },
+  {
+    id: 'wind',
+    label: 'Wind & Valley',
+    subtitle: 'Pawan Shakti turbine corridor · Kinetic energy harvest',
+    gradient:
+      'radial-gradient(circle at 76% 24%, rgba(124,92,255,0.26), rgba(92,227,232,0.12) 45%, rgba(8,11,18,0.94) 84%)',
+    accent: '#9C84FF',
+    icon: Wind,
+  },
+];
+
+export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps> = ({
+  activeProjectsCount,
+  openTasksCount,
+  roboticsRecordsCount,
+  neoMemoriesCount,
+  hasPvTelemetry,
+  onNavigate,
+}) => {
+  const [moodId, setMoodId] = useState<NatureMoodId>('sunrise');
+  const activeMood = NATURE_MOODS.find((m) => m.id === moodId) ?? NATURE_MOODS[0];
+  const dayPart = dayPartFor(new Date().getHours());
+
+  return (
+    <section
+      aria-label="Nature Atmosphere and Real-World Engineering"
+      className="relative z-20 space-y-6 pt-2 pb-6"
+    >
+      {/* Open Nature & Cinematic Horizon Banner */}
+      <div
+        className="relative overflow-hidden rounded-3xl border border-white/12 p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.45)] transition-all duration-500"
+        style={{ background: activeMood.gradient }}
+      >
+        {/* Subtle Organic Mountain & Wind Horizon SVG */}
+        <svg
+          viewBox="0 0 1200 220"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-36 opacity-35"
+        >
+          <path
+            d="M0 185 Q 180 125 360 155 T 740 130 T 1060 160 L 1200 140 L 1200 220 L 0 220 Z"
+            fill="rgba(255,255,255,0.05)"
+          />
+          <path
+            d="M0 205 Q 240 155 480 182 T 960 162 L 1200 188 L 1200 220 L 0 220 Z"
+            fill="rgba(5,7,13,0.45)"
+          />
+        </svg>
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/15 bg-black/25 text-[11px] font-mono uppercase tracking-[0.16em] text-[#E6F1FF]">
+              <span
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: activeMood.accent }}
+              />
+              <span>Sylva-Glass Atmosphere · {dayPart}</span>
+            </div>
+            <h3 className="text-xl sm:text-2xl font-bold font-display text-[#f5f3ec] tracking-tight">
+              {activeMood.label} — Real-World Engineering &amp; Nature
+            </h3>
+            <p className="text-sm text-[#C8D4E6] leading-relaxed">
+              {activeMood.subtitle}. Step out of dense dashboards into interactive 3D engineering scenes,
+              live hardware telemetry, and nature-grounded focus.
+            </p>
+
+            {/* Mood Selector Pills */}
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              {NATURE_MOODS.map((mood) => {
+                const Icon = mood.icon;
+                const active = mood.id === moodId;
+                return (
+                  <button
+                    key={mood.id}
+                    type="button"
+                    onClick={() => setMoodId(mood.id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-white/15 border-white/40 text-white shadow-sm'
+                        : 'bg-black/25 border-white/10 text-[#A8B8D0] hover:text-white hover:border-white/25'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" style={{ color: mood.accent }} aria-hidden="true" />
+                    <span>{mood.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Primary 3D Experience Launchers */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate('universe')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#e2a45b] text-[#12161c] text-xs font-bold hover:bg-[#eeb771] transition-colors cursor-pointer shadow-lg whitespace-nowrap"
+            >
+              <Compass className="w-4 h-4" aria-hidden="true" />
+              <span>Enter 3D Universe</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('scrolltide')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-white/20 bg-black/30 text-[#f5f3ec] text-xs font-semibold hover:border-[#3BE8FF]/60 hover:text-[#3BE8FF] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Layers className="w-4 h-4 text-[#3BE8FF]" aria-hidden="true" />
+              <span>Open Scrolltide 3D</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Spacious 3-Column Real-World Engineering Pillars */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <button
+          type="button"
+          onClick={() => onNavigate('startup-command')}
+          className="group text-left rounded-2xl border border-white/12 bg-[rgba(12,17,26,0.72)] hover:border-[#e2a45b]/50 p-5 sm:p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="p-2.5 rounded-xl bg-[#e2a45b]/15 text-[#e2a45b]">
+              <Wind className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-[#7A8BA6] group-hover:text-[#e2a45b] transition-colors" aria-hidden="true" />
+          </div>
+          <div className="space-y-1.5">
+            <h4 className="text-base font-bold font-heading text-[#f5f3ec]">Pawan Shakti · Wind Energy</h4>
+            <p className="text-xs text-[#96a4b3] leading-relaxed">
+              V3F blade telemetry, TRL milestones, and renewable microgrid planning.
+            </p>
+          </div>
+          <div className="text-[11px] font-mono text-[#e2a45b]">
+            {hasPvTelemetry ? 'PV & Wind Telemetry Active' : 'Open Energy Command →'}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('robotics-lab')}
+          className="group text-left rounded-2xl border border-white/12 bg-[rgba(12,17,26,0.72)] hover:border-[#3BE8FF]/50 p-5 sm:p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="p-2.5 rounded-xl bg-[#3BE8FF]/15 text-[#3BE8FF]">
+              <Cpu className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-[#7A8BA6] group-hover:text-[#3BE8FF] transition-colors" aria-hidden="true" />
+          </div>
+          <div className="space-y-1.5">
+            <h4 className="text-base font-bold font-heading text-[#f5f3ec]">Robotics &amp; Embedded Lab</h4>
+            <p className="text-xs text-[#96a4b3] leading-relaxed">
+              AgileX PiPER 6-DOF arm, ROS 2 swarm autonomy, and AWR2944 mmWave radar.
+            </p>
+          </div>
+          <div className="text-[11px] font-mono text-[#3BE8FF]">
+            {roboticsRecordsCount} lab records · {activeProjectsCount} active projects
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('buddy')}
+          className="group text-left rounded-2xl border border-white/12 bg-[rgba(12,17,26,0.72)] hover:border-[#7C5CFF]/50 p-5 sm:p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="p-2.5 rounded-xl bg-[#7C5CFF]/18 text-[#9C84FF]">
+              <BrainCircuit className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-[#7A8BA6] group-hover:text-[#9C84FF] transition-colors" aria-hidden="true" />
+          </div>
+          <div className="space-y-1.5">
+            <h4 className="text-base font-bold font-heading text-[#f5f3ec]">JARVIS &amp; Memory Vault</h4>
+            <p className="text-xs text-[#96a4b3] leading-relaxed">
+              Personal 3D AI companion, Neo 1 knowledge graph, and daily execution compass.
+            </p>
+          </div>
+          <div className="text-[11px] font-mono text-[#9C84FF]">
+            {neoMemoriesCount} memories · {openTasksCount} open tasks
+          </div>
+        </button>
+      </div>
+    </section>
+  );
+};
