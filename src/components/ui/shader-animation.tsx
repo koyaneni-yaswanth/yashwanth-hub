@@ -6,27 +6,46 @@ import { isWebGLAvailable, releaseRenderer, watchContextLoss } from '../../lib/w
 
 interface ShaderAnimationProps {
   className?: string;
+  /** Pause the shader loop on demand (e.g. when covered or inactive). */
+  paused?: boolean;
+  /** Mark the canvas container decorative for assistive tech (default true). */
+  ariaHidden?: boolean;
 }
 
-export function ShaderAnimation({ className = 'w-full h-screen' }: ShaderAnimationProps) {
+export function ShaderAnimation({
+  className = 'w-full h-screen',
+  paused = false,
+  ariaHidden = true,
+}: ShaderAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [webglFailed, setWebglFailed] = useState(() => !isWebGLAvailable());
+  const pausedRef = useRef(paused);
   const sceneRef = useRef<{
     camera: THREE.Camera;
     scene: THREE.Scene;
     renderer: THREE.WebGLRenderer;
     uniforms: { time: { value: number }; resolution: { value: THREE.Vector2 } };
     animationId: number;
+    syncLoop?: () => void;
   } | null>(null);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    sceneRef.current?.syncLoop?.();
+  }, [paused]);
 
   useEffect(() => {
     if (!containerRef.current || !isWebGLAvailable()) return;
 
     const container = containerRef.current;
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motionQuery =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    let reducedMotion = Boolean(motionQuery?.matches);
+    let inView = true;
+    let tabVisible = typeof document === 'undefined' || document.visibilityState !== 'hidden';
+    let disposed = false;
 
     const vertexShader = `
       void main() {
@@ -80,22 +99,58 @@ export function ShaderAnimation({ className = 'w-full h-screen' }: ShaderAnimati
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
     container.appendChild(renderer.domElement);
 
     const unwatchLoss = watchContextLoss(renderer.domElement, () => {
       setWebglFailed(true);
     });
 
-    const onWindowResize = () => {
+    const onResize = () => {
       const width = Math.max(container.clientWidth, 1);
       const height = Math.max(container.clientHeight, 1);
-      renderer.setSize(width, height);
+      renderer.setSize(width, height, false);
       uniforms.resolution.value.x = renderer.domElement.width;
       uniforms.resolution.value.y = renderer.domElement.height;
+      if (reducedMotion || pausedRef.current) {
+        renderer.render(scene, camera);
+      }
     };
 
-    onWindowResize();
-    window.addEventListener('resize', onWindowResize, false);
+    onResize();
+    window.addEventListener('resize', onResize, false);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    resizeObserver?.observe(container);
+
+    const renderFrame = () => {
+      renderer.render(scene, camera);
+    };
+
+    const tick = () => {
+      if (disposed || reducedMotion || pausedRef.current || !inView || !tabVisible) {
+        if (sceneRef.current) sceneRef.current.animationId = 0;
+        return;
+      }
+      uniforms.time.value += 0.05;
+      renderFrame();
+      if (sceneRef.current) {
+        sceneRef.current.animationId = requestAnimationFrame(tick);
+      }
+    };
+
+    const syncLoop = () => {
+      if (disposed || !sceneRef.current) return;
+      const shouldRun = !reducedMotion && !pausedRef.current && inView && tabVisible;
+      if (shouldRun && sceneRef.current.animationId === 0) {
+        sceneRef.current.animationId = requestAnimationFrame(tick);
+      } else if (!shouldRun && sceneRef.current.animationId !== 0) {
+        cancelAnimationFrame(sceneRef.current.animationId);
+        sceneRef.current.animationId = 0;
+      }
+    };
 
     sceneRef.current = {
       camera,
@@ -103,26 +158,52 @@ export function ShaderAnimation({ className = 'w-full h-screen' }: ShaderAnimati
       renderer,
       uniforms,
       animationId: 0,
+      syncLoop,
     };
 
-    const animate = () => {
-      const animationId = requestAnimationFrame(animate);
-      uniforms.time.value += reducedMotion ? 0 : 0.05;
-      renderer.render(scene, camera);
+    // Always draw an initial frame (preserves static state when reduced motion is active).
+    renderFrame();
+    syncLoop();
 
-      if (sceneRef.current) {
-        sceneRef.current.animationId = animationId;
-      }
+    const onMotionChange = (event: MediaQueryListEvent) => {
+      reducedMotion = event.matches;
+      if (reducedMotion) renderFrame();
+      syncLoop();
     };
+    motionQuery?.addEventListener?.('change', onMotionChange);
 
-    animate();
+    const onVisibilityChange = () => {
+      tabVisible = document.visibilityState !== 'hidden';
+      syncLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const intersectionObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              inView = entries.some((entry) => entry.isIntersecting);
+              syncLoop();
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    intersectionObserver?.observe(container);
 
     return () => {
-      window.removeEventListener('resize', onWindowResize);
+      disposed = true;
+      window.removeEventListener('resize', onResize);
+      resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
+      motionQuery?.removeEventListener?.('change', onMotionChange);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       unwatchLoss();
 
-      if (sceneRef.current) {
+      if (sceneRef.current && sceneRef.current.animationId !== 0) {
         cancelAnimationFrame(sceneRef.current.animationId);
+      }
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
       }
       geometry.dispose();
       material.dispose();
@@ -139,7 +220,7 @@ export function ShaderAnimation({ className = 'w-full h-screen' }: ShaderAnimati
           background:
             'radial-gradient(circle at 50% 50%, rgba(226,164,91,0.18), rgba(92,227,232,0.08) 45%, #0d1014 80%)',
         }}
-        aria-hidden="true"
+        aria-hidden={ariaHidden}
       />
     );
   }
@@ -148,6 +229,7 @@ export function ShaderAnimation({ className = 'w-full h-screen' }: ShaderAnimati
     <div
       ref={containerRef}
       className={className}
+      aria-hidden={ariaHidden}
       style={{
         background: '#000',
         overflow: 'hidden',

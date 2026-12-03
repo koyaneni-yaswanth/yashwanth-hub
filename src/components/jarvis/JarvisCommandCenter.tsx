@@ -16,6 +16,7 @@ import type { HudWorkspaceSummary } from '../../lib/jarvisHud';
 import { NodeButtons } from './NodeButtons';
 import { JarvisRadial2D } from './JarvisRadial2D';
 import { renderWorkspaceGlyph } from './workspaceGlyph';
+import { ShaderAnimation } from '../ui/shader-animation';
 import type { Area } from '../../types';
 
 const JarvisScene = lazy(() => import('./JarvisScene').then((m) => ({ default: m.JarvisScene })));
@@ -102,20 +103,30 @@ export const JarvisCommandCenter: React.FC<{
     }
   };
 
-  const renderFallback = () =>
-    hudNodes.length > 0 ? (
-      <JarvisRadial2D
-        nodes={hudNodes}
-        coreState={coreState}
-        hoveredId={hoveredId}
-        selectedId={selectedId}
-        onHover={(id) => hud?.setHoveredNodeId(id)}
-        onSelect={openHudNode}
-        onOpenCore={handleOpenCore}
+  const renderFallback = () => (
+    <div className="relative w-full h-full">
+      <ShaderAnimation className="absolute inset-0 w-full h-full opacity-40 pointer-events-none" />
+      <div
+        className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(5,7,13,0.28),rgba(5,7,13,0.78)_78%)] pointer-events-none"
+        aria-hidden="true"
       />
-    ) : (
-      <NodeButtons nodes={nodes} onOpen={openLegacyNode} className="p-4" />
-    );
+      <div className="relative z-10 w-full h-full">
+        {hudNodes.length > 0 ? (
+          <JarvisRadial2D
+            nodes={hudNodes}
+            coreState={coreState}
+            hoveredId={hoveredId}
+            selectedId={selectedId}
+            onHover={(id) => hud?.setHoveredNodeId(id)}
+            onSelect={openHudNode}
+            onOpenCore={handleOpenCore}
+          />
+        ) : (
+          <NodeButtons nodes={nodes} onOpen={openLegacyNode} className="p-4" />
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <section
@@ -140,7 +151,7 @@ export const JarvisCommandCenter: React.FC<{
           <button
             type="button"
             onClick={() => onNavigate('universe')}
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-xl hud-glass-pill text-xs font-semibold text-[#E9D7AE] hover:border-[#C6A46B]/70 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-xl hud-glass-pill text-xs font-semibold text-[#E9D7AE] hover:border-[#C6A46B]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46B] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
             title="Enter Interactive 3D Engineering Studio"
           >
             <Compass className="w-3.5 h-3.5 text-[#C6A46B] shrink-0" aria-hidden="true" />
@@ -150,7 +161,7 @@ export const JarvisCommandCenter: React.FC<{
           <button
             type="button"
             onClick={handleOpenCore}
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-xl hud-glass-pill text-xs font-semibold text-[#3BE8FF] hover:border-[#3BE8FF]/60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-xl hud-glass-pill text-xs font-semibold text-[#3BE8FF] hover:border-[#3BE8FF]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3BE8FF] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Ask / Capture</span>
