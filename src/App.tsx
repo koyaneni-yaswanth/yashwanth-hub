@@ -599,7 +599,22 @@ function HubMain() {
               pageName={TAB_TITLES[currentTab]}
               onGoHome={() => setCurrentTab('dashboard')}
             >
-              <Suspense fallback={<PageSkeleton label={`Loading ${TAB_TITLES[currentTab]}`} />}>
+              <Suspense
+                fallback={
+                  isHome || isBuddy || isUniverse ? (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="min-h-[60vh] flex items-center justify-center"
+                    >
+                      <span className="sr-only">Loading {TAB_TITLES[currentTab]}…</span>
+                      <div className="w-8 h-8 rounded-full border-2 border-[#5ce3e8]/25 border-t-[#5ce3e8] animate-spin" />
+                    </div>
+                  ) : (
+                    <PageSkeleton label={`Loading ${TAB_TITLES[currentTab]}`} />
+                  )
+                }
+              >
                 <div key={currentTab} className="hub-page-enter">
                   {renderActiveTab()}
                 </div>

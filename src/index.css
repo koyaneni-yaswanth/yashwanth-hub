@@ -722,6 +722,12 @@ header.sticky.is-scrolled {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* ==========================================================================
    Jarvis HUD Command Centre (v4 — scoped strictly to `.jarvis-hud` on Home)
    Deep navy-black (#05070D), frosted glass rgba(10,16,28,0.55), cyan (#3BE8FF),

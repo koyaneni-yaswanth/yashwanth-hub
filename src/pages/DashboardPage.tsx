@@ -4,7 +4,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   CheckCircle2,
   Clock,
-  RefreshCw,
   Star,
   Trash2,
   Trophy,
@@ -12,7 +11,6 @@ import {
   CalendarCheck,
   Undo2,
   Check,
-  Crosshair,
 } from 'lucide-react';
 import { db } from '../db';
 import type { Task, Area, Priority } from '../types';
@@ -30,7 +28,6 @@ import { useSync } from '../context/SyncContext';
 import { useFocusMode } from '../context/FocusModeContext';
 import { filterItemsForFocusWorkspace } from '../lib/hubArchitecture';
 import { handOffFocusTask } from '../lib/focusHandoff';
-import { MomentumChip } from '../components/momentum/MomentumChip';
 import { TaskService } from '../services/sync/taskService';
 import {
   buildHudWorkspaceNodes,
@@ -41,7 +38,6 @@ import { buildAutonomousRadarItems } from '../lib/autonomousRadar';
 import { getAiActivityPhase, subscribeAiActivity } from '../lib/aiActivity';
 import { JarvisHudProvider } from '../context/JarvisHudContext';
 import { useJarvisHud } from '../context/jarvisHudStore';
-import { HudFrameOverlay } from '../components/jarvis/HudFrameOverlay';
 import { HudRightPanel } from '../components/jarvis/HudRightPanel';
 import { HudMissionDock } from '../components/jarvis/HudMissionDock';
 import { HudAiCaptureBar } from '../components/jarvis/HudAiCaptureBar';
@@ -526,113 +522,33 @@ const DashboardHudShell: React.FC<ShellProps> = ({
     setTimeout(() => setWeeklyReviewNotice(null), 4000);
   };
 
+  const statusSummaryText = focus.enabled
+    ? `${focus.workspace.previewSummary} · Your next move is highlighted`
+    : dueAndOverdueTasks.length === 0
+    ? `ALL CLEAR · ${openTasks.length} OPEN`
+    : [
+        overdueCount ? `${overdueCount} OVERDUE` : '',
+        dueTodayCount ? `${dueTodayCount} DUE TODAY` : '',
+        `${scheduleCount} UPCOMING`,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
   return (
-    <div className="relative flex-1 flex flex-col gap-6 max-w-[1440px] w-full mx-auto px-1 sm:px-3 py-2 sm:py-4">
-      {/* Decorative HUD Frame Overlay (Corner brackets, live clock, SYSTEMS NOMINAL line) */}
-      <HudFrameOverlay coreState={hud.coreState} perf={hud.perf} is3DEnabled={hud.is3DEnabled} />
-
-      {/* Top Greeting & Status Strip */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-4 px-1 pt-1 sm:pt-2">
-        <div className="min-w-0 space-y-0.5">
-          <div className="flex items-center gap-2">
-            <span className="font-mono-tabular text-[10px] uppercase tracking-[0.22em] text-[#e2a45b]">
-              YASHWANTH — THE ENGINEERING UNIVERSE
-            </span>
-            <span className="hidden sm:inline-block h-px w-6 bg-[#e2a45b]/40" />
-            <span className="hidden md:inline font-mono-tabular text-[10px] text-[#96a4b3]">
-              Robotics · AI · Embedded · Renewable Energy
-            </span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold font-display text-[#f5f3ec] tracking-tight truncate">
-            {focus.enabled ? `Focused · ${focus.workspace.label}` : getGreeting('Yaswanth')}
-          </h2>
-          <p className="text-xs text-[#96a4b3] hud-tabular">
-            {focus.enabled
-              ? `${focus.workspace.previewSummary} · Your next move is highlighted`
-              : dueAndOverdueTasks.length === 0
-              ? `ALL CLEAR · ${openTasks.length} OPEN`
-              : [
-                  overdueCount ? `${overdueCount} OVERDUE` : '',
-                  dueTodayCount ? `${dueTodayCount} DUE TODAY` : '',
-                  `${scheduleCount} UPCOMING`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {focus.enabled ? (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate('scrolltide')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#e2a45b] text-[#12161c] text-xs font-semibold hover:bg-[#eeb771] transition-colors cursor-pointer shadow-sm"
-                title="Enter 7-Chapter Scrolltide 3D Story"
-              >
-                <span>Scrolltide Story</span>
-              </button>
-              <button
-                type="button"
-                onClick={focus.openPicker}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hud-glass-pill text-xs font-semibold text-[#E6F1FF] hover:text-[#3BE8FF] transition-colors cursor-pointer"
-              >
-                <Crosshair className="w-3.5 h-3.5 text-[#3BE8FF]" />
-                <span>Switch Workspace</span>
-              </button>
-              <button
-                type="button"
-                onClick={focus.disableFocusMode}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#7C5CFF]/25 border border-[#7C5CFF]/55 text-xs font-semibold text-[#E6F1FF] hover:bg-[#7C5CFF]/35 transition-colors cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-                <span>Exit Focus</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate('scrolltide')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#e2a45b] text-[#12161c] text-xs font-semibold hover:bg-[#eeb771] transition-colors cursor-pointer shadow-sm whitespace-nowrap"
-                title="Enter 7-Chapter Scrolltide 3D Story"
-              >
-                <span>Scrolltide Story</span>
-              </button>
-              <button
-                type="button"
-                onClick={focus.openPicker}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hud-glass-pill text-xs font-semibold text-[#E6F1FF] hover:text-[#3BE8FF] transition-colors cursor-pointer whitespace-nowrap"
-                title="Enter single-workspace Focus Mode (Ctrl+Shift+F)"
-              >
-                <Crosshair className="w-3.5 h-3.5 text-[#7C5CFF] shrink-0" />
-                <span>Focus Mode</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('goals')}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hud-glass-pill text-xs font-semibold text-[#E6F1FF] hover:text-[#3BE8FF] transition-colors cursor-pointer"
-                title="Open Goals & Habits"
-              >
-                <Trophy className="w-3.5 h-3.5 text-[#FFB547]" />
-                <span>Goals</span>
-                <span className="hud-tabular text-[#3BE8FF]">{activeGoalsCount}</span>
-              </button>
-              <MomentumChip onOpen={() => onNavigate('momentum')} />
-              <button
-                type="button"
-                onClick={handleSyncNow}
-                disabled={isSyncing}
-                className="p-2 rounded-xl hud-glass-pill text-[#7A8BA6] hover:text-[#3BE8FF] transition-colors cursor-pointer disabled:opacity-50"
-                title="Sync workspace"
-                aria-label="Sync now"
-              >
-                <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin text-[#3BE8FF]' : ''}`} />
-              </button>
-            </>
-          )}
-        </div>
-      </div>
+    <div className="relative flex-1 flex flex-col gap-8 max-w-[1440px] w-full mx-auto px-1 sm:px-3 py-3 sm:py-6">
+      {/* Above-the-Fold Open Nature & Engineering Hero */}
+      <NatureEngineeringShowcase
+        variant="hero"
+        activeProjectsCount={allProjects.filter((p) => p.status === 'active' || p.status === 'planning').length}
+        openTasksCount={openTasks.length}
+        roboticsRecordsCount={roboticsRecords}
+        neoMemoriesCount={neoMemories.length}
+        hasPvTelemetry={hasVerifiedPvTelemetry}
+        greeting={focus.enabled ? `Focused · ${focus.workspace.label}` : getGreeting('Yaswanth')}
+        statusSummary={statusSummaryText}
+        onOpenFocus={focus.enabled ? focus.disableFocusMode : focus.openPicker}
+        onNavigate={onNavigate}
+      />
 
       {/* Notices */}
       {(dailyPlanNotice || weeklyReviewNotice || quickAddedToast) && (
@@ -756,9 +672,10 @@ const DashboardHudShell: React.FC<ShellProps> = ({
         />
       )}
 
-      {/* Spacious Nature Atmosphere & Real-World Engineering Pillars */}
+      {/* Real-World Engineering Pillars */}
       {!focus.enabled && (
         <NatureEngineeringShowcase
+          variant="pillars"
           activeProjectsCount={allProjects.filter((p) => p.status === 'active' || p.status === 'planning').length}
           openTasksCount={openTasks.length}
           roboticsRecordsCount={roboticsRecords}

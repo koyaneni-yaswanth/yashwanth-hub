@@ -9,6 +9,7 @@ import {
   Sunrise,
   Waves,
   Trees,
+  Crosshair,
 } from 'lucide-react';
 import { dayPartFor } from '../../lib/dayPart';
 
@@ -19,6 +20,10 @@ export interface NatureEngineeringShowcaseProps {
   neoMemoriesCount: number;
   hasPvTelemetry: boolean;
   onNavigate: (tab: string) => void;
+  greeting?: string;
+  statusSummary?: string;
+  onOpenFocus?: () => void;
+  variant?: 'hero' | 'pillars' | 'all';
 }
 
 type NatureMoodId = 'sunrise' | 'ocean' | 'forest' | 'wind';
@@ -78,19 +83,26 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
   neoMemoriesCount,
   hasPvTelemetry,
   onNavigate,
+  greeting,
+  statusSummary,
+  onOpenFocus,
+  variant = 'all',
 }) => {
   const [moodId, setMoodId] = useState<NatureMoodId>('sunrise');
   const activeMood = NATURE_MOODS.find((m) => m.id === moodId) ?? NATURE_MOODS[0];
   const dayPart = dayPartFor(new Date().getHours());
+  const showHero = variant === 'hero' || variant === 'all';
+  const showPillars = variant === 'pillars' || variant === 'all';
 
   return (
     <section
-      aria-label="Nature Atmosphere and Real-World Engineering"
-      className="relative z-20 space-y-6 pt-2 pb-6"
+      aria-label={variant === 'hero' ? 'Yashwanth Engineering and Nature Hero' : 'Real-World Engineering Pillars'}
+      className="relative z-20 space-y-6"
     >
       {/* Open Nature & Cinematic Horizon Banner */}
+      {showHero && (
       <div
-        className="relative overflow-hidden rounded-3xl border border-white/12 p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.45)] transition-all duration-500"
+        className="relative overflow-hidden rounded-3xl border border-white/12 p-6 sm:p-10 shadow-[0_24px_70px_rgba(0,0,0,0.48)] transition-all duration-500"
         style={{ background: activeMood.gradient }}
       >
         {/* Subtle Organic Mountain & Wind Horizon SVG */}
@@ -98,7 +110,7 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
           viewBox="0 0 1200 220"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-36 opacity-35"
+          className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-40 opacity-35"
         >
           <path
             d="M0 185 Q 180 125 360 155 T 740 130 T 1060 160 L 1200 140 L 1200 220 L 0 220 Z"
@@ -110,25 +122,32 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
           />
         </svg>
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/15 bg-black/25 text-[11px] font-mono uppercase tracking-[0.16em] text-[#E6F1FF]">
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: activeMood.accent }}
-              />
-              <span>Sylva-Glass Atmosphere · {dayPart}</span>
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+          <div className="space-y-3.5 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/15 bg-black/25 text-[11px] font-mono uppercase tracking-[0.16em] text-[#E6F1FF]">
+                <span
+                  className="w-2 h-2 rounded-full"
+                  style={{ backgroundColor: activeMood.accent }}
+                />
+                <span>{activeMood.label} · {dayPart}</span>
+              </div>
+              {statusSummary && (
+                <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#A8B8D0]">
+                  {statusSummary}
+                </span>
+              )}
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold font-display text-[#f5f3ec] tracking-tight">
-              {activeMood.label} — Real-World Engineering &amp; Nature
-            </h3>
-            <p className="text-sm text-[#C8D4E6] leading-relaxed">
-              {activeMood.subtitle}. Step out of dense dashboards into interactive 3D engineering scenes,
-              live hardware telemetry, and nature-grounded focus.
+            <h2 className="text-2xl sm:text-4xl font-bold font-display text-[#f5f3ec] tracking-tight leading-[1.12]">
+              {greeting || 'Yashwanth — The Engineering Universe'}
+            </h2>
+            <p className="text-sm sm:text-base text-[#C8D4E6] leading-relaxed">
+              {activeMood.subtitle}. Robotics, renewable wind systems, and calm real-world execution —
+              open, uncluttered, and ready when you are.
             </p>
 
             {/* Mood Selector Pills */}
-            <div className="flex flex-wrap items-center gap-2 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               {NATURE_MOODS.map((mood) => {
                 const Icon = mood.icon;
                 const active = mood.id === moodId;
@@ -140,7 +159,7 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                       active
-                        ? 'bg-white/15 border-white/40 text-white shadow-sm'
+                        ? 'bg-white/16 border-white/40 text-white shadow-sm'
                         : 'bg-black/25 border-white/10 text-[#A8B8D0] hover:text-white hover:border-white/25'
                     }`}
                   >
@@ -153,11 +172,11 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
           </div>
 
           {/* Primary 3D Experience Launchers */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('universe')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#e2a45b] text-[#12161c] text-xs font-bold hover:bg-[#eeb771] transition-colors cursor-pointer shadow-lg whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#e2a45b] text-[#12161c] text-xs font-bold hover:bg-[#eeb771] transition-colors cursor-pointer shadow-lg whitespace-nowrap"
             >
               <Compass className="w-4 h-4" aria-hidden="true" />
               <span>Enter 3D Universe</span>
@@ -165,17 +184,29 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
             <button
               type="button"
               onClick={() => onNavigate('scrolltide')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-white/20 bg-black/30 text-[#f5f3ec] text-xs font-semibold hover:border-[#3BE8FF]/60 hover:text-[#3BE8FF] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl border border-white/20 bg-black/30 text-[#f5f3ec] text-xs font-semibold hover:border-[#3BE8FF]/60 hover:text-[#3BE8FF] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Layers className="w-4 h-4 text-[#3BE8FF]" aria-hidden="true" />
-              <span>Open Scrolltide 3D</span>
+              <span>Scrolltide 3D</span>
             </button>
+            {onOpenFocus && (
+              <button
+                type="button"
+                onClick={onOpenFocus}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl border border-white/15 bg-black/25 text-[#E6F1FF] text-xs font-semibold hover:border-[#7C5CFF]/60 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Crosshair className="w-4 h-4 text-[#9C84FF]" aria-hidden="true" />
+                <span>Focus Mode</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
+      )}
 
       {/* Spacious 3-Column Real-World Engineering Pillars */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      {showPillars && (
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pb-4">
         <button
           type="button"
           onClick={() => onNavigate('startup-command')}
@@ -242,6 +273,7 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
           </div>
         </button>
       </div>
+      )}
     </section>
   );
 };
