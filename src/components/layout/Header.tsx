@@ -155,10 +155,10 @@ export const Header: React.FC<HeaderProps> = ({
       >
         <div className="flex items-center justify-between gap-1.5 sm:gap-3 w-full">
         {/* Left: Menu + Brand */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2.5 min-w-0">
           <button
             onClick={onOpenMobileMenu}
-            className="lg:hidden p-1.5 sm:p-2 rounded-xl text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:bg-white/6 cursor-pointer shrink-0"
+            className="xl:hidden p-1.5 rounded-xl text-[#A8B8D0] hover:text-white hover:bg-white/8 cursor-pointer shrink-0"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
@@ -167,22 +167,14 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
-            className="flex items-center gap-2 cursor-pointer text-left min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce3e8] rounded-xl pr-1"
+            className="flex items-center gap-1.5 sm:gap-2 cursor-pointer text-left min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ce3e8] rounded-xl pr-1"
           >
-            <TurbineLogo size={26} durationSeconds={turbineDuration} />
+            <TurbineLogo size={24} durationSeconds={turbineDuration} />
             <div className="min-w-0">
-              <h1
-                className={`text-[13px] sm:text-base font-bold font-display tracking-tight leading-tight truncate ${
-                  hudMode ? 'text-[#f5f3ec]' : 'text-[var(--hub-ink)]'
-                }`}
-              >
+              <h1 className="text-[13px] sm:text-base font-bold font-display tracking-tight leading-tight truncate text-[#f5f3ec]">
                 Yashwanth Hub
               </h1>
-              <div
-                className={`hidden sm:block text-[10px] font-medium leading-tight ${
-                  hudMode ? 'text-[#96a4b3]' : 'text-[var(--hub-muted)]'
-                }`}
-              >
+              <div className="hidden sm:block text-[10px] font-medium leading-tight text-[#96a4b3]">
                 {todayStr}
               </div>
             </div>
@@ -190,7 +182,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Center: Floating Glass Core Navigation + Command Palette */}
-        <div className="hidden lg:flex items-center gap-1.5 min-w-0">
+        <div className="hidden xl:flex items-center gap-1.5 min-w-0">
           <nav ref={navRef} aria-label="Primary Navigation" className="flex items-center gap-0.5">
             {CORE_NAV_ITEMS.map((item) => {
               if (item.tab) {
@@ -294,7 +286,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right: Essential Controls Only */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
           {/* Mobile & Tablet 1-Tap 3D Studio Pill */}
           <button
             type="button"
@@ -302,20 +294,20 @@ export const Header: React.FC<HeaderProps> = ({
             data-testid="header-mobile-3d-btn"
             aria-label="Open 3D Studio"
             title="Open Interactive 3D Engineering Studio"
-            className={`lg:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${
+            className={`xl:hidden inline-flex items-center gap-1 px-1.5 sm:px-2 py-1.5 rounded-xl border text-[11px] sm:text-xs font-semibold cursor-pointer ${
               currentTab === 'universe'
                 ? 'border-[#e2a45b]/60 bg-[#e2a45b]/18 text-[#e2a45b]'
-                : 'border-[var(--hub-line)] bg-[var(--hub-bg)]/80 text-[var(--hub-ink)]'
+                : 'border-white/15 bg-white/5 text-[#f5f3ec]'
             }`}
           >
             <Compass className="w-3.5 h-3.5 text-[#e2a45b]" />
             <span>3D</span>
           </button>
 
-          {/* Mobile Search Icon */}
+          {/* Mobile & Tablet Search Icon */}
           <button
             onClick={onOpenCommandPalette}
-            className="md:hidden p-2 rounded-xl text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:bg-[var(--hub-bg)] cursor-pointer"
+            className="xl:hidden p-1.5 rounded-xl text-[#A8B8D0] hover:text-white hover:bg-white/8 cursor-pointer"
             aria-label="Search"
             title="Search (Ctrl+K)"
           >
@@ -323,23 +315,20 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* Workspace Area Filter (Compact) */}
-          <div className="relative hidden sm:block">
+          <div className="relative hidden md:block">
             <select
               value={currentArea}
               onChange={(e) => onAreaChange(e.target.value)}
               aria-label="Filter by workspace area"
-              className="text-xs font-medium py-1.5 pl-2.5 pr-7 rounded-xl border border-[var(--hub-line)] bg-[var(--hub-bg)] text-[var(--hub-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--hub-accent)] transition-colors cursor-pointer appearance-none"
+              className="text-xs font-medium py-1.5 pl-2.5 pr-2 rounded-xl border border-white/12 bg-white/5 text-[#E6F1FF] focus:outline-none focus:ring-2 focus:ring-[#5ce3e8] transition-colors cursor-pointer"
             >
-              <option value="All">All Areas</option>
+              <option value="All" className="bg-[#0c1118] text-[#E6F1FF]">All Areas</option>
               {areas.map((a) => (
-                <option key={a.id} value={a.name}>
+                <option key={a.id} value={a.name} className="bg-[#0c1118] text-[#E6F1FF]">
                   {a.name}
                 </option>
               ))}
             </select>
-            <span className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-[10px] text-[var(--hub-muted)]">
-              ▾
-            </span>
           </div>
 
           {/* Primary Quick Add Button (on phones, MobileNav provides the center '+' FAB cleanly without duplicating buttons) */}
@@ -364,8 +353,8 @@ export const Header: React.FC<HeaderProps> = ({
             title={focus.enabled ? `Focused: ${focus.workspace.label} (Click to exit)` : 'Enter Focus Mode (Ctrl+Shift+F)'}
             className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               focus.enabled
-                ? 'border-[#7C5CFF]/60 bg-[#7C5CFF]/15 text-[#E6F1FF] dark:text-[#E6F1FF] hover:bg-[#7C5CFF]/25'
-                : 'border-[var(--hub-line)] bg-[var(--hub-bg)]/60 text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:border-[var(--hub-accent)]/40'
+                ? 'border-[#7C5CFF]/60 bg-[#7C5CFF]/20 text-[#E6F1FF] hover:bg-[#7C5CFF]/30'
+                : 'border-white/12 bg-white/5 text-[#A8B8D0] hover:text-white hover:border-[#5ce3e8]/45'
             }`}
           >
             <Crosshair className={`w-3.5 h-3.5 shrink-0 ${focus.enabled ? 'text-[#3BE8FF]' : ''}`} />
@@ -400,12 +389,12 @@ export const Header: React.FC<HeaderProps> = ({
                 ? 'Syncing across devices'
                 : 'Cloud sync status — click to sync now'
             }
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
               authState.configured && !signedIn && !authState.user && status !== 'offline'
-                ? 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15'
+                ? 'border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/20'
                 : status === 'error'
-                ? 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15'
-                : 'border-[var(--hub-line)] bg-[var(--hub-bg)]/60 text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:border-[var(--hub-accent)]/40'
+                ? 'border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/20'
+                : 'border-white/12 bg-white/5 text-[#A8B8D0] hover:text-white hover:border-[#5ce3e8]/45'
             }`}
           >
             {authState.configured && status !== 'offline' && status !== 'error' && status !== 'syncing' ? (
@@ -439,20 +428,20 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Notifications Bell */}
           <button
             onClick={() => onNavigate('notifications')}
-            className="relative p-2 rounded-xl text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:bg-[var(--hub-bg)] transition-colors cursor-pointer"
+            className="relative p-1.5 sm:p-2 rounded-xl text-[#A8B8D0] hover:text-white hover:bg-white/8 transition-colors cursor-pointer shrink-0"
             aria-label={unreadNotifs.length > 0 ? `Notifications (${unreadNotifs.length} unread)` : 'Notifications'}
             title="Notifications"
           >
             <Bell className="w-4 h-4" />
             {unreadNotifs.length > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[var(--hub-surface)]" />
+              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[#0c1118]" />
             )}
           </button>
 
           {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-xl text-[var(--hub-muted)] hover:text-[var(--hub-ink)] hover:bg-[var(--hub-bg)] transition-colors cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-xl text-[#A8B8D0] hover:text-white hover:bg-white/8 transition-colors cursor-pointer shrink-0"
             aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
             title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
           >
