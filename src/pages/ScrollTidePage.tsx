@@ -344,7 +344,7 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
       data-testid="scrolltide-root"
       className="relative min-h-screen w-full bg-[#0d1014] text-[#f5f3ec] overflow-x-hidden"
     >
-      {/* Photorealistic Nature & Engineering Backdrop (crossfades per active chapter) */}
+      {/* Photorealistic Nature & Engineering Backdrop (blends cinematically over 3D scene) */}
       {(() => {
         const activeId = SCROLLTIDE_CHAPTERS[activeIndex]?.id ?? 'hero';
         const backdropSrc = CHAPTER_NATURE_BACKDROPS[activeId];
@@ -354,8 +354,8 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
             src={backdropSrc}
             alt=""
             aria-hidden="true"
-            className={`pointer-events-none fixed inset-0 z-0 h-full w-full object-cover transition-opacity duration-700 ${
-              is3DActive ? 'opacity-22' : 'opacity-38'
+            className={`pointer-events-none fixed inset-0 z-[1] h-full w-full object-cover transition-opacity duration-700 ${
+              is3DActive ? 'opacity-28 mix-blend-screen' : 'opacity-40'
             }`}
           />
         );
