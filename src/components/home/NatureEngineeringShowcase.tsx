@@ -10,11 +10,8 @@ import {
   Waves,
   Trees,
   Crosshair,
-  Sparkles,
-  Film,
 } from 'lucide-react';
 import { dayPartFor } from '../../lib/dayPart';
-import { AIGateway } from '../../services/ai/aiGateway';
 
 export interface NatureEngineeringShowcaseProps {
   activeProjectsCount: number;
@@ -26,7 +23,6 @@ export interface NatureEngineeringShowcaseProps {
   greeting?: string;
   statusSummary?: string;
   onOpenFocus?: () => void;
-  onOpenStudio?: () => void;
   variant?: 'hero' | 'pillars' | 'all';
 }
 
@@ -95,31 +91,13 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
   greeting,
   statusSummary,
   onOpenFocus,
-  onOpenStudio,
   variant = 'all',
 }) => {
   const [moodId, setMoodId] = useState<NatureMoodId>('sunrise');
-  const [aiBrief, setAiBrief] = useState<string | null>(null);
-  const [aiLoading, setAiLoading] = useState(false);
   const activeMood = NATURE_MOODS.find((m) => m.id === moodId) ?? NATURE_MOODS[0];
   const dayPart = dayPartFor(new Date().getHours());
   const showHero = variant === 'hero' || variant === 'all';
   const showPillars = variant === 'pillars' || variant === 'all';
-
-  const handleGenerateDailyBrief = async () => {
-    setAiLoading(true);
-    try {
-      const res = await AIGateway.executePrompt(
-        `Give a crisp 3-sentence Google AI Studio founder command brief for Yashwanth (${dayPart}, ${activeMood.label} focus). Live counts: ${activeProjectsCount} active projects, ${openTasksCount} open tasks, ${roboticsRecordsCount} robotics lab records, ${neoMemoriesCount} memories.`,
-        { provider: 'gemini', mode: 'engineering' }
-      );
-      setAiBrief(res.text || 'Command brief ready.');
-    } catch {
-      setAiBrief('Google AI Studio is currently unreachable. Sign in or check connection to generate a live brief.');
-    } finally {
-      setAiLoading(false);
-    }
-  };
 
   return (
     <section
@@ -232,36 +210,8 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
                 <span>Focus Mode</span>
               </button>
             )}
-            <button
-              type="button"
-              disabled={aiLoading}
-              onClick={handleGenerateDailyBrief}
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl border border-[#5ce3e8]/35 bg-[#5ce3e8]/12 text-[#5ce3e8] text-xs font-semibold hover:bg-[#5ce3e8]/22 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
-              <span>{aiLoading ? 'AI Studio…' : 'AI Studio Brief'}</span>
-            </button>
-            {onOpenStudio && (
-              <button
-                type="button"
-                onClick={onOpenStudio}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl border border-[#e2a45b]/35 bg-[#e2a45b]/12 text-[#fae4be] text-xs font-semibold hover:bg-[#e2a45b]/22 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Film className="w-4 h-4 text-[#e2a45b]" aria-hidden="true" />
-                <span>Higgsfield Studio</span>
-              </button>
-            )}
           </div>
         </div>
-
-        {aiBrief && (
-          <div className="relative z-10 mt-6 rounded-2xl border border-[#5ce3e8]/30 bg-black/55 backdrop-blur-xl p-4 sm:p-5 text-xs sm:text-sm text-[#e6f1ff] leading-relaxed">
-            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#5ce3e8] mb-1.5">
-              Google AI Studio · Live Command Brief
-            </div>
-            <p className="whitespace-pre-line">{aiBrief}</p>
-          </div>
-        )}
       </div>
       )}
 

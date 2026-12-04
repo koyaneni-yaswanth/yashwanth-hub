@@ -42,7 +42,6 @@ import { HudRightPanel } from '../components/jarvis/HudRightPanel';
 import { HudMissionDock } from '../components/jarvis/HudMissionDock';
 import { HudAiCaptureBar } from '../components/jarvis/HudAiCaptureBar';
 import { NatureEngineeringShowcase } from '../components/home/NatureEngineeringShowcase';
-import { CinematicStudioPanel } from '../components/media/CinematicStudioPanel';
 
 interface DashboardPageProps {
   currentArea: string;
@@ -282,8 +281,6 @@ const DashboardHudShell: React.FC<ShellProps> = ({
   // Modals & Notices
   const [isDailyPlanningOpen, setIsDailyPlanningOpen] = useState(false);
   const [isWeeklyReviewOpen, setIsWeeklyReviewOpen] = useState(false);
-  const [studioOpen, setStudioOpen] = useState(false);
-  const closeStudio = useCallback(() => setStudioOpen(false), []);
   const [dailyPlanNotice, setDailyPlanNotice] = useState<string | null>(null);
   const [weeklyReviewNotice, setWeeklyReviewNotice] = useState<string | null>(null);
   const [recommendationSkipIndex, setRecommendationSkipIndex] = useState(0);
@@ -550,7 +547,6 @@ const DashboardHudShell: React.FC<ShellProps> = ({
         greeting={focus.enabled ? `Focused · ${focus.workspace.label}` : getGreeting('Yaswanth')}
         statusSummary={statusSummaryText}
         onOpenFocus={focus.enabled ? focus.disableFocusMode : focus.openPicker}
-        onOpenStudio={() => setStudioOpen(true)}
         onNavigate={onNavigate}
       />
 
@@ -966,11 +962,6 @@ const DashboardHudShell: React.FC<ShellProps> = ({
           </div>
         )}
       </div>
-
-      <CinematicStudioPanel
-        isOpen={studioOpen}
-        onClose={closeStudio}
-      />
     </div>
   );
 };

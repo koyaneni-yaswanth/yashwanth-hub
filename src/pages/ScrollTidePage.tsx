@@ -20,6 +20,7 @@ import { CinematicMediaBackdrop } from '../components/common/CinematicMediaBackd
 import { CinematicStudioPanel } from '../components/media/CinematicStudioPanel';
 import { listPublishedAssets } from '../services/media/mediaAssetService';
 import { AIGateway } from '../services/ai/aiGateway';
+import { SupabaseAuthService } from '../services/auth/supabaseAuthService';
 import {
   DEFAULT_SCROLLTIDE_PARAMS,
   SCROLLTIDE_CHAPTERS,
@@ -86,13 +87,19 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
     setAiBriefLoading(true);
     setAiBrief(null);
     try {
+      const token = await SupabaseAuthService.getAccessToken();
+      if (!token) {
+        const specsLine = chapter.details.specs.slice(0, 2).join(' • ');
+        setAiBrief(`${chapter.title}: ${chapter.details.overview}\n\nKey highlights: ${specsLine}.`);
+        return;
+      }
       const res = await AIGateway.executePrompt(
         `Give a concise 3-sentence Google AI Studio engineering & nature storytelling brief for chapter "${chapter.title}" (${chapter.eyebrow}): ${chapter.details.overview}`,
         { provider: 'gemini', mode: 'engineering' }
       );
-      setAiBrief(res.text || 'Unable to generate brief.');
+      setAiBrief(res.text || `${chapter.title}: ${chapter.details.overview}`);
     } catch {
-      setAiBrief('Google AI Studio is currently unreachable. Please check your connection or sign in.');
+      setAiBrief(`${chapter.title}: ${chapter.details.overview}`);
     } finally {
       setAiBriefLoading(false);
     }
