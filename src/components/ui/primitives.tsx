@@ -64,6 +64,39 @@ export function Badge({ tone = 'neutral', className, ...rest }: React.HTMLAttrib
   return <span className={cn(badgeClasses(tone), className)} {...rest} />;
 }
 
+/** Editorial section header with monospace index (01, 02, 03), fine 1px rule, and title. */
+export function SectionHeader({
+  index,
+  eyebrow,
+  title,
+  action,
+  className,
+}: {
+  index?: string;
+  eyebrow?: string;
+  title: string;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn('flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-[var(--hub-line)]', className)}>
+      <div className="space-y-1 min-w-0">
+        {(index || eyebrow) && (
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--hub-muted)]">
+            {index && <span className="text-[var(--hub-accent)] font-semibold">{index}</span>}
+            {index && eyebrow && <span aria-hidden="true">/</span>}
+            {eyebrow && <span>{eyebrow}</span>}
+          </div>
+        )}
+        <h2 className="font-display text-xl sm:text-[28px] font-bold text-[var(--hub-ink)] tracking-tight leading-tight">
+          {title}
+        </h2>
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  );
+}
+
 type FieldProps = {
   label: string;
   hint?: string;

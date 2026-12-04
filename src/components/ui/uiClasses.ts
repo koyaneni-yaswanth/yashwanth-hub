@@ -62,7 +62,7 @@ const BADGE_TONES: Record<BadgeTone, string> = {
 
 export function badgeClasses(tone: BadgeTone = 'neutral'): string {
   return (
-    'inline-flex items-center gap-1 h-6 px-2 rounded-full border font-mono text-[0.6875rem] uppercase tracking-[0.08em] ' +
+    'inline-flex items-center gap-1 h-6 px-2 rounded-[var(--hub-radius-sm)] border font-mono text-[0.6875rem] uppercase tracking-[0.08em] ' +
     (BADGE_TONES[tone] ?? BADGE_TONES.neutral)
   );
 }

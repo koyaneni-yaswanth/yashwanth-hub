@@ -14,9 +14,9 @@
    scales, so the existing `teal-*` / `sky-*` classes follow the brand.
    ========================================================================== */
 @theme {
-  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Instrument Sans', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'IBM Plex Sans', 'Iowan Old Style', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Brand gold/amber — sylva-glass amber palette */
@@ -55,39 +55,39 @@
 
 @layer base {
   :root {
-    /* Light theme: warm paper, ink text, a darker gold for contrast. */
-    --hub-bg: #f3f1ec;
-    --hub-surface: #ffffff;
-    --hub-surface-subtle: #f8f6f2;
-    --hub-ink: #14171c;
-    --hub-muted: #565b66;
-    --hub-line: #dfdad0;
-    --hub-accent: #86693d;
-    --hub-accent-hover: #6b532f;
+    /* Light theme: Warm Field Paper — unbleached paper, ink text, teal accent, amber signal. */
+    --hub-bg: #f5f2eb;
+    --hub-surface: #fcfbf8;
+    --hub-surface-subtle: #efeae0;
+    --hub-ink: #16191d;
+    --hub-muted: #575d66;
+    --hub-line: #dcd5c7;
+    --hub-accent: #0f766e;
+    --hub-accent-hover: #0d5e58;
     --hub-accent-ink: #ffffff;
-    --hub-accent-2: #435d7b;
-    --hub-amber: #a85b0c;
+    --hub-accent-2: #0f766e;
+    --hub-amber: #b45309;
     --hub-red: #b42318;
     --hub-done: #eef3ea;
     --hub-done-border: #b9cfae;
-    --hub-card-shadow: 0 1px 2px 0 rgba(20, 23, 28, 0.05), 0 1px 3px -1px rgba(20, 23, 28, 0.06);
-    --hub-surface-hover: #f1ede5;
-    --hub-surface-raised: #ffffff;
+    --hub-card-shadow: none;
+    --hub-surface-hover: #f0ece2;
+    --hub-surface-raised: #fcfbf8;
     --hub-border: var(--hub-line);
     --hub-card: var(--hub-surface);
     --hub-card-bg: var(--hub-surface);
     --hub-card-hover: var(--hub-surface-hover);
-    --hub-shadow-hover: 0 8px 22px -10px rgba(20, 23, 28, 0.18), 0 2px 6px -2px rgba(20, 23, 28, 0.08);
-    --hub-glow: rgba(134, 105, 61, 0.08);
-    --hub-glow-2: rgba(67, 93, 123, 0.06);
+    --hub-shadow-hover: none;
+    --hub-glow: rgba(15, 118, 110, 0.06);
+    --hub-glow-2: rgba(180, 83, 9, 0.05);
     --hub-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-    --hub-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --hub-ease-spring: cubic-bezier(0.2, 0.7, 0.2, 1);
     --hub-ease-cinema: cubic-bezier(0.65, 0, 0.35, 1);
-    --hub-radius: 14px;
-    --hub-radius-sm: 10px;
-    /* Type scale */
-    --hub-text-display: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
-    --hub-text-title: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    --hub-radius: 8px;
+    --hub-radius-sm: 6px;
+    /* Editorial Type Scale: 12 / 14 / 16 / 20 / 28 / 40 / 56 */
+    --hub-text-display: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    --hub-text-title: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
     --hub-text-heading: 1.125rem;
     --hub-text-body: 0.9375rem;
     --hub-text-small: 0.8125rem;
@@ -109,42 +109,43 @@
   }
 
   :root.dark, html[data-theme="dark"], body.dark {
-    --hub-bg: #0d1014;
-    --hub-surface: #10151c;
-    --hub-surface-subtle: #0a0d12;
-    --hub-ink: #f5f3ec;
-    --hub-muted: #96a4b3;
-    --hub-line: rgba(255, 255, 255, 0.10);
-    --hub-accent: #e2a45b;
-    --hub-accent-hover: #eeb771;
-    --hub-accent-ink: #12161c;
-    --hub-accent-2: #5ce3e8;
-    --hub-amber: #e2a45b;
-    --hub-red: #f08a80;
+    /* Dark theme: Night Workshop — matte slate, ivory ink, calm teal, amber signal. */
+    --hub-bg: #0f1216;
+    --hub-surface: #161b22;
+    --hub-surface-subtle: #11161c;
+    --hub-ink: #ede9df;
+    --hub-muted: #95a0ad;
+    --hub-line: #27303c;
+    --hub-accent: #2dd4bf;
+    --hub-accent-hover: #5eead4;
+    --hub-accent-ink: #0b1315;
+    --hub-accent-2: #2dd4bf;
+    --hub-amber: #f59e0b;
+    --hub-red: #f87171;
     --hub-done: #0f1c14;
     --hub-done-border: #2b4536;
-    --hub-card-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.9);
-    --hub-surface-hover: #141a22;
-    --hub-surface-raised: #141a22;
+    --hub-card-shadow: none;
+    --hub-surface-hover: #1b222c;
+    --hub-surface-raised: #161b22;
     --hub-border: var(--hub-line);
-    --hub-card: #141a22;
-    --hub-card-bg: #141a22;
-    --hub-card-hover: #18202a;
-    --hub-shadow-hover: 0 14px 32px -16px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(226, 164, 91, 0.16);
-    --hub-glow: rgba(226, 164, 91, 0.08);
-    --hub-glow-2: rgba(92, 227, 232, 0.05);
-    --viz-series-1: #e2a45b;
+    --hub-card: #161b22;
+    --hub-card-bg: #161b22;
+    --hub-card-hover: #1b222c;
+    --hub-shadow-hover: none;
+    --hub-glow: rgba(45, 212, 191, 0.06);
+    --hub-glow-2: rgba(245, 158, 11, 0.05);
+    --viz-series-1: #2dd4bf;
     --viz-deemph: #3a404b;
-    --viz-grid: #141a22;
-    --viz-axis: #1e2630;
-    --viz-ord-1: #2c1c09;
-    --viz-ord-2: #a06829;
-    --viz-ord-3: #e2a45b;
-    --viz-ord-4: #f9ecd6;
-    --viz-ord-1-ink: #f5f3ec;
-    --viz-ord-2-ink: #f5f3ec;
-    --viz-ord-3-ink: #12161c;
-    --viz-ord-4-ink: #12161c;
+    --viz-grid: #161b22;
+    --viz-axis: #27303c;
+    --viz-ord-1: #0b2c2a;
+    --viz-ord-2: #0f766e;
+    --viz-ord-3: #2dd4bf;
+    --viz-ord-4: #ccfbf1;
+    --viz-ord-1-ink: #ede9df;
+    --viz-ord-2-ink: #ede9df;
+    --viz-ord-3-ink: #0b1315;
+    --viz-ord-4-ink: #0b1315;
     color-scheme: dark;
   }
 
@@ -154,6 +155,24 @@
     font-family: var(--font-sans);
     font-feature-settings: 'cv11', 'ss01';
     min-height: 100vh;
+    position: relative;
+  }
+
+  /* Subtle paper/film grain overlay (<3% opacity), disabled in high-contrast mode */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-contrast: more) {
+    body::after {
+      display: none;
+    }
   }
 
   h1, h2, h3, h4, h5, h6, .font-heading {

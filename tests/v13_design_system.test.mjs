@@ -6,25 +6,25 @@ import { buttonClasses, badgeClasses, fieldIds, inputClasses, panelClasses } fro
 const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
-test('design tokens: the dark theme uses the sylva-glass palette', () => {
+test('design tokens: the dark theme uses the night workshop palette', () => {
   const dark = css.slice(css.indexOf(':root.dark, html[data-theme="dark"]'));
   for (const [token, value] of [
-    ['--hub-bg', '#0d1014'],
-    ['--hub-surface-subtle', '#0a0d12'],
-    ['--hub-surface', '#10151c'],
-    ['--hub-ink', '#f5f3ec'],
-    ['--hub-muted', '#96a4b3'],
-    ['--hub-accent', '#e2a45b'],
-    ['--hub-accent-2', '#5ce3e8'],
+    ['--hub-bg', '#0f1216'],
+    ['--hub-surface-subtle', '#11161c'],
+    ['--hub-surface', '#161b22'],
+    ['--hub-ink', '#ede9df'],
+    ['--hub-muted', '#95a0ad'],
+    ['--hub-accent', '#2dd4bf'],
+    ['--hub-amber', '#f59e0b'],
   ]) {
     assert.match(dark, new RegExp(`${token}:\\s*${value};`), `${token} should be ${value}`);
   }
 });
 
 test('design tokens: fonts and remapped brand scales are defined once in @theme', () => {
-  assert.match(css, /--font-sans:\s*'Instrument Sans'/);
-  assert.match(css, /--font-display:\s*'Syne'/);
-  assert.match(css, /--font-serif:\s*'Instrument Sans'/);
+  assert.match(css, /--font-sans:\s*'IBM Plex Sans'/);
+  assert.match(css, /--font-display:\s*'Bricolage Grotesque'/);
+  assert.match(css, /--font-serif:\s*'IBM Plex Sans'/);
   assert.match(css, /--color-teal-500:\s*#e2a45b/);
   assert.match(css, /--color-sky-400:\s*#2ed4db/);
   assert.equal((css.match(/@theme\s*\{/g) || []).length, 1);
@@ -32,7 +32,7 @@ test('design tokens: fonts and remapped brand scales are defined once in @theme'
 
 test('theme: dark is the default before first paint and fonts do not block rendering', () => {
   assert.match(html, /saved === 'light' \? false : saved === 'system' \?/);
-  assert.match(html, /rel="preload" as="style"[^>]+Syne/);
+  assert.match(html, /rel="preload" as="style"[^>]+Bricolage\+Grotesque/);
   assert.ok(!/<link href="https:\/\/fonts\.googleapis\.com[^>]+rel="stylesheet">/.test(html), 'no render-blocking font stylesheet');
 });
 
@@ -48,18 +48,18 @@ const ratio = (a, b) => {
 };
 
 test('contrast: text and accent pairs meet WCAG AA', () => {
-  // dark theme (sylva-glass)
-  assert.ok(ratio('#f5f3ec', '#10151c') >= 7, 'ink on surface');
-  assert.ok(ratio('#96a4b3', '#10151c') >= 4.5, 'muted on surface');
-  assert.ok(ratio('#96a4b3', '#0d1014') >= 4.5, 'muted on background');
-  assert.ok(ratio('#e2a45b', '#10151c') >= 4.5, 'amber text on surface');
-  assert.ok(ratio('#12161c', '#e2a45b') >= 4.5, 'text on amber button');
-  assert.ok(ratio('#5ce3e8', '#10151c') >= 4.5, 'cyan text on surface');
-  // light theme
-  assert.ok(ratio('#14171c', '#ffffff') >= 7, 'ink on white');
-  assert.ok(ratio('#565b66', '#f3f1ec') >= 4.5, 'muted on paper');
-  assert.ok(ratio('#86693d', '#ffffff') >= 4.5, 'gold text on white');
-  assert.ok(ratio('#ffffff', '#86693d') >= 4.5, 'text on gold button (light)');
+  // dark theme (night workshop)
+  assert.ok(ratio('#ede9df', '#161b22') >= 7, 'ink on surface');
+  assert.ok(ratio('#95a0ad', '#161b22') >= 4.5, 'muted on surface');
+  assert.ok(ratio('#95a0ad', '#0f1216') >= 4.5, 'muted on background');
+  assert.ok(ratio('#2dd4bf', '#161b22') >= 4.5, 'teal text on surface');
+  assert.ok(ratio('#0b1315', '#2dd4bf') >= 4.5, 'text on teal button');
+  assert.ok(ratio('#f59e0b', '#161b22') >= 4.5, 'amber signal on surface');
+  // light theme (warm field paper)
+  assert.ok(ratio('#16191d', '#fcfbf8') >= 7, 'ink on paper surface');
+  assert.ok(ratio('#575d66', '#f5f2eb') >= 4.5, 'muted on paper');
+  assert.ok(ratio('#0f766e', '#fcfbf8') >= 4.5, 'teal text on paper');
+  assert.ok(ratio('#ffffff', '#0f766e') >= 4.5, 'text on teal button (light)');
 });
 
 test('primitives: button recipes', () => {
