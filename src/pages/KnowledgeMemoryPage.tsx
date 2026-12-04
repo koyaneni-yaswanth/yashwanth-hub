@@ -69,6 +69,23 @@ export const KnowledgeMemoryPage: React.FC<KnowledgeMemoryPageProps> = (props) =
         </button>
       </div>
 
+      <figure className="relative overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/6] min-h-[120px] max-h-[200px]">
+        <img
+          src="/media/nature/memory-vault-archive.jpg"
+          alt="Stack of worn field notebooks and index cards tied with string on a wooden desk"
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover"
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
+          aria-hidden="true"
+        />
+        <figcaption className="absolute bottom-2.5 left-3.5 font-mono text-[11px] text-[#f5f2eb] tracking-wide">
+          04 / MEMORY VAULT · ARCHIVAL FIELD NOTES
+        </figcaption>
+      </figure>
+
       {/* Navigation Sub-Tabs */}
       <div role="tablist" aria-label="Memory Vault sections" className="flex items-center gap-2 border-b border-[var(--hub-line)] pb-2 overflow-x-auto">
         {[

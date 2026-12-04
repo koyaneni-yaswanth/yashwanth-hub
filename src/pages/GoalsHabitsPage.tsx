@@ -203,6 +203,23 @@ export const GoalsHabitsPage: React.FC<GoalsHabitsPageProps> = ({ currentArea, a
       )}
 
       {/* Summary */}
+      <figure className="relative overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/6] min-h-[120px] max-h-[200px]">
+        <img
+          src="/media/nature/notebook-chai-morning.jpg"
+          alt="Open paper notebook with a hand-drawn weekly plan, pencil, and cup of chai in morning sunlight"
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover"
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
+          aria-hidden="true"
+        />
+        <figcaption className="absolute bottom-2.5 left-3.5 font-mono text-[11px] text-[#f5f2eb] tracking-wide">
+          02 / GOALS &amp; HABITS · WEEKLY FIELD PLAN
+        </figcaption>
+      </figure>
+
       <dl className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           { label: 'Active goals', value: String(activeGoals.length) },

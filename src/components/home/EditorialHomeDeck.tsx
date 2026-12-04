@@ -45,6 +45,16 @@ export const EditorialHomeDeck: React.FC<EditorialHomeDeckProps> = ({
 }) => {
   const [quickInput, setQuickInput] = useState('');
   const [adding, setAdding] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData =
+    typeof navigator !== 'undefined' &&
+    Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+  const showHeroVideo = !prefersReducedMotion && !saveData && !videoFailed;
 
   const activeHabits = habits.filter((h) => !h.archived);
   const habitsDoneToday = activeHabits.filter((h) =>
@@ -100,6 +110,41 @@ export const EditorialHomeDeck: React.FC<EditorialHomeDeckProps> = ({
           </Button>
         </div>
       </header>
+
+      {/* Atmospheric Editorial Hero Strip (Poster-first; silent loop when video files are present) */}
+      <figure className="relative overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/7] min-h-[140px] max-h-[240px]">
+        {showHeroVideo ? (
+          <video
+            className="w-full h-full object-cover"
+            poster="/media/hero-poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="Small wind turbine on a grassy ridge at dawn"
+            onError={() => setVideoFailed(true)}
+          >
+            <source src="/media/hero.webm" type="video/webm" />
+            <source src="/media/hero.mp4" type="video/mp4" />
+          </video>
+        ) : (
+          <img
+            src="/media/hero-poster.jpg"
+            alt="Small wind turbine on a grassy ridge at dawn overlooking golden mist"
+            className="w-full h-full object-cover"
+            decoding="async"
+          />
+        )}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/35 to-transparent"
+          aria-hidden="true"
+        />
+        <figcaption className="absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between gap-2 text-[11px] font-mono text-[#f5f2eb] tracking-wide">
+          <span>FIELD ATMOSPHERE · DAWN RIDGE</span>
+          <span className="hidden sm:inline opacity-80">PAWAN SHAKTI · TRL 4 WORKBENCH</span>
+        </figcaption>
+      </figure>
 
       {/* Asymmetric 12-Column Grid: 7-col Primary + 5-col Margin */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

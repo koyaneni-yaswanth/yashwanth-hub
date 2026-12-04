@@ -471,6 +471,22 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
 
       {showcaseMode ? (
         <section aria-label="PAWAN SHAKTI Public Case Study" className="space-y-6">
+          <figure className="relative overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/7] min-h-[150px] max-h-[240px]">
+            <img
+              src="/media/nature/workbench-golden-hour.jpg"
+              alt="Engineer's workbench at golden hour with turbine blade sketches, calipers, and planetary gearbox component"
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover"
+            />
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/35 to-transparent"
+              aria-hidden="true"
+            />
+            <figcaption className="absolute bottom-2.5 left-3.5 right-3.5 font-mono text-[11px] text-[#f5f2eb] tracking-wide">
+              ATMOSPHERE · ENGINEERING WORKBENCH (NOT PRODUCT PHOTO)
+            </figcaption>
+          </figure>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] p-6 space-y-4">
               <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--hub-accent)]">

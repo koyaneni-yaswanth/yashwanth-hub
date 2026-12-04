@@ -169,7 +169,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <TurbineLogo size={24} durationSeconds={turbineDuration} />
             <div className="min-w-0">
-              <h1 className="text-[13px] sm:text-base font-bold font-display tracking-tight leading-tight truncate text-[#f5f3ec]">
+              <h1 className="text-[12px] sm:text-base font-bold font-display tracking-tight leading-tight whitespace-nowrap text-[#f5f3ec]">
                 Yashwanth Hub
               </h1>
               <div className="hidden sm:block text-[10px] font-medium leading-tight text-[#96a4b3]">
