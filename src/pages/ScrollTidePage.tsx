@@ -19,6 +19,7 @@ import { isWebGLAvailable } from '../lib/webglContext';
 import { CinematicMediaBackdrop } from '../components/common/CinematicMediaBackdrop';
 import { CinematicStudioPanel } from '../components/media/CinematicStudioPanel';
 import { listPublishedAssets } from '../services/media/mediaAssetService';
+import { AIGateway } from '../services/ai/aiGateway';
 import {
   DEFAULT_SCROLLTIDE_PARAMS,
   SCROLLTIDE_CHAPTERS,
@@ -42,6 +43,16 @@ const CHAPTER_ICONS: Record<ScrollTideChapterId, React.ReactNode> = {
   command: <Compass className="w-3.5 h-3.5" />,
 };
 
+const CHAPTER_NATURE_BACKDROPS: Record<ScrollTideChapterId, string> = {
+  hero: '/media/nature/mountain-sunrise.jpg',
+  engineering: '/media/nature/wind-valley.jpg',
+  energy: '/media/nature/wind-valley.jpg',
+  ai: '/media/nature/ocean-horizon.jpg',
+  research: '/media/nature/forest-mist.jpg',
+  projects: '/media/nature/mountain-sunrise.jpg',
+  command: '/media/nature/ocean-horizon.jpg',
+};
+
 export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const controllerRef = useRef<ScrollTideController | null>(null);
@@ -63,6 +74,29 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
   const [drawerChapter, setDrawerChapter] = useState<ScrollTideChapterSpec | null>(null);
   const [studioOpen, setStudioOpen] = useState(false);
   const [publishedAssets, setPublishedAssets] = useState(() => listPublishedAssets());
+  const [aiBrief, setAiBrief] = useState<string | null>(null);
+  const [aiBriefLoading, setAiBriefLoading] = useState(false);
+
+  useEffect(() => {
+    setAiBrief(null);
+    setAiBriefLoading(false);
+  }, [drawerChapter?.id]);
+
+  const handleGenerateAiBrief = useCallback(async (chapter: ScrollTideChapterSpec) => {
+    setAiBriefLoading(true);
+    setAiBrief(null);
+    try {
+      const res = await AIGateway.executePrompt(
+        `Give a concise 3-sentence Google AI Studio engineering & nature storytelling brief for chapter "${chapter.title}" (${chapter.eyebrow}): ${chapter.details.overview}`,
+        { provider: 'gemini', mode: 'engineering' }
+      );
+      setAiBrief(res.text || 'Unable to generate brief.');
+    } catch {
+      setAiBrief('Google AI Studio is currently unreachable. Please check your connection or sign in.');
+    } finally {
+      setAiBriefLoading(false);
+    }
+  }, []);
   const [params, setParams] = useState<ScrollTideParams>(() => ({
     ...DEFAULT_SCROLLTIDE_PARAMS,
     autoDrift: !prefersReducedMotion,
@@ -310,6 +344,23 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
       data-testid="scrolltide-root"
       className="relative min-h-screen w-full bg-[#0d1014] text-[#f5f3ec] overflow-x-hidden"
     >
+      {/* Photorealistic Nature & Engineering Backdrop (crossfades per active chapter) */}
+      {(() => {
+        const activeId = SCROLLTIDE_CHAPTERS[activeIndex]?.id ?? 'hero';
+        const backdropSrc = CHAPTER_NATURE_BACKDROPS[activeId];
+        return (
+          <img
+            key={backdropSrc}
+            src={backdropSrc}
+            alt=""
+            aria-hidden="true"
+            className={`pointer-events-none fixed inset-0 z-0 h-full w-full object-cover transition-opacity duration-700 ${
+              is3DActive ? 'opacity-22' : 'opacity-38'
+            }`}
+          />
+        );
+      })()}
+
       {/* Optional Higgsfield MAGI-2 Atmospheric Loop (silent, non-blocking, hidden if not uploaded) */}
       <CinematicMediaBackdrop
         filename="hero-universe.mp4"
@@ -623,6 +674,28 @@ export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) =>
                 Live Scene Control
               </div>
               {renderChapterControls(drawerChapter.id)}
+            </div>
+
+            <div className="rounded-xl border border-[#5ce3e8]/25 bg-[#111923] p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-mono-tabular text-[11px] uppercase tracking-[0.18em] text-[#5ce3e8]">
+                  Google AI Studio · Live Chapter Brief
+                </div>
+                <button
+                  type="button"
+                  disabled={aiBriefLoading}
+                  onClick={() => handleGenerateAiBrief(drawerChapter)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#5ce3e8]/18 border border-[#5ce3e8]/45 px-3 py-1.5 text-xs font-semibold text-[#5ce3e8] hover:bg-[#5ce3e8]/28 disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{aiBriefLoading ? 'Generating…' : 'Generate AI Brief'}</span>
+                </button>
+              </div>
+              {aiBrief && (
+                <p className="text-xs sm:text-sm leading-relaxed text-[#dbe6f5] whitespace-pre-line">
+                  {aiBrief}
+                </p>
+              )}
             </div>
           </div>
 

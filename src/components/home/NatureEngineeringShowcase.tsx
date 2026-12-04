@@ -32,6 +32,7 @@ interface NatureMood {
   id: NatureMoodId;
   label: string;
   subtitle: string;
+  imageUrl: string;
   gradient: string;
   accent: string;
   icon: React.ElementType;
@@ -42,6 +43,7 @@ const NATURE_MOODS: NatureMood[] = [
     id: 'sunrise',
     label: 'Mountain Sunrise',
     subtitle: 'Alpine ridge thermal updrafts · Clean dawn clarity',
+    imageUrl: '/media/nature/mountain-sunrise.jpg',
     gradient:
       'radial-gradient(circle at 78% 22%, rgba(226,164,91,0.30), rgba(92,227,232,0.10) 42%, rgba(9,13,20,0.92) 82%)',
     accent: '#e2a45b',
@@ -51,6 +53,7 @@ const NATURE_MOODS: NatureMood[] = [
     id: 'ocean',
     label: 'Ocean Horizon',
     subtitle: 'Offshore laminar flow · Deep pelagic stillness',
+    imageUrl: '/media/nature/ocean-horizon.jpg',
     gradient:
       'radial-gradient(circle at 72% 28%, rgba(59,232,255,0.26), rgba(45,108,223,0.14) 45%, rgba(7,11,19,0.94) 84%)',
     accent: '#3BE8FF',
@@ -60,6 +63,7 @@ const NATURE_MOODS: NatureMood[] = [
     id: 'forest',
     label: 'Forest Mist',
     subtitle: 'Sylva-Glass canopy · Quiet bio-inspired equilibrium',
+    imageUrl: '/media/nature/forest-mist.jpg',
     gradient:
       'radial-gradient(circle at 74% 25%, rgba(79,195,184,0.26), rgba(34,197,94,0.10) 45%, rgba(8,14,16,0.94) 84%)',
     accent: '#4fc3b8',
@@ -69,6 +73,7 @@ const NATURE_MOODS: NatureMood[] = [
     id: 'wind',
     label: 'Wind & Valley',
     subtitle: 'Pawan Shakti turbine corridor · Kinetic energy harvest',
+    imageUrl: '/media/nature/wind-valley.jpg',
     gradient:
       'radial-gradient(circle at 76% 24%, rgba(124,92,255,0.26), rgba(92,227,232,0.12) 45%, rgba(8,11,18,0.94) 84%)',
     accent: '#9C84FF',
@@ -102,25 +107,31 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
       {/* Open Nature & Cinematic Horizon Banner */}
       {showHero && (
       <div
-        className="relative overflow-hidden rounded-3xl border border-white/12 p-6 sm:p-10 shadow-[0_24px_70px_rgba(0,0,0,0.48)] transition-all duration-500"
+        className="relative overflow-hidden rounded-3xl border border-white/14 p-6 sm:p-10 lg:p-12 shadow-[0_24px_70px_rgba(0,0,0,0.55)] transition-all duration-500 min-h-[340px] flex flex-col justify-end"
         style={{ background: activeMood.gradient }}
       >
-        {/* Subtle Organic Mountain & Wind Horizon SVG */}
-        <svg
-          viewBox="0 0 1200 220"
-          preserveAspectRatio="none"
+        {/* Photorealistic Nature & Engineering Backdrop with smooth crossfade */}
+        {NATURE_MOODS.map((mood) => (
+          <img
+            key={mood.id}
+            src={mood.imageUrl}
+            alt=""
+            aria-hidden="true"
+            loading={mood.id === 'sunrise' ? 'eager' : 'lazy'}
+            className={`pointer-events-none absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+              mood.id === moodId ? 'opacity-65' : 'opacity-0'
+            }`}
+          />
+        ))}
+        {/* Atmospheric Readability Scrim */}
+        <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-40 opacity-35"
-        >
-          <path
-            d="M0 185 Q 180 125 360 155 T 740 130 T 1060 160 L 1200 140 L 1200 220 L 0 220 Z"
-            fill="rgba(255,255,255,0.05)"
-          />
-          <path
-            d="M0 205 Q 240 155 480 182 T 960 162 L 1200 188 L 1200 220 L 0 220 Z"
-            fill="rgba(5,7,13,0.45)"
-          />
-        </svg>
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070a11]/92 via-[#090d16]/72 to-[#090d16]/35"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a11]/88 via-transparent to-[#070a11]/35"
+        />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="space-y-3.5 max-w-2xl">
