@@ -283,6 +283,7 @@ const DashboardHudShell: React.FC<ShellProps> = ({
   const [isDailyPlanningOpen, setIsDailyPlanningOpen] = useState(false);
   const [isWeeklyReviewOpen, setIsWeeklyReviewOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
+  const closeStudio = useCallback(() => setStudioOpen(false), []);
   const [dailyPlanNotice, setDailyPlanNotice] = useState<string | null>(null);
   const [weeklyReviewNotice, setWeeklyReviewNotice] = useState<string | null>(null);
   const [recommendationSkipIndex, setRecommendationSkipIndex] = useState(0);
@@ -968,7 +969,7 @@ const DashboardHudShell: React.FC<ShellProps> = ({
 
       <CinematicStudioPanel
         isOpen={studioOpen}
-        onClose={() => setStudioOpen(false)}
+        onClose={closeStudio}
       />
     </div>
   );

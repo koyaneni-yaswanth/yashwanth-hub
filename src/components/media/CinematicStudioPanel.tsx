@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Film, Play, CheckCircle2, AlertTriangle, RefreshCw, X, UploadCloud } from 'lucide-react';
 import { CINEMATIC_PROMPT_LIBRARY, NATURE_PROMPT_LIBRARY } from '../../services/media/cinematicPromptLibrary';
 import {
@@ -43,6 +44,8 @@ export const CinematicStudioPanel: React.FC<CinematicStudioPanelProps> = ({
   const [published, setPublished] = useState<Record<string, PublishedCinematicAsset>>({});
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const refresh = async () => {
     const [st, jb] = await Promise.all([
@@ -58,11 +61,11 @@ export const CinematicStudioPanel: React.FC<CinematicStudioPanelProps> = ({
     if (!isOpen) return;
     void refresh();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const selectChapter = (idx: number, nextCat: 'engineering' | 'nature' = category) => {
     const lib = nextCat === 'nature' ? NATURE_PROMPT_LIBRARY : CINEMATIC_PROMPT_LIBRARY;
@@ -110,16 +113,17 @@ export const CinematicStudioPanel: React.FC<CinematicStudioPanelProps> = ({
     }
   };
 
-  return (
+  const dialog = (
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) onCloseRef.current();
       }}
     >
     <div
       role="dialog"
       aria-modal="true"
+      data-testid="cinematic-studio-dialog"
       aria-label="Cinematic Studio — Higgsfield MAGI-2"
       className="w-full max-w-5xl max-h-[88vh] rounded-2xl border border-[#e2a45b]/35 bg-[#0e131b] shadow-2xl flex flex-col overflow-hidden text-[#f5f3ec]"
     >
@@ -388,4 +392,6 @@ export const CinematicStudioPanel: React.FC<CinematicStudioPanelProps> = ({
     </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(dialog, document.body) : dialog;
 };
