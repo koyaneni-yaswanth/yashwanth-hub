@@ -145,12 +145,10 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-30 px-2.5 sm:px-4 pt-2 sm:pt-3 pb-1 safe-area-header pointer-events-none">
       <div
-        className={`pointer-events-auto mx-auto rounded-2xl backdrop-blur-2xl px-2.5 sm:px-3.5 py-2 border transition-all duration-200 ${
-          hudMode ? 'max-w-[1440px]' : 'max-w-7xl'
-        } ${
+        className={`pointer-events-auto mx-auto max-w-[1440px] rounded-2xl backdrop-blur-2xl px-2.5 sm:px-3.5 py-2 border transition-all duration-200 ${
           hudMode
-            ? 'bg-[rgba(7,10,18,0.78)] border-[rgba(92,227,232,0.22)] text-[#E6F1FF]'
-            : 'bg-[#11161d]/82 border-white/12 text-[var(--hub-ink)]'
+            ? 'bg-[rgba(7,10,18,0.82)] border-[rgba(92,227,232,0.22)] text-[#E6F1FF]'
+            : 'bg-[#11161d]/90 border-white/12 text-[#E6F1FF]'
         }${isScrolled ? ' is-scrolled shadow-[0_14px_40px_rgba(0,0,0,0.45)]' : ' shadow-[0_8px_28px_rgba(0,0,0,0.28)]'}`}
       >
         <div className="flex items-center justify-between gap-1.5 sm:gap-3 w-full">
@@ -275,10 +273,10 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onOpenCommandPalette}
             aria-label="Search or jump to any page (Ctrl+K)"
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 text-xs text-[#A8B8D0] hover:text-[#E6F1FF] hover:border-[#5ce3e8]/50 transition-all cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 text-xs text-[#A8B8D0] hover:text-[#E6F1FF] hover:border-[#5ce3e8]/50 transition-all cursor-pointer shrink-0"
           >
             <Search className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden xl:inline truncate">Jump…</span>
+            <span className="hidden 2xl:inline truncate">Jump…</span>
             <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-black/35 border border-white/12 rounded">
               ⌘K
             </kbd>

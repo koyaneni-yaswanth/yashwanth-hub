@@ -57,7 +57,12 @@ export const CinematicStudioPanel: React.FC<CinematicStudioPanelProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     void refresh();
-  }, [isOpen]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   const selectChapter = (idx: number, nextCat: 'engineering' | 'nature' = category) => {
     const lib = nextCat === 'nature' ? NATURE_PROMPT_LIBRARY : CINEMATIC_PROMPT_LIBRARY;
@@ -107,10 +112,16 @@ export const CinematicStudioPanel: React.FC<CinematicStudioPanelProps> = ({
 
   return (
     <div
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+    <div
       role="dialog"
       aria-modal="true"
       aria-label="Cinematic Studio — Higgsfield MAGI-2"
-      className="fixed inset-x-3 top-16 bottom-4 z-50 max-w-5xl mx-auto rounded-2xl border border-[#e2a45b]/30 bg-[#10151c]/96 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden text-[#f5f3ec]"
+      className="w-full max-w-5xl max-h-[88vh] rounded-2xl border border-[#e2a45b]/35 bg-[#0e131b] shadow-2xl flex flex-col overflow-hidden text-[#f5f3ec]"
     >
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
         <div className="flex items-center gap-2.5">
@@ -374,6 +385,7 @@ export const CinematicStudioPanel: React.FC<CinematicStudioPanelProps> = ({
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 };
