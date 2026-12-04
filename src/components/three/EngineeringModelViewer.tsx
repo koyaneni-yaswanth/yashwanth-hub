@@ -173,9 +173,12 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
         const width = Math.max(280, mount.clientWidth || 520);
         const height = Math.max(240, mount.clientHeight || (compact ? 260 : 380));
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-        renderer.setSize(width, height);
+        renderer.setSize(width, height, false);
+        renderer.domElement.style.display = 'block';
+        renderer.domElement.style.width = '100%';
+        renderer.domElement.style.height = '100%';
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.05;
+        renderer.toneMappingExposure = 1.15;
         renderer.localClippingEnabled = true;
         mount.innerHTML = '';
         mount.appendChild(renderer.domElement);
@@ -623,6 +626,8 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
 
           renderer.render(scene, camera);
         };
+        // Render first frame synchronously so initial load never shows a blank canvas.
+        renderer.render(scene, camera);
         raf = requestAnimationFrame(tick);
 
         cleanup = () => {

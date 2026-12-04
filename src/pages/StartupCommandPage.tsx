@@ -395,8 +395,18 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
   return (
     <div className="space-y-6 pb-12">
       {/* Header & Grounded Strategic Overview */}
-      <div className="bg-[var(--hub-surface)] border border-[var(--hub-line)] rounded-2xl p-6 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="relative overflow-hidden bg-[#0c1118] border border-white/12 rounded-3xl p-6 sm:p-8 shadow-xl">
+        <img
+          src="/media/nature/wind-valley.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-40"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070a11]/92 via-[#090d16]/76 to-[#090d16]/52"
+        />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="teal" dot>PAWAN SHAKTI Baseline</Badge>
@@ -404,35 +414,35 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
               <Badge variant="blue">Indian Patent Published</Badge>
               <Badge variant="gray">Funding: Unverified / Draft</Badge>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[var(--hub-ink)] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#f5f3ec] tracking-tight">
               Startup Command Center & V3F Readiness Hub
             </h1>
-            <p className="text-sm text-[var(--hub-muted)] max-w-3xl leading-relaxed">
+            <p className="text-sm text-[#C8D4E6] max-w-3xl leading-relaxed">
               Verified baseline tracker for PAWAN SHAKTI ("Compact Wind Turbine with Planetary Gears"). Scores below persist locally to Dexie and strictly distinguish verified facts from targets & missing evidence.
             </p>
           </div>
 
-          <div className="flex items-center gap-4 bg-[var(--hub-bg)] p-4 rounded-xl border border-[var(--hub-line)] flex-none">
+          <div className="flex items-center gap-4 bg-black/45 backdrop-blur-md p-4 rounded-2xl border border-white/15 flex-none">
             <div className="text-center">
-              <span className="text-xs text-[var(--hub-muted)] uppercase tracking-wider block font-bold">
+              <span className="text-xs text-[#A8B8D0] uppercase tracking-wider block font-bold">
                 90-Day TRL 5 Gate
               </span>
-              <span className="text-2xl font-bold font-heading text-teal-700 dark:text-teal-300">
+              <span className="text-2xl font-bold font-heading text-[#5ce3e8]">
                 04 Feb 2027
               </span>
-              <span className="text-xs font-semibold text-[var(--hub-ink)] block mt-0.5">
+              <span className="text-xs font-semibold text-[#f5f3ec] block mt-0.5">
                 {diffDays} Days Remaining
               </span>
             </div>
-            <div className="h-10 w-px bg-[var(--hub-line)]" />
+            <div className="h-10 w-px bg-white/15" />
             <div className="text-center">
-              <span className="text-xs text-[var(--hub-muted)] uppercase tracking-wider block font-bold">
+              <span className="text-xs text-[#A8B8D0] uppercase tracking-wider block font-bold">
                 V3F Audit Score
               </span>
-              <span className="text-2xl font-bold font-heading text-teal-700 dark:text-teal-400">
+              <span className="text-2xl font-bold font-heading text-[#e2a45b]">
                 {scorePercentage}%
               </span>
-              <span className="text-xs text-[var(--hub-muted)] block mt-0.5">
+              <span className="text-xs text-[#A8B8D0] block mt-0.5">
                 {totalScore} / {maxPossibleScore} Points
               </span>
             </div>

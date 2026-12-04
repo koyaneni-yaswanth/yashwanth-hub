@@ -170,17 +170,27 @@ export const RoboticsLabPage: React.FC<{ onNavigate?: (tab: NavigationTab) => vo
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="bg-[var(--hub-surface)] border border-[var(--hub-line)] rounded-2xl p-6 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
+      <div className="relative overflow-hidden bg-[#0c1118] border border-white/12 rounded-3xl p-6 sm:p-8 shadow-xl">
+        <img
+          src="/media/nature/mountain-sunrise.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-35"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070a11]/92 via-[#090d16]/78 to-[#090d16]/55"
+        />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="teal" dot>Persistent Robotics Logbook</Badge>
               <Badge variant="blue">AgileX PiPER • 3-Drone Swarm • AWR2944</Badge>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[var(--hub-ink)] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#f5f3ec] tracking-tight">
               Robotics Lab & Experiments Log
             </h1>
-            <p className="text-sm text-[var(--hub-muted)] max-w-3xl leading-relaxed">
+            <p className="text-sm text-[#C8D4E6] max-w-3xl leading-relaxed">
               Persistent hardware & software experiment logbook for PiPER manipulation, 3-drone swarm coordination, and TI AWR2944 mmWave perception.
             </p>
           </div>
@@ -195,7 +205,7 @@ export const RoboticsLabPage: React.FC<{ onNavigate?: (tab: NavigationTab) => vo
                   onNavigate
                 )
               }
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--hub-line)] bg-[var(--hub-bg)] text-xs font-semibold text-[var(--hub-ink)] hover:border-[var(--hub-accent)] transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/18 bg-black/40 text-xs font-semibold text-[#f5f3ec] hover:border-[#e2a45b]/60 transition-all cursor-pointer"
             >
               <Compass className="w-3.5 h-3.5 text-[#C6A46B]" />
               <span>Open in 3D Studio</span>
