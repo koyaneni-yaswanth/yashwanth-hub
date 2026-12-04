@@ -29,6 +29,8 @@ import { PageSkeleton } from './components/common/PageSkeleton';
 import { TAB_TITLES, buildTabUrl, canonicalTab, documentTitleFor, readTabFromLocation } from './lib/navigation';
 import { Toaster } from './components/common/Toaster';
 import { AmbientBackground } from './components/layout/AmbientBackground';
+import { KeyboardShortcutsModal } from './components/common/KeyboardShortcutsModal';
+import { PwaInstallBanner } from './components/common/PwaInstallBanner';
 
 // Pages are code-split: each one downloads only when first opened (or prefetched while idle).
 const pageLoaders = {
@@ -110,7 +112,22 @@ function HubMain() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isQuickCaptureOpen, setIsQuickCaptureOpen] = useState(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isDbReady, setIsDbReady] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '?') return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+        return;
+      }
+      e.preventDefault();
+      setIsShortcutsOpen((v) => !v);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   // URL writes wait until OAuth / deep-link callback params have been read, so they're never clobbered.
   const [isRoutingReady, setIsRoutingReady] = useState(false);
   const [oauthError, setOauthError] = useState<{ message: string; hint?: string } | null>(null);
@@ -536,11 +553,9 @@ function HubMain() {
     <FocusModeProvider onAreaChange={setCurrentArea}>
     <div
       className={`min-h-screen flex flex-col font-sans transition-colors duration-200 ${
-        isHome
-          ? 'jarvis-hud text-[#E6F1FF]'
-          : isBuddy || isUniverse
-          ? 'bg-[#0d1014] text-[#f5f3ec]'
-          : 'text-[var(--hub-ink)]'
+        isBuddy || isUniverse
+          ? 'bg-[#0f1216] text-[#ede9df]'
+          : 'bg-[var(--hub-bg)] text-[var(--hub-ink)]'
       }`}
     >
       {!isHome && !isBuddy && !isUniverse && <AmbientBackground />}
@@ -559,7 +574,7 @@ function HubMain() {
         onOpenSyncModal={() => setIsSyncModalOpen(true)}
         onNavigate={(tab) => setCurrentTab(tab)}
         turbineDuration={turbineDuration}
-        hudMode={isHome || isUniverse}
+        hudMode={isUniverse}
       />
 
       {/* Main Container (Floating Top Navbar — full-bleed canvas without desktop sidebar) */}
@@ -634,6 +649,8 @@ function HubMain() {
 
       {/* App-wide non-blocking messages (replaces alert()) */}
       <Toaster />
+      <PwaInstallBanner />
+      <KeyboardShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
 
       {/* Global Command Palette (Ctrl+K) */}
       <CommandPalette

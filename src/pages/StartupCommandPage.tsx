@@ -388,6 +388,14 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
 
   const categories = Array.from(new Set(assessmentItems.map((i) => i.category)));
 
+  const [showcaseMode, setShowcaseMode] = useState<boolean>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('showcase') === '1';
+    } catch {
+      return false;
+    }
+  });
+
   // 90-day TRL 5 Gate (started 6 Nov 2026 -> target 4 Feb 2027)
   const trl5GateDate = new Date('2027-02-04T23:59:59+05:30').getTime();
   const diffDays = Math.max(0, Math.ceil((trl5GateDate - mountNow) / (1000 * 60 * 60 * 24)));
@@ -409,10 +417,21 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="teal" dot>PAWAN SHAKTI Baseline</Badge>
-              <Badge variant="amber">Current: TRL 4 Benchtop (Wood/PLA)</Badge>
+              <Badge variant="teal" dot>PAWAN SHAKTI</Badge>
+              <Badge variant="amber">TRL 4 Benchtop</Badge>
               <Badge variant="blue">Indian Patent Published</Badge>
-              <Badge variant="gray">Funding: Unverified / Draft</Badge>
+              <button
+                type="button"
+                onClick={() => setShowcaseMode((v) => !v)}
+                aria-pressed={showcaseMode}
+                className={`px-2.5 py-1 rounded-[var(--hub-radius-sm)] border font-mono text-[11px] cursor-pointer transition-colors ${
+                  showcaseMode
+                    ? 'border-[#2dd4bf] bg-[#2dd4bf]/20 text-[#2dd4bf]'
+                    : 'border-white/20 bg-black/35 text-[#E6F1FF] hover:border-white/40'
+                }`}
+              >
+                {showcaseMode ? 'Showcase Mode: ON (Private Hidden)' : 'Public Showcase Mode'}
+              </button>
             </div>
             <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#f5f3ec] tracking-tight">
               Startup Command Center & V3F Readiness Hub
@@ -450,6 +469,69 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
         </div>
       </div>
 
+      {showcaseMode ? (
+        <section aria-label="PAWAN SHAKTI Public Case Study" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-7 rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] p-6 space-y-4">
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--hub-accent)]">
+                01 / Engineering Story
+              </p>
+              <h2 className="font-display text-2xl font-bold text-[var(--hub-ink)]">
+                Compact Low-Wind Turbine with Planetary Gears
+              </h2>
+              <p className="text-sm text-[var(--hub-muted)] leading-relaxed max-w-[65ch]">
+                PAWAN SHAKTI is an engineering R&amp;D effort focused on harvesting low-speed rural and rooftop wind
+                corridors (3–6 m/s) using a compact rotor paired with a planetary/magnetic drivetrain. Protected by a
+                published Indian Patent, the project is progressing from TRL 4 benchtop validation toward TRL 5
+                closed-loop field characterization.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5 rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] p-6 space-y-3">
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--hub-accent)]">
+                02 / Technical Specifications
+              </p>
+              <dl className="divide-y divide-[var(--hub-line)] text-sm">
+                <div className="py-2 flex justify-between gap-3">
+                  <dt className="text-[var(--hub-muted)]">Current Maturity</dt>
+                  <dd className="font-mono font-semibold text-[var(--hub-ink)]">TRL 4 (Benchtop)</dd>
+                </div>
+                <div className="py-2 flex justify-between gap-3">
+                  <dt className="text-[var(--hub-muted)]">Target Gate</dt>
+                  <dd className="font-mono font-semibold text-[var(--hub-ink)]">TRL 5 (04 Feb 2027)</dd>
+                </div>
+                <div className="py-2 flex justify-between gap-3">
+                  <dt className="text-[var(--hub-muted)]">Drivetrain</dt>
+                  <dd className="font-mono font-semibold text-[var(--hub-ink)]">Planetary / Magnetic</dd>
+                </div>
+                <div className="py-2 flex justify-between gap-3">
+                  <dt className="text-[var(--hub-muted)]">IP Status</dt>
+                  <dd className="font-mono font-semibold text-[var(--hub-ink)]">Indian Patent Published</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div className="rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] p-6 space-y-3">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--hub-accent)]">
+              03 / Prototype &amp; Test Bench Photos (Placeholders)
+            </p>
+            <p className="text-xs text-[var(--hub-muted)]">
+              Supply real prototype photographs at <code className="font-mono">/public/media/real/pawan-shakti-prototype.jpg</code> and{' '}
+              <code className="font-mono">/public/media/real/pawan-shakti-dyno-test.jpg</code>.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-[var(--hub-radius-sm)] border border-dashed border-[var(--hub-line)] p-6 text-center text-xs text-[var(--hub-muted)]">
+                Placeholder: Real Prototype Photo (<code className="font-mono">pawan-shakti-prototype.jpg</code>)
+              </div>
+              <div className="rounded-[var(--hub-radius-sm)] border border-dashed border-[var(--hub-line)] p-6 text-center text-xs text-[var(--hub-muted)]">
+                Placeholder: Real P-v Dyno Test Bench (<code className="font-mono">pawan-shakti-dyno-test.jpg</code>)
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+      <>
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <StatCard
@@ -1067,6 +1149,8 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
             <EngineeringModelViewer preset="pawan-turbine" />
           </Suspense>
         </div>
+      )}
+      </>
       )}
     </div>
   );

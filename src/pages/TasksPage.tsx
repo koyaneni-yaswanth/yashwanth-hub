@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Plus,
@@ -50,6 +50,7 @@ export const TasksPage: React.FC<TasksPageProps> = ({ currentArea, areas }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'done' | 'starred' | 'overdue'>('all');
   const [selectedAreaFilter, setSelectedAreaFilter] = useState(currentArea);
+  const [focusedTaskId, setFocusedTaskId] = useState<string | null>(null);
   const [view, setViewState] = useState<'list' | 'board'>(readView);
   const setView = (v: 'list' | 'board') => {
     setViewState(v);
@@ -298,6 +299,42 @@ export const TasksPage: React.FC<TasksPageProps> = ({ currentArea, areas }) => {
     await TaskService.toggleStar(task);
   };
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+        return;
+      }
+      if (sortedTasks.length === 0) return;
+      const idx = sortedTasks.findIndex((t) => t.id === focusedTaskId);
+
+      if (e.key === 'j') {
+        e.preventDefault();
+        const nextIdx = idx < 0 ? 0 : Math.min(sortedTasks.length - 1, idx + 1);
+        setFocusedTaskId(sortedTasks[nextIdx].id);
+      } else if (e.key === 'k') {
+        e.preventDefault();
+        const prevIdx = idx < 0 ? 0 : Math.max(0, idx - 1);
+        setFocusedTaskId(sortedTasks[prevIdx].id);
+      } else if (idx >= 0) {
+        const current = sortedTasks[idx];
+        if (e.key === 'x') {
+          e.preventDefault();
+          void handleToggleTask(current);
+        } else if (e.key === 's') {
+          e.preventDefault();
+          void handleToggleStar(current);
+        } else if (e.key === 't') {
+          e.preventDefault();
+          void TaskService.update(current, { due_date: today });
+          toast('Due date set to today.', 'success');
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   const handleConfirmDelete = async () => {
     const task = allTasks.find((t) => t.id === taskToDelete);
     if (task) await TaskService.remove(task);
@@ -310,15 +347,19 @@ export const TasksPage: React.FC<TasksPageProps> = ({ currentArea, areas }) => {
 
   const renderTaskItem = (task: Task) => {
     const overdue = isOverdue(task.due_date, task.done);
+    const isFocused = focusedTaskId === task.id;
     return (
       <div
         key={task.id}
-        className={`flex items-start gap-3 p-4 rounded-xl border transition-all duration-150 ${
+        onClick={() => setFocusedTaskId(task.id)}
+        className={`flex items-start gap-3 px-4 py-3 rounded-[var(--hub-radius)] border transition-colors duration-150 ${
+          isFocused ? 'ring-2 ring-[var(--hub-accent)]/60 ' : ''
+        }${
           task.done
             ? 'bg-[var(--hub-surface-subtle)] border-[var(--hub-line)]'
             : overdue
-            ? 'bg-red-500/5 border-red-500/20 hover:border-red-500/40'
-            : 'bg-[var(--hub-surface)] border-[var(--hub-line)] hover:border-[var(--hub-accent)] shadow-xs'
+            ? 'bg-[var(--hub-amber)]/6 border-[var(--hub-amber)]/35 hover:border-[var(--hub-amber)]'
+            : 'bg-[var(--hub-surface)] border-[var(--hub-line)] hover:border-[var(--hub-accent)]'
         }`}
       >
         <input

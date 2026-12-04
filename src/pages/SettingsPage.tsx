@@ -410,6 +410,48 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ areas }) => {
     setTimeout(() => setCopiedBackup(false), 2000);
   };
 
+  const handleExportMarkdown = async () => {
+    try {
+      const [tasks, projects, goals, notes, robotics] = await Promise.all([
+        db.tasks.toArray(),
+        db.projects.toArray(),
+        db.goals.toArray(),
+        db.notes.toArray(),
+        db.robotics_records.toArray(),
+      ]);
+      const date = new Date().toISOString().slice(0, 10);
+      const md = [
+        `# Yashwanth Hub — Field Notebook Export (${date})`,
+        '',
+        `## Projects (${projects.length})`,
+        ...projects.map((p) => `- **${p.title}** (${p.status}) — ${p.area}`),
+        '',
+        `## Goals (${goals.length})`,
+        ...goals.map((g) => `- **${g.title}** [${g.status}]`),
+        '',
+        `## Open Tasks (${tasks.filter((t) => !t.done).length})`,
+        ...tasks.filter((t) => !t.done).map((t) => `- [ ] ${t.text}${t.due_date ? ` _(due ${t.due_date})_` : ''}`),
+        '',
+        `## Notes & Reflections (${notes.length})`,
+        ...notes.map((n) => `### ${n.title}\n\n${n.body}\n`),
+        '',
+        `## Robotics Lab Records (${robotics.length})`,
+        ...robotics.map((r) => `- **${r.project}** · ${r.title} (${r.status})`),
+      ].join('\n');
+
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `yashwanth-hub-notebook-${date}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Markdown notebook exported.', 'success');
+    } catch {
+      toast('Markdown export failed.', 'error');
+    }
+  };
+
   // Restore Backup
   const handleRestore = async () => {
     if (!restoreText.trim()) {
@@ -923,10 +965,18 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ areas }) => {
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={handleGenerateBackup}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--hub-accent)] text-[var(--hub-accent-ink)] text-xs font-semibold hover:bg-[var(--hub-accent-hover)] cursor-pointer shadow-xs"
+            className="flex items-center gap-2 px-4 py-2 rounded-[var(--hub-radius-sm)] bg-[var(--hub-accent)] text-[var(--hub-accent-ink)] text-xs font-semibold hover:bg-[var(--hub-accent-hover)] cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Export Complete JSON Backup</span>
+            <span>Export JSON Backup</span>
+          </button>
+
+          <button
+            onClick={handleExportMarkdown}
+            className="flex items-center gap-2 px-4 py-2 rounded-[var(--hub-radius-sm)] border border-[var(--hub-line)] bg-[var(--hub-bg)] text-xs font-semibold text-[var(--hub-ink)] hover:border-[var(--hub-accent)] cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export Markdown Archive</span>
           </button>
 
           {backupText && (

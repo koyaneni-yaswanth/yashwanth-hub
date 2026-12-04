@@ -35,6 +35,7 @@ import {
 import { Modal } from '../components/common/Modal';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { toast } from '../lib/toast';
+import { downloadMilestoneCard } from '../lib/milestoneCard';
 
 interface GoalsHabitsPageProps {
   currentArea: string;
@@ -587,6 +588,22 @@ const GoalCard: React.FC<{
           className="shrink-0 text-[11px] font-semibold text-[var(--hub-accent)] hover:underline cursor-pointer"
         >
           Move to this week
+        </button>
+      )}
+      {m.done && (
+        <button
+          type="button"
+          onClick={() =>
+            downloadMilestoneCard({
+              goalTitle: goal.title,
+              milestoneTitle: m.title,
+              area: goal.area,
+              dateLabel: formatDate(m.done_at ? m.done_at.slice(0, 10) : getTodayISO()),
+            })
+          }
+          className="shrink-0 font-mono text-[11px] text-[var(--hub-accent)] hover:underline cursor-pointer"
+        >
+          Share card
         </button>
       )}
       <button

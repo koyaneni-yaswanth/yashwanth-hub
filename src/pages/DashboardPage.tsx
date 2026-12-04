@@ -42,6 +42,8 @@ import { HudRightPanel } from '../components/jarvis/HudRightPanel';
 import { HudMissionDock } from '../components/jarvis/HudMissionDock';
 import { HudAiCaptureBar } from '../components/jarvis/HudAiCaptureBar';
 import { NatureEngineeringShowcase } from '../components/home/NatureEngineeringShowcase';
+import { EditorialHomeDeck } from '../components/home/EditorialHomeDeck';
+import { DailyShutdownModal } from '../components/home/DailyShutdownModal';
 
 interface DashboardPageProps {
   currentArea: string;
@@ -201,6 +203,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         deadlines={deadlines}
         activeGoalsCount={activeGoalsCount}
         neoMemories={neoMemories}
+        allHabits={allHabits}
+        allHabitLogs={allHabitLogs}
         roboticsRecords={roboticsRecords}
         hasVerifiedPvTelemetry={Boolean((pvSetting?.value as { meetsV3f1HzRequirement?: boolean } | undefined)?.meetsV3f1HzRequirement)}
       />
@@ -232,6 +236,8 @@ interface ShellProps {
   deadlines: ReturnType<typeof collectDeadlines>;
   activeGoalsCount: number;
   neoMemories: any[];
+  allHabits: any[];
+  allHabitLogs: any[];
   roboticsRecords: number;
   hasVerifiedPvTelemetry: boolean;
 }
@@ -260,6 +266,8 @@ const DashboardHudShell: React.FC<ShellProps> = ({
   deadlines,
   activeGoalsCount,
   neoMemories,
+  allHabits,
+  allHabitLogs,
   roboticsRecords,
   hasVerifiedPvTelemetry,
 }) => {
@@ -281,6 +289,8 @@ const DashboardHudShell: React.FC<ShellProps> = ({
   // Modals & Notices
   const [isDailyPlanningOpen, setIsDailyPlanningOpen] = useState(false);
   const [isWeeklyReviewOpen, setIsWeeklyReviewOpen] = useState(false);
+  const [isShutdownOpen, setIsShutdownOpen] = useState(false);
+  const [showExtendedStage, setShowExtendedStage] = useState(false);
   const [dailyPlanNotice, setDailyPlanNotice] = useState<string | null>(null);
   const [weeklyReviewNotice, setWeeklyReviewNotice] = useState<string | null>(null);
   const [recommendationSkipIndex, setRecommendationSkipIndex] = useState(0);
@@ -534,20 +544,69 @@ const DashboardHudShell: React.FC<ShellProps> = ({
         .filter(Boolean)
         .join(' · ');
 
+  const overdueTasksList = React.useMemo(
+    () => openTasks.filter((t) => dueStatus(t.due_date, Boolean(t.done)) === 'overdue'),
+    [openTasks]
+  );
+  const todayTasksList = React.useMemo(
+    () => tasks.filter((t) => toDueKey(t.due_date) === today),
+    [tasks, today]
+  );
+  const todayTasksDoneCount = todayTasksList.filter((t) => t.done).length;
+  const upcomingTimeline = React.useMemo(() => {
+    const items: Array<{ id: string; title: string; date: string; time?: string }> = [
+      ...upcomingEvents.map((e: any) => ({
+        id: `ev-${e.id}`,
+        title: e.title,
+        date: e.date,
+        time: e.start_time,
+      })),
+      ...upcomingMeetings.map((m: any) => ({
+        id: `mt-${m.id}`,
+        title: m.title,
+        date: m.date,
+        time: m.time,
+      })),
+    ];
+    items.sort((a, b) => a.date.localeCompare(b.date));
+    return items;
+  }, [upcomingEvents, upcomingMeetings]);
+
   return (
-    <div className="relative flex-1 flex flex-col gap-8 max-w-[1440px] w-full mx-auto px-1 sm:px-3 py-3 sm:py-6">
-      {/* Above-the-Fold Open Nature & Engineering Hero */}
-      <NatureEngineeringShowcase
-        variant="hero"
-        activeProjectsCount={allProjects.filter((p) => p.status === 'active' || p.status === 'planning').length}
-        openTasksCount={openTasks.length}
-        roboticsRecordsCount={roboticsRecords}
-        neoMemoriesCount={neoMemories.length}
-        hasPvTelemetry={hasVerifiedPvTelemetry}
-        greeting={focus.enabled ? `Focused · ${focus.workspace.label}` : getGreeting('Yaswanth')}
-        statusSummary={statusSummaryText}
-        onOpenFocus={focus.enabled ? focus.disableFocusMode : focus.openPicker}
+    <div className="relative flex-1 flex flex-col gap-8 max-w-6xl w-full mx-auto px-2 sm:px-4 py-4 sm:py-6">
+      {/* Calm Asymmetric 12-Column Editorial Home */}
+      <EditorialHomeDeck
+        today={today}
+        areas={areas}
+        currentArea={currentArea}
+        focusTask={activeRecommendation?.task ?? openTasks[0] ?? null}
+        overdueTasks={overdueTasksList}
+        todayTasksDone={todayTasksDoneCount}
+        todayTasksTotal={todayTasksList.length}
+        habits={allHabits}
+        habitLogs={allHabitLogs}
+        upcomingItems={upcomingTimeline}
+        onCompleteTask={handleToggleTask}
+        onStartFocus={(task) => {
+          handOffFocusTask(task.id);
+          onNavigate('focus');
+        }}
+        onQuickAdd={async (text, area) => {
+          await TaskService.create({
+            text,
+            done: false,
+            area,
+            priority: 'medium',
+            due_date: today,
+            starred: false,
+          });
+          setQuickAddedToast('Task added!');
+          setTimeout(() => setQuickAddedToast(null), 2500);
+        }}
+        onOpenShutdown={() => setIsShutdownOpen(true)}
         onNavigate={onNavigate}
+        showExtendedStage={showExtendedStage}
+        onToggleExtendedStage={() => setShowExtendedStage((v) => !v)}
       />
 
       {/* Notices */}
@@ -575,115 +634,121 @@ const DashboardHudShell: React.FC<ShellProps> = ({
         </div>
       )}
 
-      {/* Middle Row: Center 3D/2D Stage + Right Contextual Panel */}
-      <div className="relative z-20 flex flex-col md:flex-row gap-5">
-        {/* Center Jarvis Core Stage (spacious open height on desktop & mobile) */}
-        <div className="relative flex-1 min-h-[340px] md:min-h-[480px] lg:min-h-[520px] flex flex-col gap-3">
-          <div className="relative flex-1 min-h-[320px] md:min-h-[460px]">
-            <JarvisCommandCenter areas={areas} onNavigate={onNavigate} onSelectArea={onSelectArea} />
+      {/* Extended Orbital Stage, Dock & Workspaces (revealed via "See more") */}
+      {showExtendedStage && (
+        <div className="space-y-8 pt-2 border-t border-[var(--hub-line)]">
+          {/* Middle Row: Center 3D/2D Stage + Right Contextual Panel */}
+          <div className="relative z-20 flex flex-col md:flex-row gap-5">
+            <div className="relative flex-1 min-h-[340px] md:min-h-[480px] flex flex-col gap-3">
+              <div className="relative flex-1 min-h-[320px] md:min-h-[460px]">
+                <JarvisCommandCenter areas={areas} onNavigate={onNavigate} onSelectArea={onSelectArea} />
+              </div>
+
+              <HudAiCaptureBar
+                isOpen={hud.isAiBarOpen}
+                onClose={() => hud.setIsAiBarOpen(false)}
+                quickText={quickText}
+                onQuickTextChange={setQuickText}
+                quickArea={quickArea}
+                onQuickAreaChange={setQuickArea}
+                quickDate={quickDate}
+                onQuickDateChange={setQuickDate}
+                quickPriority={quickPriority}
+                onQuickPriorityChange={setQuickPriority}
+                showOptions={showQuickOptions}
+                onToggleOptions={() => setShowQuickOptions((v) => !v)}
+                areas={areas}
+                inputRef={taskInputRef}
+                onSubmitTask={handleQuickAdd}
+                onSendToAI={handleSendToAI}
+                onOpenQuickCapture={onOpenQuickCapture}
+              />
+            </div>
+
+            <HudRightPanel
+              isOpen={hud.rightPanelOpen}
+              onToggleOpen={() => hud.setRightPanelOpen(!hud.rightPanelOpen)}
+              mobileSheetOpen={mobileSheetOpen}
+              onToggleMobileSheet={() => setMobileSheetOpen((v) => !v)}
+              activeWorkspace={activeWorkspace}
+              onClearSelectedWorkspace={() => hud.clearWorkspacePreview()}
+              onPanelMouseEnter={() => hud.setRightPanelPointerInside(true)}
+              onPanelMouseLeave={() => hud.setRightPanelPointerInside(false)}
+              activeRecommendation={activeRecommendation}
+              onSkipRecommendation={() => setRecommendationSkipIndex((p) => p + 1)}
+              onStartFocus={(task) => {
+                handOffFocusTask(task.id);
+                onNavigate('focus');
+              }}
+              onCompleteTask={handleToggleTask}
+              onCompleteTaskById={handleCompleteTaskById}
+              onOpenPlanDay={() => setIsDailyPlanningOpen(true)}
+              onOpenWeeklyReview={() => setIsWeeklyReviewOpen(true)}
+              onOpenQuickTask={() => {
+                hud.openAiBar();
+                setTimeout(() => taskInputRef.current?.focus(), 60);
+              }}
+              onOpenQuickCapture={onOpenQuickCapture}
+              onNavigate={onNavigate}
+              onSelectArea={onSelectArea}
+              focusMode={{
+                enabled: focus.enabled,
+                workspaceLabel: focus.workspace.label,
+                previewSummary: focus.workspace.previewSummary,
+                openCount: candidateSourceTasks.length,
+                onExit: focus.disableFocusMode,
+                onSwitchWorkspace: focus.openPicker,
+                onOpenWorkspace: () => onNavigate(focus.workspace.destinationTab),
+              }}
+              radarItems={radarItems}
+              tasks={tasks}
+              today={today}
+              currentArea={currentArea}
+            />
           </div>
 
-          {/* Core-Click Unified AI / Task / Voice Input Bar */}
-          <HudAiCaptureBar
-            isOpen={hud.isAiBarOpen}
-            onClose={() => hud.setIsAiBarOpen(false)}
-            quickText={quickText}
-            onQuickTextChange={setQuickText}
-            quickArea={quickArea}
-            onQuickAreaChange={setQuickArea}
-            quickDate={quickDate}
-            onQuickDateChange={setQuickDate}
-            quickPriority={quickPriority}
-            onQuickPriorityChange={setQuickPriority}
-            showOptions={showQuickOptions}
-            onToggleOptions={() => setShowQuickOptions((v) => !v)}
-            areas={areas}
-            inputRef={taskInputRef}
-            onSubmitTask={handleQuickAdd}
-            onSendToAI={handleSendToAI}
-            onOpenQuickCapture={onOpenQuickCapture}
-          />
+          {!focus.enabled && (
+            <HudMissionDock
+              expanded={hud.dockExpanded}
+              onToggleExpand={() => hud.setDockExpanded(!hud.dockExpanded)}
+              dueAndOverdueTasks={dueAndOverdueTasks}
+              openTasks={openTasks}
+              completedTasksCount={tasks.filter((t) => t.done).length}
+              deadlines={deadlines}
+              projects={allProjects}
+              pinnedNotes={pinnedNotes}
+              monthExpenses={monthExpenses}
+              scheduleCount={scheduleCount}
+              upcomingMeetingsCount={upcomingMeetings.length}
+              upcomingEventsCount={upcomingEvents.length}
+              today={today}
+              areas={areas}
+              onToggleTask={handleToggleTask}
+              onToggleStar={handleToggleStar}
+              onDeleteTask={handleDeleteTask}
+              onNavigate={onNavigate}
+            />
+          )}
+
+          {!focus.enabled && (
+            <NatureEngineeringShowcase
+              variant="pillars"
+              activeProjectsCount={allProjects.filter((p) => p.status === 'active' || p.status === 'planning').length}
+              openTasksCount={openTasks.length}
+              roboticsRecordsCount={roboticsRecords}
+              neoMemoriesCount={neoMemories.length}
+              hasPvTelemetry={hasVerifiedPvTelemetry}
+              onNavigate={onNavigate}
+            />
+          )}
         </div>
-
-        {/* Right Contextual Panel (Desktop 320-350px, Mobile bottom sheet) */}
-        <HudRightPanel
-          isOpen={hud.rightPanelOpen}
-          onToggleOpen={() => hud.setRightPanelOpen(!hud.rightPanelOpen)}
-          mobileSheetOpen={mobileSheetOpen}
-          onToggleMobileSheet={() => setMobileSheetOpen((v) => !v)}
-          activeWorkspace={activeWorkspace}
-          onClearSelectedWorkspace={() => hud.clearWorkspacePreview()}
-          onPanelMouseEnter={() => hud.setRightPanelPointerInside(true)}
-          onPanelMouseLeave={() => hud.setRightPanelPointerInside(false)}
-          activeRecommendation={activeRecommendation}
-          onSkipRecommendation={() => setRecommendationSkipIndex((p) => p + 1)}
-          onStartFocus={(task) => {
-            handOffFocusTask(task.id);
-            onNavigate('focus');
-          }}
-          onCompleteTask={handleToggleTask}
-          onCompleteTaskById={handleCompleteTaskById}
-          onOpenPlanDay={() => setIsDailyPlanningOpen(true)}
-          onOpenWeeklyReview={() => setIsWeeklyReviewOpen(true)}
-          onOpenQuickTask={() => {
-            hud.openAiBar();
-            setTimeout(() => taskInputRef.current?.focus(), 60);
-          }}
-          onOpenQuickCapture={onOpenQuickCapture}
-          onNavigate={onNavigate}
-          onSelectArea={onSelectArea}
-          focusMode={{
-            enabled: focus.enabled,
-            workspaceLabel: focus.workspace.label,
-            previewSummary: focus.workspace.previewSummary,
-            openCount: candidateSourceTasks.length,
-            onExit: focus.disableFocusMode,
-            onSwitchWorkspace: focus.openPicker,
-            onOpenWorkspace: () => onNavigate(focus.workspace.destinationTab),
-          }}
-          radarItems={radarItems}
-          tasks={tasks}
-          today={today}
-          currentArea={currentArea}
-        />
-      </div>
-
-      {/* Bottom Mission Dock (Hidden during distraction-free Focus Mode) */}
-      {!focus.enabled && (
-        <HudMissionDock
-          expanded={hud.dockExpanded}
-          onToggleExpand={() => hud.setDockExpanded(!hud.dockExpanded)}
-          dueAndOverdueTasks={dueAndOverdueTasks}
-          openTasks={openTasks}
-          completedTasksCount={tasks.filter((t) => t.done).length}
-          deadlines={deadlines}
-          projects={allProjects}
-          pinnedNotes={pinnedNotes}
-          monthExpenses={monthExpenses}
-          scheduleCount={scheduleCount}
-          upcomingMeetingsCount={upcomingMeetings.length}
-          upcomingEventsCount={upcomingEvents.length}
-          today={today}
-          areas={areas}
-          onToggleTask={handleToggleTask}
-          onToggleStar={handleToggleStar}
-          onDeleteTask={handleDeleteTask}
-          onNavigate={onNavigate}
-        />
       )}
 
-      {/* Real-World Engineering Pillars */}
-      {!focus.enabled && (
-        <NatureEngineeringShowcase
-          variant="pillars"
-          activeProjectsCount={allProjects.filter((p) => p.status === 'active' || p.status === 'planning').length}
-          openTasksCount={openTasks.length}
-          roboticsRecordsCount={roboticsRecords}
-          neoMemoriesCount={neoMemories.length}
-          hasPvTelemetry={hasVerifiedPvTelemetry}
-          onNavigate={onNavigate}
-        />
-      )}
+      <DailyShutdownModal
+        isOpen={isShutdownOpen}
+        onClose={() => setIsShutdownOpen(false)}
+        defaultArea={currentArea}
+      />
 
       {/* Interactive Daily Planning Modal */}
       {isDailyPlanningOpen && (

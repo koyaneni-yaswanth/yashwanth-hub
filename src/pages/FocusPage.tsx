@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Timer, Pause, Play, Square, Zap, BellOff, Lightbulb, Plus, CheckCircle2, Coffee, BarChart3, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Timer, Pause, Play, Square, Zap, BellOff, Lightbulb, Plus, CheckCircle2, Coffee, BarChart3, ChevronLeft, ChevronRight, Volume2 } from 'lucide-react';
+import {
+  AmbientSoundEngine,
+  readStoredAmbientSound,
+  saveStoredAmbientSound,
+  type AmbientSoundMode,
+} from '../lib/ambientSound';
 import { db } from '../db';
 import type { FocusDistraction, FocusPresetId, FocusSession, Goal, Task } from '../types';
 import { generateId, getTodayISO } from '../lib/utils';
@@ -113,6 +119,20 @@ export const FocusPage: React.FC = () => {
   const [breakEndsAt, setBreakEndsAt] = useState<number | null>(null);
 
   const distractionRef = useRef<HTMLInputElement>(null);
+  const soundEngineRef = useRef<AmbientSoundEngine | null>(null);
+  const [ambientSound, setAmbientSound] = useState<AmbientSoundMode>(() => readStoredAmbientSound());
+
+  useEffect(() => {
+    saveStoredAmbientSound(ambientSound);
+    if (!soundEngineRef.current) soundEngineRef.current = new AmbientSoundEngine();
+    if (phase === 'running' && !active?.timer.pausedAt && ambientSound !== 'off') {
+      soundEngineRef.current.start(ambientSound);
+    } else {
+      soundEngineRef.current.stop();
+    }
+  }, [ambientSound, phase, active?.timer.pausedAt]);
+
+  useEffect(() => () => soundEngineRef.current?.stop(), []);
 
   // Preselect a task handed over from Home or the Daily Compass.
   useEffect(() => {
@@ -435,10 +455,32 @@ export const FocusPage: React.FC = () => {
             )}
           </div>
 
-          <button type="button" onClick={start} className={primaryBtn}>
-            <Play className="w-4 h-4" aria-hidden="true" />
-            Start {focusMinutes}-minute focus
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button type="button" onClick={start} className={primaryBtn}>
+              <Play className="w-4 h-4" aria-hidden="true" />
+              Start {focusMinutes}-minute focus
+            </button>
+
+            <div className="flex items-center gap-1.5 text-xs">
+              <Volume2 className="w-3.5 h-3.5 text-[var(--hub-muted)]" aria-hidden="true" />
+              <span className="text-[var(--hub-muted)] mr-1">Sound:</span>
+              {(['off', 'wind', 'workshop'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setAmbientSound(mode)}
+                  aria-pressed={ambientSound === mode}
+                  className={`px-2.5 py-1 rounded-[var(--hub-radius-sm)] border capitalize cursor-pointer ${
+                    ambientSound === mode
+                      ? 'border-[var(--hub-accent)] bg-[var(--hub-accent)]/12 text-[var(--hub-accent)] font-semibold'
+                      : 'border-[var(--hub-line)] text-[var(--hub-muted)] hover:text-[var(--hub-ink)]'
+                  }`}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
       )}
 
