@@ -299,6 +299,13 @@ export class ScrollTideController {
 
   private roverLidarHead!: THREE.Group;
   private roverScanRing!: THREE.Mesh;
+  private roverScanRingMat!: THREE.MeshBasicMaterial;
+  private roverScanRingB!: THREE.Mesh;
+  private roverScanRingBMat!: THREE.MeshBasicMaterial;
+  private roverMastHead!: THREE.Group;
+  private roverChassisGroup!: THREE.Group;
+  private roverWheels: THREE.Group[] = [];
+  private readonly scratchCamTarget = new THREE.Vector3();
 
   private disposableGeometries: THREE.BufferGeometry[] = [];
   private disposableMaterials: THREE.Material[] = [];
@@ -734,53 +741,143 @@ export class ScrollTideController {
 
   private buildAutonomousRover(): void {
     const pad = this.createStationPad(16, -24, '#5ce3e8');
-    const chassisMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#242e3c', metalness: 0.8, roughness: 0.3 }));
-    const wheelMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#10151c', roughness: 0.75, metalness: 0.25 }));
-    const amberMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.55 }));
+    const chassisMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#1e2734', metalness: 0.85, roughness: 0.26 }));
+    const deckMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#384659', metalness: 0.78, roughness: 0.32 }));
+    const strutMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#8ea0b8', metalness: 0.88, roughness: 0.24 }));
+    const wheelMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#11161e', roughness: 0.82, metalness: 0.2 }));
+    const amberMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.45, metalness: 0.65, roughness: 0.25 }));
+    const cyanGlassMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#5ce3e8', emissive: '#5ce3e8', emissiveIntensity: 0.9, roughness: 0.12, metalness: 0.3 }));
+    const visorMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#070b11', metalness: 0.92, roughness: 0.08 }));
 
-    const body = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(1.3, 0.26, 0.86)), chassisMat);
-    body.position.y = 0.48;
-    pad.add(body);
+    this.roverChassisGroup = new THREE.Group();
+    pad.add(this.roverChassisGroup);
 
-    const wheelGeo = this.trackGeo(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 24));
-    wheelGeo.rotateX(Math.PI / 2);
-    for (const [wx, wz] of [
-      [-0.48, -0.52],
-      [0.48, -0.52],
-      [-0.48, 0.52],
-      [0.48, 0.52],
-    ]) {
-      const wheel = new THREE.Mesh(wheelGeo, wheelMat);
-      wheel.position.set(wx, 0.34, wz);
-      pad.add(wheel);
+    // Lower armored skid frame + upper avionics deck
+    const lowerHull = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(1.36, 0.16, 0.78)), chassisMat);
+    lowerHull.position.y = 0.42;
+    this.roverChassisGroup.add(lowerHull);
 
-      const hub = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 12)), amberMat);
-      hub.rotation.x = Math.PI / 2;
-      hub.position.set(wx, 0.34, wz);
-      pad.add(hub);
+    const upperDeck = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(1.18, 0.14, 0.68)), deckMat);
+    upperDeck.position.set(-0.04, 0.56, 0);
+    this.roverChassisGroup.add(upperDeck);
+
+    // Rear solar / thermal radiator fins
+    for (let i = 0; i < 4; i++) {
+      const fin = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.04, 0.08, 0.54)), strutMat);
+      fin.position.set(-0.56 + i * 0.09, 0.66, 0);
+      this.roverChassisGroup.add(fin);
     }
 
-    // Stereo camera mast
-    const mast = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.04, 0.04, 0.52, 12)), chassisMat);
-    mast.position.set(0.35, 0.85, 0);
-    pad.add(mast);
-    const camHead = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.18, 0.12, 0.34)), chassisMat);
-    camHead.position.set(0.35, 1.12, 0);
-    pad.add(camHead);
+    // Front bumper + dual LED headlights
+    const bumper = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.03, 0.03, 0.74, 12)), strutMat);
+    bumper.rotation.x = Math.PI / 2;
+    bumper.position.set(0.7, 0.4, 0);
+    this.roverChassisGroup.add(bumper);
 
-    // Spinning LiDAR puck + scan ring
+    const headlightMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#dff8ff', emissiveIntensity: 1.4 }));
+    for (const hz of [-0.22, 0.22]) {
+      const lamp = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 12)), headlightMat);
+      lamp.rotation.z = Math.PI / 2;
+      lamp.position.set(0.69, 0.46, hz);
+      this.roverChassisGroup.add(lamp);
+    }
+
+    // Articulated Rocker-Bogie suspension struts + treaded wheels
+    this.roverWheels = [];
+    const tireGeo = this.trackGeo(new THREE.CylinderGeometry(0.22, 0.22, 0.15, 28));
+    tireGeo.rotateX(Math.PI / 2);
+    const rimGeo = this.trackGeo(new THREE.CylinderGeometry(0.13, 0.13, 0.16, 18));
+    rimGeo.rotateX(Math.PI / 2);
+    const hubGeo = this.trackGeo(new THREE.CylinderGeometry(0.06, 0.06, 0.18, 12));
+    hubGeo.rotateX(Math.PI / 2);
+    const lugGeo = this.trackGeo(new THREE.BoxGeometry(0.045, 0.025, 0.155));
+
+    for (const [wx, wz] of [
+      [-0.5, -0.52],
+      [0.5, -0.52],
+      [-0.5, 0.52],
+      [0.5, 0.52],
+    ]) {
+      // Diagonal suspension strut from chassis pivot to wheel axle
+      const strut = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.024, 0.024, 0.46, 10)), strutMat);
+      strut.position.set(wx * 0.62, 0.41, wz * 0.78);
+      strut.rotation.z = wx > 0 ? -0.42 : 0.42;
+      strut.rotation.x = wz > 0 ? -0.35 : 0.35;
+      this.roverChassisGroup.add(strut);
+
+      const wheelGroup = new THREE.Group();
+      wheelGroup.position.set(wx, 0.32, wz);
+      wheelGroup.add(new THREE.Mesh(tireGeo, wheelMat));
+      wheelGroup.add(new THREE.Mesh(rimGeo, strutMat));
+      wheelGroup.add(new THREE.Mesh(hubGeo, amberMat));
+
+      // 8 raised tire tread cleats
+      for (let t = 0; t < 8; t++) {
+        const ang = (t / 8) * Math.PI * 2;
+        const lug = new THREE.Mesh(lugGeo, wheelMat);
+        lug.position.set(Math.cos(ang) * 0.22, Math.sin(ang) * 0.22, 0);
+        lug.rotation.z = ang + Math.PI / 2;
+        wheelGroup.add(lug);
+      }
+
+      pad.add(wheelGroup);
+      this.roverWheels.push(wheelGroup);
+    }
+
+    // Stereo camera mast + panning head with dual optical lenses
+    const mastBase = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.065, 0.08, 0.08, 16)), strutMat);
+    mastBase.position.set(0.36, 0.66, 0);
+    this.roverChassisGroup.add(mastBase);
+
+    const mast = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.034, 0.04, 0.48, 14)), chassisMat);
+    mast.position.set(0.36, 0.92, 0);
+    this.roverChassisGroup.add(mast);
+
+    this.roverMastHead = new THREE.Group();
+    this.roverMastHead.position.set(0.36, 1.18, 0);
+    const camHousing = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.18, 0.12, 0.38)), deckMat);
+    this.roverMastHead.add(camHousing);
+    for (const lz of [-0.11, 0.11]) {
+      const bezel = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.042, 0.042, 0.04, 16)), strutMat);
+      bezel.rotation.z = Math.PI / 2;
+      bezel.position.set(0.1, 0, lz);
+      this.roverMastHead.add(bezel);
+
+      const lens = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.045, 16)), cyanGlassMat);
+      lens.rotation.z = Math.PI / 2;
+      lens.position.set(0.105, 0, lz);
+      this.roverMastHead.add(lens);
+    }
+    this.roverChassisGroup.add(this.roverMastHead);
+
+    // Multi-tier 360° LiDAR turret with optical visor band
     this.roverLidarHead = new THREE.Group();
-    this.roverLidarHead.position.set(-0.1, 0.72, 0);
-    this.roverLidarHead.add(new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.15, 0.15, 0.16, 20)), amberMat));
-    pad.add(this.roverLidarHead);
+    this.roverLidarHead.position.set(-0.08, 0.72, 0);
+    const lidarCap = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.13, 0.13, 0.04, 24)), strutMat);
+    lidarCap.position.y = 0.07;
+    const lidarVisor = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.125, 0.125, 0.09, 24)), visorMat);
+    const lidarCore = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 16)), amberMat);
+    const lidarBase = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.135, 0.145, 0.04, 24)), chassisMat);
+    lidarBase.position.y = -0.06;
+    this.roverLidarHead.add(lidarCap, lidarVisor, lidarCore, lidarBase);
+    this.roverChassisGroup.add(this.roverLidarHead);
 
-    this.roverScanRing = new THREE.Mesh(
-      this.trackGeo(new THREE.RingGeometry(0.85, 0.92, 48)),
-      this.trackMat(new THREE.MeshBasicMaterial({ color: '#5ce3e8', side: THREE.DoubleSide, transparent: true, opacity: 0.5 }))
+    // Dual phase-staggered LiDAR ground scan rings
+    this.roverScanRingMat = this.trackMat(
+      new THREE.MeshBasicMaterial({ color: '#5ce3e8', side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
     );
+    this.roverScanRing = new THREE.Mesh(this.trackGeo(new THREE.RingGeometry(0.84, 0.9, 64)), this.roverScanRingMat);
     this.roverScanRing.rotation.x = -Math.PI / 2;
-    this.roverScanRing.position.y = 0.14;
+    this.roverScanRing.position.y = 0.13;
     pad.add(this.roverScanRing);
+
+    this.roverScanRingBMat = this.trackMat(
+      new THREE.MeshBasicMaterial({ color: '#e2a45b', side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+    );
+    this.roverScanRingB = new THREE.Mesh(this.trackGeo(new THREE.RingGeometry(0.84, 0.88, 64)), this.roverScanRingBMat);
+    this.roverScanRingB.rotation.x = -Math.PI / 2;
+    this.roverScanRingB.position.y = 0.135;
+    pad.add(this.roverScanRingB);
   }
 
   public setScrollProgress(progress: number): void {
@@ -840,10 +937,8 @@ export class ScrollTideController {
       const alpha = 1 - Math.exp(-5.0 * dt);
       const driftX = this.params.autoDrift ? Math.sin(this.elapsed * 0.45) * 0.16 : 0;
       const driftY = this.params.autoDrift ? Math.cos(this.elapsed * 0.35) * 0.09 : 0;
-      this.camera.position.lerp(
-        new THREE.Vector3(this.targetPos.x + driftX, this.targetPos.y + driftY, this.targetPos.z),
-        alpha
-      );
+      this.scratchCamTarget.set(this.targetPos.x + driftX, this.targetPos.y + driftY, this.targetPos.z);
+      this.camera.position.lerp(this.scratchCamTarget, alpha);
       this.controls.target.lerp(this.targetLook, alpha);
     }
     this.controls.update();
@@ -880,9 +975,22 @@ export class ScrollTideController {
     this.biosensorEmitterMat.emissiveIntensity = 0.55 + Math.sin(this.elapsed * 2.4) * 0.35;
     this.biosensorBeam.rotation.y = this.elapsed * 1.4;
 
-    this.roverLidarHead.rotation.y += dt * 3.5;
-    const scanScale = 0.85 + ((this.elapsed * 0.65) % 1) * 0.95;
-    this.roverScanRing.scale.set(scanScale, scanScale, 1);
+    this.roverLidarHead.rotation.y += dt * 4.2;
+    this.roverMastHead.rotation.y = Math.sin(this.elapsed * 0.65) * 0.32;
+    this.roverChassisGroup.position.y = Math.sin(this.elapsed * 2.1) * 0.008;
+    for (const w of this.roverWheels) {
+      w.rotation.z -= dt * 1.15;
+    }
+
+    const phaseA = (this.elapsed * 0.55) % 1;
+    const scaleA = 0.72 + phaseA * 1.15;
+    this.roverScanRing.scale.set(scaleA, scaleA, 1);
+    this.roverScanRingMat.opacity = 0.55 * (1 - phaseA);
+
+    const phaseB = (this.elapsed * 0.55 + 0.5) % 1;
+    const scaleB = 0.72 + phaseB * 1.15;
+    this.roverScanRingB.scale.set(scaleB, scaleB, 1);
+    this.roverScanRingBMat.opacity = 0.4 * (1 - phaseB);
 
     this.renderer?.render(this.scene, this.camera);
   };
