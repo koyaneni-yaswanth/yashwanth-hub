@@ -286,6 +286,8 @@ export class ScrollTideController {
   private armShoulder!: THREE.Group;
   private armElbow!: THREE.Group;
   private armWrist!: THREE.Group;
+  private armJawL!: THREE.Mesh;
+  private armJawR!: THREE.Mesh;
 
   private turbineRotor!: THREE.Group;
   private windRings: THREE.Mesh[] = [];
@@ -579,30 +581,56 @@ export class ScrollTideController {
     const wristHub = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.12, 0.14, 0.16, 16)), darkMat);
     this.armWrist.add(wristHub);
 
-    // Dual gripper fingers
-    const jawGeo = this.trackGeo(new THREE.BoxGeometry(0.04, 0.24, 0.06));
-    const jawL = new THREE.Mesh(jawGeo, cyanMat);
-    jawL.position.set(-0.08, 0.18, 0);
-    const jawR = new THREE.Mesh(jawGeo, cyanMat);
-    jawR.position.set(0.08, 0.18, 0);
-    this.armWrist.add(jawL, jawR);
+    // Dual gripper fingers (animated pinch)
+    const jawGeo = this.trackGeo(new THREE.BoxGeometry(0.036, 0.24, 0.055));
+    this.armJawL = new THREE.Mesh(jawGeo, cyanMat);
+    this.armJawL.position.set(-0.08, 0.18, 0);
+    this.armJawR = new THREE.Mesh(jawGeo, cyanMat);
+    this.armJawR.position.set(0.08, 0.18, 0);
+    const wristCollar = new THREE.Mesh(this.trackGeo(new THREE.TorusGeometry(0.13, 0.018, 10, 24)), amberMat);
+    wristCollar.rotation.x = Math.PI / 2;
+    wristCollar.position.y = 0.08;
+    this.armWrist.add(wristCollar, this.armJawL, this.armJawR);
   }
 
   private buildWindTurbine(): void {
     const pad = this.createStationPad(18, -6, '#e2a45b');
-    const towerMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#d5dde6', metalness: 0.45, roughness: 0.3 }));
-    const darkMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#1c2430', metalness: 0.75, roughness: 0.28 }));
+    const towerMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#d5dde6', metalness: 0.48, roughness: 0.28 }));
+    const darkMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#1c2430', metalness: 0.78, roughness: 0.26 }));
     const amberMat = this.trackMat(
       new THREE.MeshStandardMaterial({ color: '#e2a45b', emissive: '#e2a45b', emissiveIntensity: 0.45, metalness: 0.6 })
     );
+    const beaconMat = this.trackMat(
+      new THREE.MeshStandardMaterial({ color: '#ff4d6d', emissive: '#ff4d6d', emissiveIntensity: 1.2 })
+    );
 
-    const tower = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.1, 0.22, 2.55, 24)), towerMat);
+    // Concrete/steel foundation collar & segmented tower flanges
+    const foundation = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.32, 0.42, 0.22, 24)), darkMat);
+    foundation.position.y = 0.21;
+    pad.add(foundation);
+
+    const tower = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.1, 0.22, 2.55, 28)), towerMat);
     tower.position.y = 1.38;
     pad.add(tower);
 
-    const nacelle = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.36, 0.3, 0.72)), darkMat);
-    nacelle.position.set(0, 2.66, -0.05);
+    for (const fy of [0.85, 1.65, 2.38]) {
+      const r = THREE.MathUtils.lerp(0.225, 0.11, (fy - 0.1) / 2.55);
+      const flange = new THREE.Mesh(this.trackGeo(new THREE.TorusGeometry(r, 0.014, 10, 24)), darkMat);
+      flange.rotation.x = Math.PI / 2;
+      flange.position.y = fy;
+      pad.add(flange);
+    }
+
+    const nacelle = new THREE.Mesh(this.trackGeo(new THREE.BoxGeometry(0.36, 0.3, 0.76)), darkMat);
+    nacelle.position.set(0, 2.66, -0.06);
     pad.add(nacelle);
+
+    // Rear anemometer mast + aviation warning beacon
+    const anemoMast = new THREE.Mesh(this.trackGeo(new THREE.CylinderGeometry(0.014, 0.014, 0.24, 8)), towerMat);
+    anemoMast.position.set(0, 2.92, -0.34);
+    const beacon = new THREE.Mesh(this.trackGeo(new THREE.SphereGeometry(0.036, 12, 12)), beaconMat);
+    beacon.position.set(0, 3.04, -0.34);
+    pad.add(anemoMast, beacon);
 
     // Visible planetary / magnetic gear cutaway ring inside nacelle front
     const gearRing = new THREE.Mesh(this.trackGeo(new THREE.TorusGeometry(0.17, 0.035, 12, 24)), amberMat);
@@ -613,12 +641,12 @@ export class ScrollTideController {
     this.turbineRotor.position.set(0, 2.66, 0.38);
     pad.add(this.turbineRotor);
 
-    const noseCone = new THREE.Mesh(this.trackGeo(new THREE.ConeGeometry(0.15, 0.36, 20)), amberMat);
+    const noseCone = new THREE.Mesh(this.trackGeo(new THREE.ConeGeometry(0.15, 0.38, 24)), amberMat);
     noseCone.rotation.x = Math.PI / 2;
     noseCone.position.z = 0.16;
     this.turbineRotor.add(noseCone);
 
-    // Tapered airfoil blades
+    // Tapered airfoil blades with pitch root collars
     const bladeShape = new THREE.Shape();
     bladeShape.moveTo(-0.075, 0);
     bladeShape.lineTo(0.075, 0);
@@ -630,14 +658,17 @@ export class ScrollTideController {
       new THREE.ExtrudeGeometry(bladeShape, { depth: 0.025, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008 })
     );
     const bladeMat = this.trackMat(new THREE.MeshStandardMaterial({ color: '#f5f3ec', metalness: 0.25, roughness: 0.22 }));
+    const rootCollarGeo = this.trackGeo(new THREE.CylinderGeometry(0.058, 0.064, 0.08, 14));
 
     for (let i = 0; i < 3; i++) {
       const holder = new THREE.Group();
       holder.rotation.z = (i * Math.PI * 2) / 3;
+      const rootCollar = new THREE.Mesh(rootCollarGeo, darkMat);
+      rootCollar.position.y = 0.09;
       const blade = new THREE.Mesh(bladeGeo, bladeMat);
-      blade.position.y = 0.08;
+      blade.position.y = 0.1;
       blade.rotation.y = 0.18;
-      holder.add(blade);
+      holder.add(rootCollar, blade);
       this.turbineRotor.add(holder);
     }
 
@@ -962,6 +993,9 @@ export class ScrollTideController {
     this.armShoulder.rotation.z = Math.sin(this.elapsed * 0.8) * 0.14 + this.params.armSweep * 0.35;
     this.armElbow.rotation.z = -0.6 + Math.cos(this.elapsed * 0.9) * 0.15;
     this.armWrist.rotation.y = this.elapsed * 0.9;
+    const jawOffset = 0.065 + Math.sin(this.elapsed * 1.4) * 0.025;
+    this.armJawL.position.x = -jawOffset;
+    this.armJawR.position.x = jawOffset;
 
     this.turbineRotor.rotation.z -= dt * this.params.turbineRpm * 2.1;
     this.windRings.forEach((wr, idx) => {

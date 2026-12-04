@@ -10,6 +10,19 @@ window.addEventListener('vite:preloadError', (event) => {
   if (reloadOnceForNewVersion()) event.preventDefault()
 })
 
+// When an updated PWA service worker takes control, reload once so open tabs
+// immediately receive the latest deployment instead of running a stale bundle.
+if ('serviceWorker' in navigator) {
+  let hadController = Boolean(navigator.serviceWorker.controller)
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) {
+      reloadOnceForNewVersion()
+    } else {
+      hadController = true
+    }
+  })
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
