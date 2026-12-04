@@ -11,6 +11,7 @@ import {
   Trees,
   Crosshair,
   Sparkles,
+  Film,
 } from 'lucide-react';
 import { dayPartFor } from '../../lib/dayPart';
 import { AIGateway } from '../../services/ai/aiGateway';
@@ -25,6 +26,7 @@ export interface NatureEngineeringShowcaseProps {
   greeting?: string;
   statusSummary?: string;
   onOpenFocus?: () => void;
+  onOpenStudio?: () => void;
   variant?: 'hero' | 'pillars' | 'all';
 }
 
@@ -93,6 +95,7 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
   greeting,
   statusSummary,
   onOpenFocus,
+  onOpenStudio,
   variant = 'all',
 }) => {
   const [moodId, setMoodId] = useState<NatureMoodId>('sunrise');
@@ -238,6 +241,16 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               <span>{aiLoading ? 'AI Studio…' : 'AI Studio Brief'}</span>
             </button>
+            {onOpenStudio && (
+              <button
+                type="button"
+                onClick={onOpenStudio}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl border border-[#e2a45b]/35 bg-[#e2a45b]/12 text-[#fae4be] text-xs font-semibold hover:bg-[#e2a45b]/22 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Film className="w-4 h-4 text-[#e2a45b]" aria-hidden="true" />
+                <span>Higgsfield Studio</span>
+              </button>
+            )}
           </div>
         </div>
 
