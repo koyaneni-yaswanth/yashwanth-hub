@@ -45,13 +45,13 @@ const CHAPTER_ICONS: Record<ScrollTideChapterId, React.ReactNode> = {
 };
 
 const CHAPTER_NATURE_BACKDROPS: Record<ScrollTideChapterId, string> = {
-  hero: '/media/nature/mountain-sunrise.jpg',
-  engineering: '/media/nature/wind-valley.jpg',
-  energy: '/media/nature/wind-valley.jpg',
-  ai: '/media/nature/ocean-horizon.jpg',
-  research: '/media/nature/forest-mist.jpg',
-  projects: '/media/nature/mountain-sunrise.jpg',
-  command: '/media/nature/ocean-horizon.jpg',
+  hero: '/media/nature/mountain-sunrise-1376.webp',
+  engineering: '/media/nature/wind-valley-1376.webp',
+  energy: '/media/nature/wind-valley-1376.webp',
+  ai: '/media/nature/ocean-horizon-1376.webp',
+  research: '/media/nature/forest-mist-1376.webp',
+  projects: '/media/nature/mountain-sunrise-1376.webp',
+  command: '/media/nature/ocean-horizon-1376.webp',
 };
 
 export const ScrollTidePage: React.FC<ScrollTidePageProps> = ({ onNavigate }) => {

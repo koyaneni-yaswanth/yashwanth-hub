@@ -205,7 +205,11 @@ export const GoalsHabitsPage: React.FC<GoalsHabitsPageProps> = ({ currentArea, a
       {/* Summary */}
       <figure className="relative overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/6] min-h-[120px] max-h-[200px]">
         <img
-          src="/media/nature/notebook-chai-morning.jpg"
+          src="/media/nature/notebook-chai-morning-1376.webp"
+          srcSet="/media/nature/notebook-chai-morning-800.webp 800w, /media/nature/notebook-chai-morning-1376.webp 1376w"
+          sizes="(min-width: 1280px) 1100px, 100vw"
+          width={1376}
+          height={768}
           alt="Open paper notebook with a hand-drawn weekly plan, pencil, and cup of chai in morning sunlight"
           loading="lazy"
           decoding="async"

@@ -405,7 +405,9 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
       {/* Header & Grounded Strategic Overview */}
       <div className="relative overflow-hidden bg-[#0c1118] border border-white/12 rounded-3xl p-6 sm:p-8 shadow-xl">
         <img
-          src="/media/nature/wind-valley.jpg"
+          src="/media/nature/wind-valley-1376.webp"
+          srcSet="/media/nature/wind-valley-800.webp 800w, /media/nature/wind-valley-1376.webp 1376w"
+          sizes="(min-width: 1280px) 1100px, 100vw"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-40"
@@ -473,7 +475,11 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
         <section aria-label="PAWAN SHAKTI Public Case Study" className="space-y-6">
           <figure className="relative overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/7] min-h-[150px] max-h-[240px]">
             <img
-              src="/media/nature/workbench-golden-hour.jpg"
+              src="/media/nature/workbench-golden-hour-1376.webp"
+              srcSet="/media/nature/workbench-golden-hour-800.webp 800w, /media/nature/workbench-golden-hour-1376.webp 1376w"
+              sizes="(min-width: 1280px) 1100px, 100vw"
+              width={1376}
+              height={768}
               alt="Engineer's workbench at golden hour with turbine blade sketches, calipers, and planetary gearbox component"
               loading="lazy"
               decoding="async"

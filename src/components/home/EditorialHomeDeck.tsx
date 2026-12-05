@@ -116,7 +116,7 @@ export const EditorialHomeDeck: React.FC<EditorialHomeDeckProps> = ({
         {showHeroVideo ? (
           <video
             className="w-full h-full object-cover"
-            poster="/media/hero-poster.jpg"
+            poster="/media/hero-poster-1376.webp"
             autoPlay
             muted
             loop
@@ -130,7 +130,12 @@ export const EditorialHomeDeck: React.FC<EditorialHomeDeckProps> = ({
           </video>
         ) : (
           <img
-            src="/media/hero-poster.jpg"
+            src="/media/hero-poster-1376.webp"
+            srcSet="/media/hero-poster-800.webp 800w, /media/hero-poster-1376.webp 1376w"
+            sizes="(min-width: 1280px) 1100px, 100vw"
+            width={1376}
+            height={768}
+            fetchPriority="high"
             alt="Small wind turbine on a grassy ridge at dawn overlooking golden mist"
             className="w-full h-full object-cover"
             decoding="async"

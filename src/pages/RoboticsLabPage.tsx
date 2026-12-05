@@ -172,7 +172,9 @@ export const RoboticsLabPage: React.FC<{ onNavigate?: (tab: NavigationTab) => vo
       {/* Header */}
       <div className="relative overflow-hidden bg-[#0c1118] border border-white/12 rounded-3xl p-6 sm:p-8 shadow-xl">
         <img
-          src="/media/nature/mountain-sunrise.jpg"
+          src="/media/nature/mountain-sunrise-1376.webp"
+          srcSet="/media/nature/mountain-sunrise-800.webp 800w, /media/nature/mountain-sunrise-1376.webp 1376w"
+          sizes="(min-width: 1280px) 1100px, 100vw"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-35"

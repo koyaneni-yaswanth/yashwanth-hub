@@ -43,7 +43,7 @@ const NATURE_MOODS: NatureMood[] = [
     id: 'sunrise',
     label: 'Mountain Sunrise',
     subtitle: 'Alpine ridge thermal updrafts · Clean dawn clarity',
-    imageUrl: '/media/nature/mountain-sunrise.jpg',
+    imageUrl: '/media/nature/mountain-sunrise-1376.webp',
     gradient:
       'radial-gradient(circle at 78% 22%, rgba(226,164,91,0.30), rgba(92,227,232,0.10) 42%, rgba(9,13,20,0.92) 82%)',
     accent: '#e2a45b',
@@ -53,7 +53,7 @@ const NATURE_MOODS: NatureMood[] = [
     id: 'ocean',
     label: 'Ocean Horizon',
     subtitle: 'Offshore laminar flow · Deep pelagic stillness',
-    imageUrl: '/media/nature/ocean-horizon.jpg',
+    imageUrl: '/media/nature/ocean-horizon-1376.webp',
     gradient:
       'radial-gradient(circle at 72% 28%, rgba(59,232,255,0.26), rgba(45,108,223,0.14) 45%, rgba(7,11,19,0.94) 84%)',
     accent: '#3BE8FF',
@@ -63,7 +63,7 @@ const NATURE_MOODS: NatureMood[] = [
     id: 'forest',
     label: 'Forest Mist',
     subtitle: 'Sylva-Glass canopy · Quiet bio-inspired equilibrium',
-    imageUrl: '/media/nature/forest-mist.jpg',
+    imageUrl: '/media/nature/forest-mist-1376.webp',
     gradient:
       'radial-gradient(circle at 74% 25%, rgba(79,195,184,0.26), rgba(34,197,94,0.10) 45%, rgba(8,14,16,0.94) 84%)',
     accent: '#4fc3b8',
@@ -73,7 +73,7 @@ const NATURE_MOODS: NatureMood[] = [
     id: 'wind',
     label: 'Wind & Valley',
     subtitle: 'Pawan Shakti turbine corridor · Kinetic energy harvest',
-    imageUrl: '/media/nature/wind-valley.jpg',
+    imageUrl: '/media/nature/wind-valley-1376.webp',
     gradient:
       'radial-gradient(circle at 76% 24%, rgba(124,92,255,0.26), rgba(92,227,232,0.12) 45%, rgba(8,11,18,0.94) 84%)',
     accent: '#9C84FF',
@@ -115,6 +115,8 @@ export const NatureEngineeringShowcase: React.FC<NatureEngineeringShowcaseProps>
           <img
             key={mood.id}
             src={mood.imageUrl}
+            srcSet={`${mood.imageUrl.replace('-1376.webp', '-800.webp')} 800w, ${mood.imageUrl} 1376w`}
+            sizes="(min-width: 1280px) 1100px, 100vw"
             alt=""
             aria-hidden="true"
             loading={mood.id === 'sunrise' ? 'eager' : 'lazy'}

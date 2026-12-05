@@ -89,9 +89,12 @@
 ## 6. Media & Real-Photo Placeholders
 
 ### Atmospheric Visuals (`/public/media/nature/`)
-- `mountain-sunrise.jpg` — Atmospheric dawn ridge backdrop (used for atmosphere only, never labeled as a product prototype).
-- `wind-valley.jpg` — Highland wind corridor atmosphere.
-- `ocean-horizon.jpg` & `forest-mist.jpg` — Secondary atmosphere stills.
+- `mountain-sunrise` — Atmospheric dawn ridge backdrop (used for atmosphere only, never labeled as a product prototype).
+- `wind-valley` — Highland wind corridor atmosphere.
+- `ocean-horizon` & `forest-mist` — Secondary atmosphere stills.
+- Section images: `workbench-golden-hour` (PAWAN SHAKTI), `notebook-chai-morning` (Goals), `memory-vault-archive` (Memory Vault), `robotics-lab-night`, plus `/public/media/hero-poster`.
+
+**Delivery format:** pages use WebP at two widths — `<name>-1376.webp` (full) and `<name>-800.webp` (phones) — via `srcSet`/`sizes`, with `width`/`height` set. The original `.jpg` files are kept only as source masters and are not referenced by the app. When adding a new image, export both WebP widths (quality ≈ 74) rather than shipping the JPEG.
 
 ### Real Prototype & Team Placeholders (`/public/media/real/`)
 Supply actual photographs for **PAWAN SHAKTI** and **Robotics Lab** in `/public/media/real/`:

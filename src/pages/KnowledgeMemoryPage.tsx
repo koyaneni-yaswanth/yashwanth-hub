@@ -71,7 +71,11 @@ export const KnowledgeMemoryPage: React.FC<KnowledgeMemoryPageProps> = (props) =
 
       <figure className="relative overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/6] min-h-[120px] max-h-[200px]">
         <img
-          src="/media/nature/memory-vault-archive.jpg"
+          src="/media/nature/memory-vault-archive-1376.webp"
+          srcSet="/media/nature/memory-vault-archive-800.webp 800w, /media/nature/memory-vault-archive-1376.webp 1376w"
+          sizes="(min-width: 1280px) 1100px, 100vw"
+          width={1376}
+          height={768}
           alt="Stack of worn field notebooks and index cards tied with string on a wooden desk"
           loading="lazy"
           decoding="async"
