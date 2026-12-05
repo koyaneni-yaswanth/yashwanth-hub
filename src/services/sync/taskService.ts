@@ -14,4 +14,13 @@ export const TaskService = createTaskMutations(db.tasks as unknown as TaskStore,
       ? db.settings.put({ key: googleDeletedKey(t.google_task_id), value: true, updated_at: new Date().toISOString() })
       : undefined,
   onRestore: (t) => (t.google_task_id ? db.settings.delete(googleDeletedKey(t.google_task_id)) : undefined),
+  // Evidence for JARVIS (postponements, completions). Kept on this device; trimmed to the last 2,000 events.
+  onEvent: async (event) => {
+    await db.task_events.add({ id: generateId(), ...event });
+    const count = await db.task_events.count();
+    if (count > 2000) {
+      const oldest = await db.task_events.orderBy('at').limit(count - 2000).primaryKeys();
+      await db.task_events.bulkDelete(oldest);
+    }
+  },
 });

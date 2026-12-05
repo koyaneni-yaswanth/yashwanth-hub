@@ -48,6 +48,24 @@ import {
   type PersonalityPresetKey,
 } from '../lib/companionIdentity';
 import { COMPANION_AGENTS } from '../lib/companionAgents';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db';
+import { JARVIS_MODES, getJarvisMode, type JarvisModeId } from '../lib/jarvis/modes';
+import { memoryEvidenceClass } from '../lib/jarvis/memoryPolicy';
+import { BriefingView } from '../components/jarvis-os/BriefingView';
+import { GymView } from '../components/jarvis-os/GymView';
+import { MemoryView } from '../components/jarvis-os/MemoryView';
+import { WeeklyView } from '../components/jarvis-os/WeeklyView';
+import { MessageSquare, Sun as SunIcon, Dumbbell, Brain as BrainIcon, BarChart3 } from 'lucide-react';
+
+type JarvisViewId = 'talk' | 'briefing' | 'gym' | 'memory' | 'weekly';
+const JARVIS_VIEWS: { id: JarvisViewId; label: string; icon: React.ElementType }[] = [
+  { id: 'talk', label: 'Talk', icon: MessageSquare },
+  { id: 'briefing', label: 'Daily briefing', icon: SunIcon },
+  { id: 'gym', label: 'Thinking Gym', icon: Dumbbell },
+  { id: 'memory', label: 'Memory', icon: BrainIcon },
+  { id: 'weekly', label: 'Weekly', icon: BarChart3 },
+];
 import { COMPANION_MEMORY_CATEGORIES } from '../lib/memoryExtractor';
 import { EXTRA_CLOUD_UPDATE_EVENT, listenExtraBroadcasts } from '../services/sync/extraCloudSync';
 import type { CredentialStatusItem } from '../lib/awarenessCore';
@@ -85,6 +103,14 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
   const [input, setInput] = useState('');
   const [streamingReply, setStreamingReply] = useState('');
   const [selectedAgent, setSelectedAgent] = useState<BuddyAgentRole | 'auto'>('auto');
+  const [jarvisView, setJarvisView] = useState<JarvisViewId>('talk');
+  const [modeId, setModeId] = useState<JarvisModeId>('talk');
+  // Live count of AI-suggested memories awaiting the user's review.
+  const pendingMemoryReviews =
+    useLiveQuery(
+      () => db.companion_memories.filter((m) => memoryEvidenceClass(m) === 'suggestion').count(),
+      []
+    ) ?? 0;
   const [visualState, setVisualState] = useState<BuddyVisualState>('idle');
   const [micActive, setMicActive] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
@@ -367,6 +393,7 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
           userMessage: text,
           history: messages,
           explicitAgent: selectedAgent === 'auto' ? undefined : selectedAgent,
+          modeId,
           routeCategory: effectiveRoute,
           privateOfflineOnly,
           allowCloudFallback: !privateOfflineOnly,
@@ -402,7 +429,7 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
         setErrorBanner(err?.message || 'Unable to generate reply.');
       }
     },
-    [attachedImages, input, messages, privateOfflineOnly, refreshLocalState, routeCategory, selectedAgent, settings.autoSpeakReplies, settings.voiceEnabled, settings.voiceRate, visualState, voiceCaps.ttsSupported]
+    [attachedImages, input, messages, modeId, privateOfflineOnly, refreshLocalState, routeCategory, selectedAgent, settings.autoSpeakReplies, settings.voiceEnabled, settings.voiceRate, visualState, voiceCaps.ttsSupported]
   );
 
   const handleStopStream = () => {
@@ -414,6 +441,13 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
     setVisualState('idle');
   };
 
+  // The voice controller is created once, so it calls the latest send function through a ref
+  // (otherwise spoken messages would use the mode, agent and history from when the mic first started).
+  const handleSendRef = useRef(handleSend);
+  useEffect(() => {
+    handleSendRef.current = handleSend;
+  }, [handleSend]);
+
   // Initialize Voice controller lazily
   const ensureVoiceController = useCallback(() => {
     if (!voiceRef.current) {
@@ -421,7 +455,7 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
         onInterimTranscript: (interim) => setInput(interim),
         onFinalTranscript: (finalText) => {
           setInput(finalText);
-          handleSend(finalText);
+          handleSendRef.current(finalText);
         },
         onMicLevel: (lvl) => setMicLevel(lvl),
         onListeningChange: (isOn) => {
@@ -439,7 +473,7 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
       });
     }
     return voiceRef.current;
-  }, [handleSend]);
+  }, []);
 
   const toggleMic = async () => {
     const vc = ensureVoiceController();
@@ -731,6 +765,62 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
         </div>
       </header>
 
+      {/* JARVIS views */}
+      <nav aria-label="JARVIS views" className="-mx-1 overflow-x-auto">
+        <div role="tablist" className="flex items-center gap-1.5 px-1 min-w-max">
+          {JARVIS_VIEWS.map((v) => {
+            const Icon = v.icon;
+            const active = jarvisView === v.id;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                id={`jarvis-tab-${v.id}`}
+                aria-selected={active}
+                aria-controls="jarvis-view-panel"
+                onClick={() => setJarvisView(v.id)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  active ? 'border-amber-400/60 bg-amber-500/15 text-amber-100' : 'border-white/10 bg-[#10151d] text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {v.label}
+                {v.id === 'memory' && pendingMemoryReviews > 0 && (
+                  <span className="ml-0.5 rounded-full bg-amber-500 px-1.5 text-[10px] font-semibold text-black" aria-label={`${pendingMemoryReviews} memories to review`}>
+                    {pendingMemoryReviews}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      <div id="jarvis-view-panel" role="tabpanel" aria-labelledby={`jarvis-tab-${jarvisView}`} className="flex flex-col gap-4">
+      {jarvisView === 'briefing' && (
+        <BriefingView
+          onAskJarvis={(m, prompt) => {
+            setModeId(m);
+            setJarvisView('talk');
+            if (prompt) setInput(prompt);
+          }}
+        />
+      )}
+      {jarvisView === 'gym' && <GymView />}
+      {jarvisView === 'memory' && <MemoryView />}
+      {jarvisView === 'weekly' && (
+        <WeeklyView
+          onAskJarvis={(m, prompt) => {
+            setModeId(m);
+            setJarvisView('talk');
+            if (prompt) setInput(prompt);
+          }}
+        />
+      )}
+
+      {jarvisView === 'talk' && (
+      <>
       {/* Central 3D Companion Core */}
       <BuddyCoreScene
         visualState={visualState}
@@ -905,6 +995,38 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
 
       {/* Quick-Action Shortcuts + Input + Explicit Voice Controls */}
       <div className="space-y-2.5">
+        {/* Conversation modes: each picks a specialist and a reasoning protocol */}
+        <div role="radiogroup" aria-label="Conversation mode" className="flex flex-wrap items-center gap-1.5">
+          {JARVIS_MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={modeId === m.id}
+              title={m.hint}
+              onClick={() => {
+                if (m.id === 'train') {
+                  setJarvisView('gym');
+                  return;
+                }
+                setModeId(m.id);
+              }}
+              className={`text-xs px-3 py-1 rounded-full border transition cursor-pointer ${
+                modeId === m.id
+                  ? 'border-amber-400/60 bg-amber-500/15 text-amber-100'
+                  : 'border-white/10 bg-[#10151d] hover:bg-white/10 text-slate-300'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+        {modeId !== 'talk' && (
+          <p className="text-[11px] text-slate-400">
+            {getJarvisMode(modeId).hint}
+            {getJarvisMode(modeId).agent && ` · ${COMPANION_AGENTS[getJarvisMode(modeId).agent!].name}`}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-1.5">
           {[
             { label: "What's happening?", prompt: "Hey Jarvis, what's happening across my projects and priorities?" },
@@ -1014,7 +1136,14 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
                 .filter(Boolean) as File[];
               if (imgFiles.length > 0) void handleAttachImages(imgFiles);
             }}
-            placeholder={micActive ? 'Listening... speak naturally' : 'Talk to JARVIS (or paste/attach screenshot)...'}
+            aria-label="Message JARVIS"
+            placeholder={
+              micActive
+                ? 'Listening... speak naturally'
+                : modeId === 'talk'
+                ? 'Talk to JARVIS (or paste/attach screenshot)...'
+                : getJarvisMode(modeId).placeholder
+            }
             className="flex-1 bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none min-w-0"
           />
 
@@ -1064,6 +1193,9 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
             </button>
           )}
         </form>
+      </div>
+      </>
+      )}
       </div>
 
       {/* ===================================================================== */}

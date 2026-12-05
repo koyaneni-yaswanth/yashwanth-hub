@@ -4,6 +4,7 @@
  * - public.memories <-> db.neo_memories
  * - public.user_preferences <-> db.settings (v3f_assessment_v2, pawan_shakti_pv_telemetry)
  */
+import { fromCloudMemory } from '../../lib/jarvis/memoryPolicy';
 import { db } from '../../db';
 import { getSupabaseClient, isSupabaseConfigured } from '../../lib/supabase';
 import { SyncQueueService } from './syncQueueService';
@@ -198,7 +199,7 @@ export async function reconcileCompanionTables(client: any, userId: string): Pro
       for (const r of remoteMems) {
         const l = localMap.get(r.id);
         if (!l || rowTimestampMs(r) > rowTimestampMs(l as any)) {
-          await db.companion_memories.put(r as any);
+          await db.companion_memories.put(fromCloudMemory(r, l));
           synced++;
         }
       }
@@ -283,9 +284,8 @@ export async function applyExtraRealtime(
     });
     broadcastExtraUpdate('user_preferences', id);
   } else if (table === 'companion_memories') {
-    const cleanRow = { ...(payload.new as Record<string, any>) };
-    delete cleanRow.embedding;
-    await db.companion_memories.put(cleanRow as any);
+    const local = await db.companion_memories.get(id);
+    await db.companion_memories.put(fromCloudMemory(payload.new as Record<string, any>, local));
     broadcastExtraUpdate('companion_memories', id);
   } else if (table === 'companion_timeline') {
     await db.companion_timeline.put(payload.new as any);

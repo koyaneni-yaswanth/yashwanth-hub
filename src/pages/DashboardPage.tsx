@@ -439,7 +439,7 @@ const DashboardHudShell: React.FC<ShellProps> = ({
     if (!pending) return;
     window.clearTimeout(pending.timer);
     pendingDeleteRef.current = null;
-    TaskService.commitRemove(pending.task.id);
+    TaskService.commitRemove(pending.task.id, pending.task.text);
   }, []);
 
   useEffect(() => {

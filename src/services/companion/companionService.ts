@@ -13,11 +13,21 @@ import { generateId, getTodayISO, toDueKey } from '../../lib/utils';
 import { beginAiThinking, endAiThinking } from '../../lib/aiActivity';
 import { DEFAULT_COMPANION_SETTINGS, buildJarvisSystemPrompt } from '../../lib/companionIdentity';
 import { containsSensitiveSecret, redactSensitiveSecrets } from '../../lib/companionSecurity';
+import { extractCandidateMemories, selectRelevantMemories, tokenJaccard } from '../../lib/memoryExtractor';
 import {
-  extractCandidateMemories,
-  reconcileCandidateMemory,
-  selectRelevantMemories,
-} from '../../lib/memoryExtractor';
+  buildMemoryContext,
+  confirmPatch,
+  correctionPatch,
+  fromCloudMemory,
+  isUsableAsFact,
+  memoryEvidenceClass,
+  outdatedPatch,
+  planExtractedCandidate,
+  toCloudMemory,
+} from '../../lib/jarvis/memoryPolicy';
+import { getJarvisMode, type JarvisModeId } from '../../lib/jarvis/modes';
+import { evidencePromptBlock } from '../../lib/jarvis/evidence';
+import { loadEvidenceInput } from '../jarvis/jarvisService';
 import { evaluateProactiveNotification, isScheduledBriefingDue } from '../../lib/notificationPolicy';
 import {
   classifyCompanionActionTier,
@@ -31,6 +41,7 @@ import type {
   AwarenessSourceRecord,
   BuddyAgentRole,
   CompanionMemoryCategory,
+  CompanionMemoryOrigin,
   CompanionMemoryRecord,
   CompanionTimelineItem,
   JarvisCompanionSettings,
@@ -162,7 +173,11 @@ export class CompanionService {
           });
         }
         if (Array.isArray(data.memories)) {
-          for (const m of data.memories) await db.companion_memories.put(m).catch(() => {});
+          // Merge, so local-only fields (origin, last verified, new categories) survive the sync.
+          for (const m of data.memories) {
+            const local = await db.companion_memories.get(m.id).catch(() => undefined);
+            await db.companion_memories.put(fromCloudMemory(m, local)).catch(() => {});
+          }
         }
         if (Array.isArray(data.timeline)) {
           for (const t of data.timeline) await db.companion_timeline.put(t).catch(() => {});
@@ -286,6 +301,8 @@ export class CompanionService {
     source?: CompanionMemoryRecord['source'];
     contradicts_id?: string;
     tags?: string[];
+    origin?: CompanionMemoryOrigin;
+    visibility?: CompanionMemoryRecord['visibility'];
   }): Promise<{ saved: CompanionMemoryRecord | null; error?: string }> {
     if (containsSensitiveSecret(input.content) || containsSensitiveSecret(input.title)) {
       const redacted = redactSensitiveSecrets(input.content).redacted;
@@ -298,25 +315,35 @@ export class CompanionService {
     }
 
     const now = new Date().toISOString();
+    const source = input.source || 'manual';
+    // Typed in by the user = confirmed; extracted from conversation = a suggestion awaiting review.
+    const origin: CompanionMemoryOrigin =
+      input.origin ??
+      (input.verified_by_user || source === 'manual' ? 'user_confirmed' : source === 'conversation' ? 'ai_suggestion' : 'observation');
+    const isSuggestion = origin === 'ai_suggestion' && !input.verified_by_user;
     const record: CompanionMemoryRecord = {
       id: input.id || generateId(),
       category: input.category,
       title: input.title.trim().slice(0, 180),
       content: input.content.trim().slice(0, 1500),
-      source: input.source || 'manual',
+      source,
       project: input.project,
       importance: Math.min(10, Math.max(1, input.importance ?? 7)),
-      confidence: input.verified_by_user ? 1.0 : 0.85,
+      confidence: origin === 'user_confirmed' ? 1.0 : isSuggestion ? 0.5 : 0.85,
       durability: input.durability || 'long_term',
-      verified_by_user: Boolean(input.verified_by_user),
+      verified_by_user: origin === 'user_confirmed',
+      // A suggestion only links to what it may contradict; it never supersedes anything.
       contradicts_id: input.contradicts_id,
-      status: 'active',
+      status: isSuggestion ? 'suggested' : 'active',
+      origin,
+      visibility: input.visibility,
+      last_verified_at: origin === 'user_confirmed' ? now : undefined,
       tags: input.tags || [input.category],
       created_at: now,
       updated_at: now,
     };
 
-    if (record.contradicts_id) {
+    if (record.contradicts_id && !isSuggestion) {
       await db.companion_memories.update(record.contradicts_id, {
         status: 'superseded',
         updated_at: now,
@@ -328,32 +355,110 @@ export class CompanionService {
       kind: 'learned_memory',
       source: record.source,
       project: record.project,
-      title: `Memory saved: ${record.title}`,
+      title: isSuggestion ? `Memory suggested (needs your review): ${record.title}` : `Memory saved: ${record.title}`,
       summary: `[${record.category}] ${record.content.slice(0, 180)}`,
       importance: record.importance >= 8 ? 'high' : 'normal',
       status: 'recorded',
-      metadata: { memoryId: record.id },
+      metadata: { memoryId: record.id, origin },
     });
 
-    // Best-effort cloud sync + pgvector embedding
+    await this.uploadMemory(record);
+    return { saved: record };
+  }
+
+  /** Best-effort cloud sync + pgvector embedding. Unconfirmed suggestions and private memories stay on this device. */
+  private static async uploadMemory(record: CompanionMemoryRecord): Promise<void> {
+    const row = toCloudMemory(record);
+    if (!row) return;
     try {
       const headers = await getAuthHeaders();
       if (headers.Authorization) {
         await fetch('/api/buddy?action=memory', {
           method: 'POST',
           headers,
-          body: JSON.stringify(record),
+          body: JSON.stringify(row),
         });
       }
     } catch {
       /* offline-safe */
     }
+  }
 
-    return { saved: record };
+  private static async patchMemory(
+    id: string,
+    patch: Partial<CompanionMemoryRecord>,
+    audit: { title: string; summary: string }
+  ): Promise<CompanionMemoryRecord | null> {
+    const existing = await db.companion_memories.get(id);
+    if (!existing) return null;
+    const next = { ...existing, ...patch } as CompanionMemoryRecord;
+    for (const key of Object.keys(next) as (keyof CompanionMemoryRecord)[]) if (next[key] === undefined) delete next[key];
+    await db.companion_memories.put(next);
+    await this.recordLocalTimeline({
+      kind: 'learned_memory',
+      source: 'manual',
+      project: next.project,
+      title: audit.title,
+      summary: audit.summary,
+      importance: 'normal',
+      status: 'recorded',
+      metadata: { memoryId: id },
+    });
+    await this.uploadMemory(next);
+    return next;
+  }
+
+  /** The user confirms a memory is true: it becomes a fact JARVIS may rely on. */
+  public static confirmMemory(id: string) {
+    return this.patchMemory(id, confirmPatch(new Date().toISOString()), {
+      title: 'Memory confirmed by you',
+      summary: `Marked as true: ${id}`,
+    });
+  }
+
+  /** The user rewrites a memory; the corrected wording becomes a confirmed fact. */
+  public static correctMemory(
+    id: string,
+    edit: { title?: string; content?: string; category?: CompanionMemoryCategory; project?: string }
+  ) {
+    if (containsSensitiveSecret(edit.content || '') || containsSensitiveSecret(edit.title || '')) {
+      return Promise.resolve(null);
+    }
+    return this.patchMemory(id, correctionPatch(edit, new Date().toISOString()), {
+      title: 'Memory corrected by you',
+      summary: (edit.content || edit.title || '').slice(0, 180),
+    });
+  }
+
+  /** The user says this is no longer true. Kept for history, never used as a fact. */
+  public static markMemoryOutdated(id: string) {
+    return this.patchMemory(id, outdatedPatch(new Date().toISOString()), {
+      title: 'Memory marked outdated by you',
+      summary: `No longer true: ${id}`,
+    });
+  }
+
+  /** private = never used in conversations; agents = available as context. */
+  public static setMemoryVisibility(id: string, visibility: 'private' | 'agents') {
+    return this.patchMemory(id, { visibility, updated_at: new Date().toISOString() }, {
+      title: visibility === 'private' ? 'Memory made private' : 'Memory shared with JARVIS agents',
+      summary: id,
+    });
   }
 
   public static async deleteMemory(id: string): Promise<void> {
+    const existing = await db.companion_memories.get(id);
     await db.companion_memories.delete(id);
+    await this.recordLocalTimeline({
+      kind: 'learned_memory',
+      source: 'manual',
+      project: existing?.project,
+      title: 'Memory deleted by you',
+      summary: existing ? `[${existing.category}] ${existing.title}` : id,
+      importance: 'normal',
+      status: 'recorded',
+      metadata: { memoryId: id },
+    });
     try {
       const headers = await getAuthHeaders();
       if (headers.Authorization) {
@@ -509,6 +614,8 @@ export class CompanionService {
     userMessage: string;
     history: AIChatMessage[];
     explicitAgent?: BuddyAgentRole;
+    /** JARVIS conversation mode (Talk, Think, Challenge, Plan day, Review, Research, Train, Reflect). */
+    modeId?: JarvisModeId;
     routeCategory?: 'FAST' | 'REASONING' | 'CODING' | 'MULTIMODAL' | 'LOCAL';
     privateOfflineOnly?: boolean;
     allowCloudFallback?: boolean;
@@ -526,7 +633,8 @@ export class CompanionService {
   }> {
     const cleanInput = String(options.userMessage || '').trim();
     const settings = await this.loadSettings();
-    const agent = selectCompanionAgent(cleanInput, options.explicitAgent);
+    const mode = getJarvisMode(options.modeId);
+    const agent = selectCompanionAgent(cleanInput, options.explicitAgent ?? mode.agent);
 
     beginAiThinking();
     try {
@@ -546,8 +654,9 @@ export class CompanionService {
           allowContacts: settings.allowExternalContactsMemory,
         });
         for (const cand of candidates) {
-          const rec = reconcileCandidateMemory(cand, memories);
-          if (rec.action === 'skip_duplicate') continue;
+          // Extracted memories are AI suggestions: saved for review, never as facts, never superseding anything.
+          const plan = planExtractedCandidate(cand, memories, tokenJaccard);
+          if (plan.action === 'skip_duplicate') continue;
           const res = await this.saveMemory({
             category: cand.category,
             title: cand.title,
@@ -556,15 +665,33 @@ export class CompanionService {
             importance: cand.importance,
             durability: cand.durability,
             source: 'conversation',
-            contradicts_id: rec.action === 'supersede' ? rec.supersedesId : undefined,
+            origin: 'ai_suggestion',
+            contradicts_id: plan.relatedId,
             tags: cand.tags,
           });
           if (res.saved) extractedCount++;
         }
       }
 
-      // 2. Hybrid retrieve relevant memories
-      const relevantMemories = selectRelevantMemories(cleanInput, memories, { limit: 8 });
+      // 2. Retrieve relevant memories: facts and unconfirmed suggestions are kept apart.
+      const now = new Date();
+      const factPool = memories.filter((m) => isUsableAsFact(m, now));
+      const suggestionPool = memories
+        .filter((m) => memoryEvidenceClass(m) === 'suggestion' && m.visibility !== 'private')
+        .map((m) => ({ ...m, status: 'active' as const }));
+      const relevantMemories = selectRelevantMemories(cleanInput, factPool, { limit: 8 });
+      const relevantSuggestions = selectRelevantMemories(cleanInput, suggestionPool, { limit: 3 });
+      const memoryContext = buildMemoryContext(relevantMemories, relevantSuggestions, now);
+
+      // 3. Evidence computed from records for the active mode (never guessed).
+      let evidenceBlock = '';
+      if (mode.evidence.length > 0) {
+        try {
+          evidenceBlock = evidencePromptBlock(await loadEvidenceInput(), mode.evidence);
+        } catch {
+          evidenceBlock = '';
+        }
+      }
 
       // 3. Build verified Hub workspace summary
       const today = getTodayISO();
@@ -588,10 +715,14 @@ export class CompanionService {
         settings,
         agentName: agent.name,
         agentPrompt: agent.systemGuidance,
-        memories: relevantMemories,
+        memoryContext,
+        modeProtocol: mode.protocol,
+        evidenceBlock,
         workspaceSnapshot: snapshotLines.join('\n'),
         awarenessSummary,
-        structuredTradeoffMode: /should|trade|plan|problem|bug|architecture|what's happening|brief/i.test(cleanInput),
+        structuredTradeoffMode:
+          mode.id !== 'think' && mode.id !== 'challenge' &&
+          /should|trade|plan|problem|bug|architecture|what's happening|brief/i.test(cleanInput),
       });
 
       const chatPrompt = `${systemPrompt}\n\nRECENT CONVERSATION:\n${options.history

@@ -273,7 +273,8 @@ test('Proactive Policy: overnight quiet hours, 6h dedup, critical override & mor
 });
 
 test('Specialized Agents, Routing & 3-Tier Permissions', () => {
-  assert.equal(Object.keys(COMPANION_AGENTS).length, 7);
+  // 7 JARVIS 4.0 domain agents + 4 personal-intelligence specialists (thinking, growth, strategy, accountability).
+  assert.equal(Object.keys(COMPANION_AGENTS).length, 11);
   assert.equal(selectCompanionAgent('Inspect AgileX PiPER CAN bus kinematics').id, 'robotics');
   assert.equal(selectCompanionAgent('Check GitHub commit and Vercel deploy logs').id, 'developer');
   assert.equal(selectCompanionAgent('Prepare Pawan Shakti TRL evidence').id, 'startup');

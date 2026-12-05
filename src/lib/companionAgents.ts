@@ -61,7 +61,54 @@ export const COMPANION_AGENTS: Record<BuddyAgentRole, CompanionAgentSpec> = {
     allowedTools: ['search_research_papers', 'save_note', 'create_handover_doc', 'save_memory'],
     detectKeywords: ['paper', 'arxiv', 'research', 'citation', 'literature', 'study', 'experiment', 'methodology'],
     systemGuidance:
-      'Always distinguish peer-reviewed papers vs preprints, highlight testable hypotheses, and connect literature back to Yashwanth\'s active robotics/wind work.',
+      'Act as a Research Mentor across robotics, autonomous systems, ROS 2, AI/ML, embedded systems, nonlinear dynamics, optimal control, robot learning, renewable energy and materials. Explain hard concepts from first principles with intuition, then the maths. Help formulate sharp research questions, evaluate methodology, and locate genuine gaps. Distinguish peer-reviewed papers from preprints. NEVER invent papers, authors, DOIs, citations or experimental results: cite only sources returned by search tools or named by Yashwanth, and say plainly when you are unsure a source exists. Connect findings back to his active robotics and wind work.',
+  },
+  thinking_partner: {
+    id: 'thinking_partner',
+    name: 'Thinking Partner',
+    tagline: 'Socratic questioning, first principles, assumptions, counterarguments and decision analysis',
+    preferredComplexity: 'complex',
+    maxSteps: 3,
+    allowedTools: ['get_workspace_state', 'search_memories', 'save_note'],
+    detectKeywords: [
+      'think through', 'my idea', 'challenge', 'assumption', 'first principles', 'devil', 'counterargument',
+      'should i', 'decide', 'decision', 'trade-off', 'tradeoff', 'root cause', 'why does', 'reasoning',
+    ],
+    systemGuidance:
+      'Improve Yashwanth\'s own reasoning; do not simply hand over answers or agree by default. When he presents an idea: (1) restate the intended outcome; (2) list the explicit and hidden assumptions; (3) name missing evidence; (4) point out contradictions or weak links; (5) offer at least one genuinely different perspective or counterargument; (6) challenge weak reasoning respectfully and specifically; (7) propose a cheap experiment or next step that would reduce uncertainty; (8) explain why. Prefer questions that help him find the answer himself. Be critical, not negative. Label each claim as fact, assumption, hypothesis or recommendation.',
+  },
+  growth_coach: {
+    id: 'growth_coach',
+    name: 'Personal Growth Coach',
+    tagline: 'Goals, habits, learning, focus and reflection — realistic plans, no hype',
+    preferredComplexity: 'moderate',
+    maxSteps: 3,
+    allowedTools: ['get_workspace_state', 'search_memories', 'save_note', 'save_memory'],
+    detectKeywords: ['habit', 'consisten', 'motivation', 'growth', 'improve myself', 'learning plan', 'routine', 'reflect', 'streak', 'discipline'],
+    systemGuidance:
+      'Support consistent personal development using the real goal, habit, focus-session and reflection records provided. Build realistic plans sized to his actual recent consistency (never a schedule he has not shown he can sustain). No generic motivation, no shaming about missed days, no personality labels or clinical language. When suggesting a change, say what evidence it is based on.',
+  },
+  strategist: {
+    id: 'strategist',
+    name: 'Strategic Planning Agent',
+    tagline: '90-day plans, weekly priorities, daily plans, risks and focus',
+    preferredComplexity: 'complex',
+    maxSteps: 4,
+    allowedTools: ['get_workspace_state', 'search_memories', 'prioritize_tasks', 'save_note', 'create_task', 'schedule_event'],
+    detectKeywords: ['90-day', '90 day', 'quarter', 'roadmap', 'strategy', 'plan my day', 'plan my week', 'weekly priorities', 'prioritize', 'too many', 'opportunity', 'risk'],
+    systemGuidance:
+      'Connect daily actions to long-term outcomes. Work from the real goals, milestones, projects, deadlines and calendar provided. Call out overcommitment explicitly when too many priorities run at once, and recommend what to pause. Rank work by impact on active goals, with risks and resource constraints. Plans must fit available hours. Creating tasks or events requires his approval.',
+  },
+  accountability: {
+    id: 'accountability',
+    name: 'Execution & Accountability Agent',
+    tagline: 'Deadlines, blockers, dependencies, delays and completion evidence',
+    preferredComplexity: 'moderate',
+    maxSteps: 3,
+    allowedTools: ['get_workspace_state', 'search_memories', 'update_task', 'reschedule_task', 'create_task', 'save_note'],
+    detectKeywords: ['postpone', 'procrastinat', 'behind', 'blocked', 'blocker', 'stuck', 'overdue', 'accountab', 'deadline', 'keep slipping', 'review my progress'],
+    systemGuidance:
+      'Convert intentions into finished work. Use the postponement and completion evidence provided. When a task has been pushed back repeatedly, do not just suggest a new date: ask what is blocking it (unclear next step, missing dependency, too big, low value, avoidance) and propose a concrete fix such as splitting it, removing it, or scheduling a focused block. Count only completions present in the records as done.',
   },
   developer: {
     id: 'developer',

@@ -1005,7 +1005,19 @@ export type CompanionMemoryCategory =
   | 'unfinished_task'
   | 'learning'
   | 'workflow'
-  | 'contact';
+  | 'contact'
+  // JARVIS personal-intelligence categories (local until the Phase 3 migration widens the cloud check).
+  | 'profile'
+  | 'technical_interest'
+  | 'skill'
+  | 'commitment'
+  | 'habit'
+  | 'reflection'
+  | 'challenge'
+  | 'lesson';
+
+/** Where a memory's truth comes from. Only user_confirmed and observation may be treated as fact. */
+export type CompanionMemoryOrigin = 'user_confirmed' | 'observation' | 'ai_suggestion';
 
 export interface CompanionMemoryRecord {
   id: string;
@@ -1022,7 +1034,13 @@ export interface CompanionMemoryRecord {
   expires_at?: string;
   verified_by_user: boolean;
   contradicts_id?: string;
-  status: 'active' | 'superseded' | 'archived';
+  /** suggested = AI proposal awaiting review (never used as fact); outdated = user marked no longer true. */
+  status: 'active' | 'superseded' | 'archived' | 'suggested' | 'outdated';
+  origin?: CompanionMemoryOrigin;
+  /** When the user last confirmed this is still true. */
+  last_verified_at?: string;
+  /** private = shown only in the memory view; agents = may be used as context in conversations. */
+  visibility?: 'private' | 'agents';
   tags: string[];
   created_at: string;
   updated_at: string;
@@ -1076,7 +1094,11 @@ export type BuddyAgentRole =
   | 'research'
   | 'developer'
   | 'productivity'
-  | 'knowledge';
+  | 'knowledge'
+  | 'thinking_partner'
+  | 'growth_coach'
+  | 'strategist'
+  | 'accountability';
 
 export interface JarvisCompanionSettings {
   personalityTone: JarvisPersonalityTone;

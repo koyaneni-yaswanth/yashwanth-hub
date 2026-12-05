@@ -1,6 +1,8 @@
 import Dexie, { type Table } from 'dexie';
 import { createSingleFlight, runWithLock, type LockManagerLike } from '../lib/singleFlight';
 import { planSeedRepair, seedAreaId } from './seedRepair';
+import type { TaskEvent } from '../lib/jarvis/evidence';
+import type { ThinkingAssessment } from '../lib/jarvis/thinkingGym';
 import { runWithWorkspaceHooksSuppressed } from '../services/sync/workspaceSync';
 import type {
   Task,
@@ -85,6 +87,10 @@ export class YashwanthHubDatabase extends Dexie {
   focus_sessions!: Table<FocusSession, string>;
   companion_memories!: Table<CompanionMemoryRecord, string>;
   companion_timeline!: Table<CompanionTimelineItem, string>;
+  /** JARVIS evidence: local log of task lifecycle changes (not cloud-synced yet). */
+  task_events!: Table<TaskEvent, string>;
+  /** JARVIS Thinking Gym assessment history (not cloud-synced yet). */
+  thinking_assessments!: Table<ThinkingAssessment, string>;
 
   constructor() {
     super('YashwanthHubDB');
@@ -158,6 +164,12 @@ export class YashwanthHubDatabase extends Dexie {
     this.version(10).stores({
       companion_memories: 'id, category, project, status, durability, importance, updated_at',
       companion_timeline: 'id, kind, source, status, importance, created_at',
+    });
+
+    // JARVIS personal intelligence: task evidence log + Thinking Gym history. Additive only.
+    this.version(11).stores({
+      task_events: 'id, task_id, kind, at',
+      thinking_assessments: 'id, exercise_id, type, level, created_at',
     });
   }
 }

@@ -1,3 +1,4 @@
+import type { TaskEvent } from '../../lib/jarvis/evidence';
 import type { Task } from '../../types';
 import { getTodayISO, toDueKey } from '../../lib/utils.ts';
 import { alignAnchorDay, buildNextOccurrence } from '../../lib/taskModel.ts';
@@ -55,12 +56,23 @@ export function createTaskMutations(
     onRemove?: (task: Task) => unknown;
     /** Called after a locally-deleted task is put back (undo). */
     onRestore?: (task: Task) => unknown;
+    /** Records task lifecycle evidence (created / rescheduled / completed / reopened / deleted) for JARVIS. */
+    onEvent?: (event: Omit<TaskEvent, 'id'>) => unknown;
   } = {}
 ) {
   const now = options.now ?? (() => new Date().toISOString());
   const today = options.today ?? getTodayISO;
   const newId = options.newId ?? (() => Math.random().toString(36).slice(2) + Date.now().toString(36));
   const onQueueError = options.onQueueError ?? ((err) => console.warn('[tasks] Could not queue cloud sync:', err));
+  // Evidence logging must never block or fail a task change.
+  const emit = async (event: Omit<TaskEvent, 'id'>) => {
+    if (!options.onEvent) return;
+    try {
+      await options.onEvent(event);
+    } catch (err) {
+      console.warn('[tasks] Could not record task event:', err);
+    }
+  };
 
   // Updates to the same task run one after another, each on the stored row, so a double-click
   // (two calls carrying the same stale task) can't both pass the "create next occurrence" check.
@@ -95,6 +107,7 @@ export function createTaskMutations(
       const timestamp = now();
       const task: Task = normaliseDue({ ...input, id: input.id ?? newId(), created_at: timestamp, updated_at: timestamp } as Task);
       await store.add(task);
+      await emit({ task_id: task.id, task_text: task.text, kind: 'created', to: task.due_date, at: timestamp });
       return { task, sync: await enqueue(task.id, 'INSERT', task) };
     },
 
@@ -125,6 +138,13 @@ export function createTaskMutations(
         await store.update(task.id, patch);
         const sync = await enqueue(task.id, 'UPDATE', updated);
 
+        const at = updated.updated_at;
+        if ('due_date' in changes && (current.due_date || '') !== (updated.due_date || '')) {
+          await emit({ task_id: task.id, task_text: updated.text, kind: 'rescheduled', from: current.due_date, to: updated.due_date, at });
+        }
+        if (changes.done === true && !current.done) await emit({ task_id: task.id, task_text: updated.text, kind: 'completed', at });
+        if (changes.done === false && current.done) await emit({ task_id: task.id, task_text: updated.text, kind: 'reopened', at });
+
         if (next) {
           await store.add(next);
           await enqueue(next.id, 'INSERT', next);
@@ -150,6 +170,7 @@ export function createTaskMutations(
     async remove(task: Task): Promise<TaskMutationResult> {
       await store.delete(task.id);
       await options.onRemove?.(task);
+      await emit({ task_id: task.id, task_text: task.text, kind: 'deleted', at: now() });
       return { task, sync: await enqueue(task.id, 'DELETE', { id: task.id }) };
     },
 
@@ -160,7 +181,8 @@ export function createTaskMutations(
     },
 
     /** Sends a held delete to the cloud once the undo window closes. */
-    commitRemove(taskId: string): Promise<SyncOutcome> {
+    async commitRemove(taskId: string, taskText = ''): Promise<SyncOutcome> {
+      await emit({ task_id: taskId, task_text: taskText, kind: 'deleted', at: now() });
       return enqueue(taskId, 'DELETE', { id: taskId });
     },
 
@@ -173,6 +195,7 @@ export function createTaskMutations(
     async removeMany(tasks: Task[]): Promise<SyncOutcome[]> {
       await store.bulkDelete(tasks.map((t) => t.id));
       for (const t of tasks) await options.onRemove?.(t);
+      for (const t of tasks) await emit({ task_id: t.id, task_text: t.text, kind: 'deleted', at: now() });
       const outcomes: SyncOutcome[] = [];
       for (const t of tasks) outcomes.push(await enqueue(t.id, 'DELETE', { id: t.id }));
       return outcomes;
