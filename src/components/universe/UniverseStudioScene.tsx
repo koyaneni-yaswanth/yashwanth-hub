@@ -1425,6 +1425,21 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
         let lastNow = performance.now();
         let raf = 0;
         let firstFrameReported = false;
+        let isOnScreen = true;
+        const visObs =
+          typeof IntersectionObserver !== 'undefined'
+            ? new IntersectionObserver(
+                (entries) => {
+                  const visibleNow = entries.some((e) => e.isIntersecting);
+                  if (visibleNow && !isOnScreen) {
+                    lastNow = performance.now();
+                  }
+                  isOnScreen = visibleNow;
+                },
+                { threshold: 0.05 }
+              )
+            : null;
+        visObs?.observe(mount);
         // Precompile every material before the first frame. Without this, the first
         // postfx.render() compiles all shader programs synchronously and freezes the
         // page (measured: 34.8s single long task on a software GPU). compileAsync uses
@@ -1433,7 +1448,7 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
 
         const tick = (now: number) => {
           raf = requestAnimationFrame(tick);
-          if (document.hidden || !shaderState.ready) return;
+          if (document.hidden || !isOnScreen || !shaderState.ready) return;
           const dt = Math.min(0.05, (now - lastNow) / 1000);
           lastNow = now;
           const t = now / 1000;
@@ -1672,6 +1687,7 @@ export const UniverseStudioScene: React.FC<UniverseStudioSceneProps> = ({
           unwatchContextLoss();
           onRegisterCaptureRef.current?.(null);
           cancelAnimationFrame(raf);
+          visObs?.disconnect();
           resizeObs.disconnect();
           renderer.domElement.removeEventListener('pointermove', onPointerMove);
           renderer.domElement.removeEventListener('pointerdown', onPointerDown);

@@ -264,6 +264,8 @@ export class ScrollTideController {
 
   private rafId = 0;
   private disposed = false;
+  private isOnScreen = true;
+  private visObs: IntersectionObserver | null = null;
   private lastTime = 0;
   private elapsed = 0;
 
@@ -333,6 +335,20 @@ export class ScrollTideController {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
     this.renderer = renderer;
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.visObs = new IntersectionObserver(
+        (entries) => {
+          const visibleNow = entries.some((e) => e.isIntersecting);
+          if (visibleNow && !this.isOnScreen) {
+            this.lastTime = performance.now();
+          }
+          this.isOnScreen = visibleNow;
+        },
+        { threshold: 0.05 }
+      );
+      this.visObs.observe(this.canvas);
+    }
 
     this.unwatchLoss = watchContextLoss(this.canvas, () => {
       this.onContextLost();
@@ -959,6 +975,7 @@ export class ScrollTideController {
   private animate = (now: number): void => {
     if (this.disposed) return;
     this.rafId = requestAnimationFrame(this.animate);
+    if (document.hidden || !this.isOnScreen) return;
 
     const dt = Math.min((now - this.lastTime) / 1000, 0.05);
     this.lastTime = now;
@@ -1033,6 +1050,8 @@ export class ScrollTideController {
     if (this.disposed) return;
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
+    this.visObs?.disconnect();
+    this.visObs = null;
     this.unwatchLoss?.();
     this.controls?.dispose();
 

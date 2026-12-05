@@ -53,6 +53,100 @@ function disposeObjectTree(THREE: typeof import('three'), root: import('three').
   void THREE;
 }
 
+/** Build an extruded spur gear geometry with real involute-style teeth and center bore. */
+function createGearGeometry(
+  THREE: typeof import('three'),
+  opts: { teeth: number; pitchRadius: number; toothDepth: number; thickness: number; boreRadius: number }
+): import('three').ExtrudeGeometry {
+  const { teeth, pitchRadius, toothDepth, thickness, boreRadius } = opts;
+  const shape = new THREE.Shape();
+  const rootR = pitchRadius - toothDepth * 0.55;
+  const tipR = pitchRadius + toothDepth * 0.45;
+  const step = (Math.PI * 2) / teeth;
+
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i * step;
+    const a1 = a0 + step * 0.18;
+    const a2 = a0 + step * 0.32;
+    const a3 = a0 + step * 0.54;
+    const a4 = a0 + step * 0.68;
+
+    const p0x = Math.cos(a0) * rootR;
+    const p0y = Math.sin(a0) * rootR;
+    if (i === 0) shape.moveTo(p0x, p0y);
+    else shape.lineTo(p0x, p0y);
+
+    shape.lineTo(Math.cos(a1) * rootR, Math.sin(a1) * rootR);
+    shape.lineTo(Math.cos(a2) * tipR, Math.sin(a2) * tipR);
+    shape.lineTo(Math.cos(a3) * tipR, Math.sin(a3) * tipR);
+    shape.lineTo(Math.cos(a4) * rootR, Math.sin(a4) * rootR);
+  }
+  shape.closePath();
+
+  if (boreRadius > 0.004) {
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, boreRadius, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+  }
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: thickness,
+    bevelEnabled: true,
+    bevelThickness: 0.004,
+    bevelSize: 0.004,
+    bevelSegments: 1,
+    curveSegments: 12,
+  });
+  geo.center();
+  return geo;
+}
+
+/** Build an extruded internal ring gear with inward-facing teeth. */
+function createRingGearGeometry(
+  THREE: typeof import('three'),
+  opts: { teeth: number; innerPitchRadius: number; outerRadius: number; toothDepth: number; thickness: number }
+): import('three').ExtrudeGeometry {
+  const { teeth, innerPitchRadius, outerRadius, toothDepth, thickness } = opts;
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, outerRadius, 0, Math.PI * 2, false);
+
+  const hole = new THREE.Path();
+  const rootR = innerPitchRadius + toothDepth * 0.5;
+  const tipR = innerPitchRadius - toothDepth * 0.5;
+  const step = (Math.PI * 2) / teeth;
+
+  for (let i = teeth - 1; i >= 0; i--) {
+    const a0 = i * step;
+    const a4 = a0 + step * 0.68;
+    const a3 = a0 + step * 0.54;
+    const a2 = a0 + step * 0.32;
+    const a1 = a0 + step * 0.18;
+
+    const pEndx = Math.cos(a0 + step) * rootR;
+    const pEndy = Math.sin(a0 + step) * rootR;
+    if (i === teeth - 1) hole.moveTo(pEndx, pEndy);
+    else hole.lineTo(pEndx, pEndy);
+
+    hole.lineTo(Math.cos(a4) * rootR, Math.sin(a4) * rootR);
+    hole.lineTo(Math.cos(a3) * tipR, Math.sin(a3) * tipR);
+    hole.lineTo(Math.cos(a2) * tipR, Math.sin(a2) * tipR);
+    hole.lineTo(Math.cos(a1) * rootR, Math.sin(a1) * rootR);
+  }
+  hole.closePath();
+  shape.holes.push(hole);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: thickness,
+    bevelEnabled: true,
+    bevelThickness: 0.004,
+    bevelSize: 0.004,
+    bevelSegments: 1,
+    curveSegments: 16,
+  });
+  geo.center();
+  return geo;
+}
+
 export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
   preset,
   title,
@@ -75,6 +169,8 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
   const [jointJ1Deg, setJointJ1Deg] = useState(18);
   const [jointJ2Deg, setJointJ2Deg] = useState(-28);
   const [jointJ3Deg, setJointJ3Deg] = useState(42);
+  const [windSpeedMs, setWindSpeedMs] = useState(6.0);
+  const [showAirflow, setShowAirflow] = useState(true);
   const [cutawayEnabled, setCutawayEnabled] = useState(false);
   const [cutawayY, setCutawayY] = useState(1.25);
   const [cameraPreset, setCameraPreset] = useState<CadCameraPresetId>('iso');
@@ -95,6 +191,8 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
     jointJ1Deg,
     jointJ2Deg,
     jointJ3Deg,
+    windSpeedMs,
+    showAirflow,
     cutawayEnabled,
     cutawayY,
   });
@@ -110,6 +208,8 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
       jointJ1Deg,
       jointJ2Deg,
       jointJ3Deg,
+      windSpeedMs,
+      showAirflow,
       cutawayEnabled,
       cutawayY,
     };
@@ -123,6 +223,8 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
     jointJ1Deg,
     jointJ2Deg,
     jointJ3Deg,
+    windSpeedMs,
+    showAirflow,
     cutawayEnabled,
     cutawayY,
   ]);
@@ -268,6 +370,11 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
         let robotJ2: import('three').Group | null = null;
         let robotJ3: import('three').Group | null = null;
         let rotorSpinner: import('three').Group | null = null;
+        let sunGearMesh: import('three').Mesh | null = null;
+        let planetCarrier: import('three').Group | null = null;
+        const planetMeshes: import('three').Mesh[] = [];
+        let airflowPoints: import('three').Points | null = null;
+        let airflowPositions: Float32Array | null = null;
 
         if (uploadedBlobUrl) {
           try {
@@ -359,21 +466,71 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
           generator.traverse((o) => (o.userData.partId = 'generator'));
           registerPart('generator', generator, new THREE.Vector3(0, 0, -0.1));
 
-          // Planetary gearbox stage
+          // Toothed Planetary Gearbox Stage (Z_sun = 12, Z_planet = 12, Z_ring = 36 -> 4:1 step-up)
           const gearbox = new THREE.Group();
-          const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 28, 1, true), makeMat('#8BA8C8', 0.85, 0.25));
-          ring.rotation.x = Math.PI / 2;
-          ring.position.set(0, 1.32, 0.34);
-          gearbox.add(ring);
+          gearbox.position.set(0, 1.32, 0.34);
+
+          const ringGeo = createRingGearGeometry(THREE, {
+            teeth: 36,
+            innerPitchRadius: 0.21,
+            outerRadius: 0.255,
+            toothDepth: 0.022,
+            thickness: 0.14,
+          });
+          const ringMesh = new THREE.Mesh(ringGeo, makeMat('#8BA8C8', 0.85, 0.24));
+          gearbox.add(ringMesh);
+
+          const sunGeo = createGearGeometry(THREE, {
+            teeth: 12,
+            pitchRadius: 0.07,
+            toothDepth: 0.022,
+            thickness: 0.15,
+            boreRadius: 0.022,
+          });
+          sunGearMesh = new THREE.Mesh(sunGeo, makeMat('#2dd4bf', 0.82, 0.22, '#0f766e'));
+          gearbox.add(sunGearMesh);
+
+          planetCarrier = new THREE.Group();
+          const planetGeo = createGearGeometry(THREE, {
+            teeth: 12,
+            pitchRadius: 0.07,
+            toothDepth: 0.022,
+            thickness: 0.13,
+            boreRadius: 0.018,
+          });
+          const planetMat = makeMat('#F59E0B', 0.8, 0.25);
           for (let i = 0; i < 3; i++) {
             const ang = (i * Math.PI * 2) / 3;
-            const planet = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.15, 16), makeMat('#F59E0B', 0.8, 0.25));
-            planet.rotation.x = Math.PI / 2;
-            planet.position.set(Math.cos(ang) * 0.12, 1.32 + Math.sin(ang) * 0.12, 0.34);
-            gearbox.add(planet);
+            const planet = new THREE.Mesh(planetGeo, planetMat);
+            planet.position.set(Math.cos(ang) * 0.14, Math.sin(ang) * 0.14, 0);
+            planetMeshes.push(planet);
+            planetCarrier.add(planet);
           }
+          gearbox.add(planetCarrier);
           gearbox.traverse((o) => (o.userData.partId = 'gearbox'));
           registerPart('gearbox', gearbox, new THREE.Vector3(0, 0, 0.32));
+
+          // 3D Airflow Streamlines passing through the rotor disk
+          const streamCount = 180;
+          airflowPositions = new Float32Array(streamCount * 3);
+          for (let i = 0; i < streamCount; i++) {
+            const angle = (i * 2.39996) % (Math.PI * 2);
+            const r = 0.18 + ((i * 37) % 100) / 100 * 1.05;
+            airflowPositions[i * 3] = Math.cos(angle) * r;
+            airflowPositions[i * 3 + 1] = 1.32 + Math.sin(angle) * r;
+            airflowPositions[i * 3 + 2] = 2.1 - ((i / streamCount) * 3.8);
+          }
+          const airflowGeo = new THREE.BufferGeometry();
+          airflowGeo.setAttribute('position', new THREE.BufferAttribute(airflowPositions, 3));
+          const airflowMat = new THREE.PointsMaterial({
+            color: '#5ce3e8',
+            size: 0.032,
+            transparent: true,
+            opacity: 0.65,
+            depthWrite: false,
+          });
+          airflowPoints = new THREE.Points(airflowGeo, airflowMat);
+          rootGroup.add(airflowPoints);
 
           // Hub nosecone (lathed parabolic spinner)
           const hub = new THREE.Group();
@@ -558,9 +715,30 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
 
         let raf = 0;
         let lastTs = performance.now();
+        let isOnScreen = true;
+        const prefersReduced =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const visObs =
+          typeof IntersectionObserver !== 'undefined'
+            ? new IntersectionObserver(
+                (entries) => {
+                  const visibleNow = entries.some((e) => e.isIntersecting);
+                  if (visibleNow && !isOnScreen) {
+                    lastTs = performance.now();
+                  }
+                  isOnScreen = visibleNow;
+                },
+                { threshold: 0.05 }
+              )
+            : null;
+        visObs?.observe(mount);
+
         const tick = (now: number) => {
           raf = requestAnimationFrame(tick);
-          if (document.hidden) return;
+          if (document.hidden || !isOnScreen) return;
           const dt = Math.min(0.05, (now - lastTs) / 1000);
           lastTs = now;
 
@@ -599,8 +777,40 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
             node.group.position.copy(node.basePos).addScaledVector(node.explodeVec, c.exploded);
           }
 
-          if (rotorSpinner && c.autoRotate) {
-            rotorSpinner.rotation.z -= dt * 1.9;
+          if (rotorSpinner && !prefersReduced) {
+            // Wind speed drives rotor angular velocity (rad/s), planetary carrier, planets (-3x), and sun (+4x step-up)
+            const omegaCarrier = c.windSpeedMs * 0.32;
+            const dTheta = dt * omegaCarrier;
+            rotorSpinner.rotation.z -= dTheta;
+            if (planetCarrier && sunGearMesh) {
+              planetCarrier.rotation.z -= dTheta;
+              sunGearMesh.rotation.z -= dTheta * 4;
+              for (const pm of planetMeshes) {
+                pm.rotation.z += dTheta * 3;
+              }
+            }
+          }
+          if (airflowPoints && airflowPositions) {
+            airflowPoints.visible = c.showAirflow && !prefersReduced && c.windSpeedMs > 0.2;
+            if (airflowPoints.visible) {
+              const flowVel = c.windSpeedMs * 0.45;
+              for (let i = 0; i < airflowPositions.length; i += 3) {
+                let z = airflowPositions[i + 2] - dt * flowVel;
+                if (z < -1.7) z = 2.1;
+                airflowPositions[i + 2] = z;
+                // Gentle wake swirl downstream of the rotor disk (z < 0.56)
+                if (z < 0.56) {
+                  const x = airflowPositions[i];
+                  const y = airflowPositions[i + 1] - 1.32;
+                  const swirl = dt * c.windSpeedMs * 0.11;
+                  const cosS = Math.cos(swirl);
+                  const sinS = Math.sin(swirl);
+                  airflowPositions[i] = x * cosS - y * sinS;
+                  airflowPositions[i + 1] = 1.32 + x * sinS + y * cosS;
+                }
+              }
+              airflowPoints.geometry.attributes.position.needsUpdate = true;
+            }
           }
           if (robotJ1 && robotJ2 && robotJ3) {
             robotJ1.rotation.y = (c.jointJ1Deg * Math.PI) / 180;
@@ -632,6 +842,7 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
 
         cleanup = () => {
           cancelAnimationFrame(raf);
+          visObs?.disconnect();
           resizeObs.disconnect();
           renderer.domElement.removeEventListener('click', handleClick);
           orbit.dispose();
@@ -909,6 +1120,62 @@ export const EngineeringModelViewer: React.FC<EngineeringModelViewerProps> = ({
                   className="w-full accent-[var(--hub-accent)]"
                 />
               </label>
+
+              {preset === 'pawan-turbine' && (
+                <div className="space-y-2.5 p-2.5 rounded-xl bg-[var(--hub-surface)] border border-[var(--hub-line)] text-[11px]">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-[var(--hub-ink)]">PAWAN SHAKTI Drivetrain Lab</span>
+                    <button
+                      type="button"
+                      onClick={() => setShowAirflow((v) => !v)}
+                      aria-pressed={showAirflow}
+                      className={`px-2 py-0.5 rounded border font-mono text-[10px] cursor-pointer ${
+                        showAirflow
+                          ? 'border-[var(--hub-accent)] text-[var(--hub-accent)] bg-[var(--hub-accent)]/10'
+                          : 'border-[var(--hub-line)] text-[var(--hub-muted)]'
+                      }`}
+                    >
+                      {showAirflow ? 'Airflow: ON' : 'Airflow: OFF'}
+                    </button>
+                  </div>
+                  <label className="block space-y-1">
+                    <span className="flex justify-between text-[var(--hub-muted)]">
+                      <span>Wind Speed</span>
+                      <span className="font-mono font-semibold text-[var(--hub-ink)]">{windSpeedMs.toFixed(1)} m/s</span>
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={14}
+                      step={0.5}
+                      value={windSpeedMs}
+                      onChange={(e) => setWindSpeedMs(Number(e.target.value))}
+                      aria-label="Simulated wind speed in meters per second"
+                      className="w-full accent-[var(--hub-accent)]"
+                    />
+                  </label>
+                  <dl className="grid grid-cols-2 gap-1.5 pt-1 border-t border-[var(--hub-line)] font-mono text-[10px]">
+                    <div>
+                      <dt className="text-[var(--hub-muted)]">Rotor RPM</dt>
+                      <dd className="font-semibold text-[var(--hub-ink)]">{Math.round(windSpeedMs * 18)} rpm</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[var(--hub-muted)]">Sun Gear (4:1)</dt>
+                      <dd className="font-semibold text-[var(--hub-accent)]">{Math.round(windSpeedMs * 72)} rpm</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[var(--hub-muted)]">Gear Teeth</dt>
+                      <dd className="font-semibold text-[var(--hub-ink)]">12S / 12P / 36R</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[var(--hub-muted)]">Sim Aero Power</dt>
+                      <dd className="font-semibold text-[var(--hub-amber)]">
+                        {Math.round(0.5 * 1.225 * 0.785 * 0.34 * Math.pow(windSpeedMs, 3))} W
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              )}
 
               {preset === 'piper-arm' && (
                 <div className="space-y-2 p-2.5 rounded-xl bg-[var(--hub-surface)] border border-[var(--hub-line)] text-[11px]">
