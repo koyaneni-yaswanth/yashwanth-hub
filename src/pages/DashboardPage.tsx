@@ -44,6 +44,7 @@ import { HudAiCaptureBar } from '../components/jarvis/HudAiCaptureBar';
 import { NatureEngineeringShowcase } from '../components/home/NatureEngineeringShowcase';
 import { EditorialHomeDeck } from '../components/home/EditorialHomeDeck';
 import { DailyShutdownModal } from '../components/home/DailyShutdownModal';
+import { CinematicHero } from '../components/home/CinematicHero';
 
 interface DashboardPageProps {
   currentArea: string;
@@ -574,6 +575,12 @@ const DashboardHudShell: React.FC<ShellProps> = ({
 
   return (
     <div className="relative flex-1 flex flex-col gap-8 max-w-6xl w-full mx-auto px-2 sm:px-4 py-4 sm:py-6">
+      {/* Cinematic Hero Experience */}
+      <CinematicHero
+        onEnterStudio={() => setShowExtendedStage(true)}
+        onScrollToNext={() => setShowExtendedStage(true)}
+      />
+
       {/* Calm Asymmetric 12-Column Editorial Home */}
       <EditorialHomeDeck
         today={today}
