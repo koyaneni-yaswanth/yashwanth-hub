@@ -6,6 +6,10 @@
 //   strict factual grounding separating Verified Facts, Estimates, Recommendations & Unknowns,
 //   Level 2 write-action previews requiring explicit human approval, and grounded fallback when keys are absent.
 
+export const config = {
+  maxDuration: 60,
+};
+
 import {
   AI_TOOL_DEFINITIONS,
   buildDeterministicGroundedResponse,
@@ -365,7 +369,7 @@ async function runGeminiWithTools(
   let finalText = '';
 
   for (let round = 0; round < 4; round++) {
-    const isThinkingModel = /^gemini-(2\.5|3)/i.test(activeModel);
+    const isGemini25 = /^gemini-2\.5/i.test(activeModel);
     const isPro = /-pro\b/i.test(activeModel);
     const payloadBody = JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -373,7 +377,7 @@ async function runGeminiWithTools(
       tools: [{ functionDeclarations: toGeminiFunctionDeclarations() }],
       generationConfig: {
         maxOutputTokens: 2048,
-        ...(isThinkingModel ? { thinkingConfig: { thinkingBudget: isPro ? 512 : 0 } } : {}),
+        ...(isGemini25 ? { thinkingConfig: { thinkingBudget: isPro ? 512 : 0 } } : {}),
       },
     });
 
@@ -407,7 +411,7 @@ async function runGeminiWithTools(
       (!resp || resp.status === 404 || resp.status === 503 || resp.status === 400 || resp.status === 429);
     if (shouldFallback && fallbackModel) {
       activeModel = fallbackModel;
-      const fbIsThinking = /^gemini-(2\.5|3)/i.test(activeModel);
+      const fbIsGemini25 = /^gemini-2\.5/i.test(activeModel);
       const fbIsPro = /-pro\b/i.test(activeModel);
       const fbBody = JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -415,7 +419,7 @@ async function runGeminiWithTools(
         tools: [{ functionDeclarations: toGeminiFunctionDeclarations() }],
         generationConfig: {
           maxOutputTokens: 2048,
-          ...(fbIsThinking ? { thinkingConfig: { thinkingBudget: fbIsPro ? 512 : 0 } } : {}),
+          ...(fbIsGemini25 ? { thinkingConfig: { thinkingBudget: fbIsPro ? 512 : 0 } } : {}),
         },
       });
       resp = await fetchImpl(
@@ -451,7 +455,11 @@ async function runGeminiWithTools(
     const fnCalls = parts.filter((p: any) => p.functionCall);
 
     if (fnCalls.length === 0) {
-      finalText = parts.map((p: any) => p.text || '').join('\n').trim();
+      finalText = parts
+        .filter((p: any) => !p.thought && typeof p.text === 'string')
+        .map((p: any) => p.text)
+        .join('\n')
+        .trim();
       break;
     }
 
@@ -521,7 +529,7 @@ async function runGeminiStreamingWithTools(
   let finalText = '';
 
   for (let round = 0; round < 4; round++) {
-    const isThinkingModel = /^gemini-(2\.5|3)/i.test(activeModel);
+    const isGemini25 = /^gemini-2\.5/i.test(activeModel);
     const isPro = /-pro\b/i.test(activeModel);
     const payloadBody = JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -529,7 +537,7 @@ async function runGeminiStreamingWithTools(
       tools: [{ functionDeclarations: toGeminiFunctionDeclarations() }],
       generationConfig: {
         maxOutputTokens: 2048,
-        ...(isThinkingModel ? { thinkingConfig: { thinkingBudget: isPro ? 512 : 0 } } : {}),
+        ...(isGemini25 ? { thinkingConfig: { thinkingBudget: isPro ? 512 : 0 } } : {}),
       },
     });
 
@@ -558,7 +566,7 @@ async function runGeminiStreamingWithTools(
       (!resp || resp.status === 404 || resp.status === 503 || resp.status === 400 || resp.status === 429);
     if (shouldFallback && fallbackModel) {
       activeModel = fallbackModel;
-      const fbIsThinking = /^gemini-(2\.5|3)/i.test(activeModel);
+      const fbIsGemini25 = /^gemini-2\.5/i.test(activeModel);
       const fbIsPro = /-pro\b/i.test(activeModel);
       const fbBody = JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -566,7 +574,7 @@ async function runGeminiStreamingWithTools(
         tools: [{ functionDeclarations: toGeminiFunctionDeclarations() }],
         generationConfig: {
           maxOutputTokens: 2048,
-          ...(fbIsThinking ? { thinkingConfig: { thinkingBudget: fbIsPro ? 512 : 0 } } : {}),
+          ...(fbIsGemini25 ? { thinkingConfig: { thinkingBudget: fbIsPro ? 512 : 0 } } : {}),
         },
       });
       resp = await fetchImpl(
@@ -622,7 +630,7 @@ async function runGeminiStreamingWithTools(
               roundParts.push(p);
               if (p.functionCall) {
                 fnCalls.push(p);
-              } else if (typeof p.text === 'string' && p.text.length > 0) {
+              } else if (!p.thought && typeof p.text === 'string' && p.text.length > 0) {
                 roundText += p.text;
                 onToken?.(p.text);
               }
@@ -1300,6 +1308,10 @@ export function createAiChatHandler(
               const geminiKey = (effectiveEnv.GEMINI_API_KEY || '').trim();
               const resolved = await resolveGeminiModel(geminiKey, modelId);
               resolvedModelId = resolved.primary;
+              const safeFallback =
+                /^gemini-3/i.test(resolved.primary) && resolved.fallback !== 'gemini-2.5-flash'
+                  ? 'gemini-2.5-flash'
+                  : resolved.fallback;
               if (wantsStream) {
                 streamedInline = true;
                 return await runGeminiStreamingWithTools(
@@ -1309,7 +1321,7 @@ export function createAiChatHandler(
                   history,
                   systemPrompt,
                   snapshot,
-                  resolved.fallback,
+                  safeFallback,
                   (delta) => writeSseEvent(res, { type: 'token', delta }),
                   (toolMeta) => writeSseEvent(res, { type: 'tool', ...toolMeta }),
                   fetchImpl,
@@ -1323,7 +1335,7 @@ export function createAiChatHandler(
                 history,
                 systemPrompt,
                 snapshot,
-                resolved.fallback,
+                safeFallback,
                 images,
                 fetchImpl
               );
