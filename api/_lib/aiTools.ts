@@ -616,11 +616,14 @@ export interface GroundedResponsePayload {
  * are absent or unreachable. Every factual claim traces strictly to queried snapshot records.
  */
 export function buildDeterministicGroundedResponse(
-  query: string,
+  rawQuery: string,
   snapshot: WorkspaceSnapshot,
   projectScopeId?: string
 ): GroundedResponsePayload {
-  const lower = (query || '').toLowerCase();
+  // Guard: if a caller ever passes a combined system+conversation prompt, extract only the last user turn.
+  const extractedMatch = (rawQuery || '').match(/(?:^|\n)Yashwanth:\s*([\s\S]*?)(?:\nJARVIS:\s*)?$/i);
+  const query = (extractedMatch ? extractedMatch[1] : rawQuery || '').trim();
+  const lower = query.toLowerCase();
   const todayISO = snapshot.todayISO || new Date().toISOString().slice(0, 10);
   const tomorrowISO = computeAddDaysISO(todayISO, 1);
 
@@ -634,6 +637,35 @@ export function buildDeterministicGroundedResponse(
   const scopeProject = projectScopeId
     ? (snapshot.projects || []).find((p) => p.id === projectScopeId)
     : undefined;
+
+  // Intent 0: Simple Greeting / Check-in
+  if (/^(hi|hello|hey|yo|sup|good\s+(morning|afternoon|evening)|namaste)[!.,\s]*$/i.test(lower)) {
+    const openTasks = (snapshot.tasks || []).filter((t: any) => !t.done);
+    const overdueCount = openTasks.filter((t: any) => t.due_date && t.due_date < todayISO).length;
+    const dueTodayCount = openTasks.filter((t: any) => t.due_date === todayISO).length;
+    const topTask = openTasks.find((t: any) => t.starred) || openTasks[0];
+    const activeProjects = (snapshot.projects || []).filter((p: any) => p.status === 'active');
+
+    verifiedFacts.push(`Open tasks: ${openTasks.length} (${overdueCount} overdue, ${dueTodayCount} due today).`);
+    if (activeProjects.length > 0) {
+      verifiedFacts.push(`Active projects: ${activeProjects.map((p: any) => p.title).slice(0, 3).join('; ')}.`);
+    }
+    if (topTask) {
+      recommendations.push(`Top priority on your board: "${topTask.text}" (${topTask.area || 'General'}).`);
+    } else {
+      recommendations.push('Your task list is clear. Tell me what you want to plan, build, or think through.');
+    }
+
+    return formatGroundedPayload({
+      headline: `Hey Yashwanth — ready when you are. You have ${openTasks.length} open task${openTasks.length === 1 ? '' : 's'}${overdueCount > 0 ? ` (${overdueCount} overdue)` : ''} across ${activeProjects.length} active project${activeProjects.length === 1 ? '' : 's'}.`,
+      verifiedFacts,
+      estimates,
+      recommendations,
+      unknowns,
+      toolResults,
+      proposedActions,
+    });
+  }
 
   // Intent 1: Task / Event Creation Requests
   if (

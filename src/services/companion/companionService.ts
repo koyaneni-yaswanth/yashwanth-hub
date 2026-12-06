@@ -725,11 +725,6 @@ export class CompanionService {
           /should|trade|plan|problem|bug|architecture|what's happening|brief/i.test(cleanInput),
       });
 
-      const chatPrompt = `${systemPrompt}\n\nRECENT CONVERSATION:\n${options.history
-        .slice(-6)
-        .map((m) => `${m.role === 'user' ? 'Yashwanth' : 'JARVIS'}: ${m.content}`)
-        .join('\n')}\nYashwanth: ${cleanInput}\nJARVIS:`;
-
       let replyText = '';
       let providerUsed = 'local_heuristic';
       let modelUsed = 'jarvis-offline';
@@ -737,7 +732,7 @@ export class CompanionService {
 
       try {
         const aiRes = await AIGateway.streamPrompt(
-          chatPrompt,
+          cleanInput,
           {
             mode: agent.id === 'startup' ? 'startup' : agent.id === 'research' ? 'research' : 'personal',
             provider: settings.preferredProvider === 'auto' ? 'auto' : (settings.preferredProvider as any),
@@ -745,6 +740,8 @@ export class CompanionService {
             routeCategory: options.routeCategory,
             privateOfflineOnly: options.privateOfflineOnly,
             allowCloudFallback: options.allowCloudFallback,
+            systemPrompt,
+            history: options.history.slice(-8).map((m) => ({ role: m.role, content: m.content })),
             images: options.images,
             signal: options.signal,
           },
