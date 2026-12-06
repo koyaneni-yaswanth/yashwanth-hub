@@ -159,6 +159,9 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
   const [showOpenJarvisPanel, setShowOpenJarvisPanel] = useState(false);
   const [openJarvisUrlInput, setOpenJarvisUrlInput] = useState(() => getOpenJarvisUrl());
   const [openJarvisProbe, setOpenJarvisProbe] = useState<{ reachable: boolean; latencyMs: number | null; models: string[] } | null>(null);
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
+  const [diagAudioMsg, setDiagAudioMsg] = useState<string | null>(null);
+  const [voiceIndex, setVoiceIndex] = useState(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const streamAbortRef = useRef<AbortController | null>(null);
 
@@ -499,7 +502,7 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
     return voiceRef.current;
   }, []);
 
-  const toggleMic = async () => {
+  const toggleMic = useCallback(async () => {
     const vc = ensureVoiceController();
     if (micActive) {
       vc.stopListening();
@@ -507,7 +510,76 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
       setErrorBanner(null);
       await vc.startListening();
     }
-  };
+  }, [ensureVoiceController, micActive]);
+
+  const runAudioSelfTest = useCallback(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setDiagAudioMsg('Browser speechSynthesis is unavailable in this window.');
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices();
+      const chosen = voices.length > 0 ? voices[voiceIndex % voices.length] : null;
+      const utt = new SpeechSynthesisUtterance('JARVIS audio systems online.');
+      if (chosen) utt.voice = chosen;
+      utt.rate = settings.voiceRate || 1;
+      window.speechSynthesis.speak(utt);
+      setDiagAudioMsg(`Audio self-test played${chosen ? ` (${chosen.name})` : ''}.`);
+    } catch {
+      setDiagAudioMsg('Audio self-test failed.');
+    }
+  }, [settings.voiceRate, voiceIndex]);
+
+  const cycleBrowserVoice = useCallback(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length === 0) {
+      setDiagAudioMsg('No browser voices loaded yet.');
+      return;
+    }
+    const nextIdx = (voiceIndex + 1) % voices.length;
+    setVoiceIndex(nextIdx);
+    setDiagAudioMsg(`Voice: ${voices[nextIdx].name}`);
+  }, [voiceIndex]);
+
+  // adewaskar/jarvis keyboard controls: Space (talk), Escape (stand down), D (diagnostics), T (audio test), V (cycle voice)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === ' ') {
+        e.preventDefault();
+        void toggleMic();
+      } else if (e.key === 'Escape') {
+        handleStopStream();
+        voiceRef.current?.stopListening();
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } else if (e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        setShowDiagnostics((v) => !v);
+      } else if (e.key === 't' || e.key === 'T') {
+        e.preventDefault();
+        runAudioSelfTest();
+      } else if (e.key === 'v' || e.key === 'V') {
+        e.preventDefault();
+        cycleBrowserVoice();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cycleBrowserVoice, runAudioSelfTest, toggleMic]);
 
   const handleRefreshAwareness = async () => {
     setVisualState('observing');
@@ -759,6 +831,20 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
 
           <button
             type="button"
+            aria-expanded={showDiagnostics}
+            title="Live Diagnostics (Shortcut: D)"
+            onClick={() => setShowDiagnostics((v) => !v)}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition cursor-pointer ${
+              showDiagnostics
+                ? 'border-amber-400/50 bg-amber-500/15 text-amber-200'
+                : 'border-white/10 bg-[#10151d] hover:bg-white/10 text-slate-300'
+            }`}
+          >
+            <span>Diag (D)</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowTimelineDrawer(true)}
             className="relative inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#10151d] hover:bg-white/10 px-2.5 py-1.5 text-xs text-slate-200 transition"
           >
@@ -936,6 +1022,66 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
               Copy
             </button>
           </div>
+        </section>
+      )}
+
+      {showDiagnostics && (
+        <section
+          aria-label="Live JARVIS Voice & Bridge Diagnostics"
+          className="rounded-xl border border-amber-400/30 bg-[#0b1017] p-4 space-y-3 text-xs text-slate-200"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+            <div>
+              <h2 className="text-sm font-semibold text-white">Live Diagnostics (Shortcut: D)</h2>
+              <p className="text-[11px] text-slate-400">
+                Voice loop, Claude Code / Local Bridge status, and quick audio self-test.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={runAudioSelfTest}
+                className="rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[11px] text-amber-200 hover:bg-amber-500/25 cursor-pointer"
+              >
+                Audio Test (T)
+              </button>
+              <button
+                type="button"
+                onClick={cycleBrowserVoice}
+                className="rounded-lg border border-white/15 bg-[#10151d] px-2.5 py-1 text-[11px] text-slate-200 hover:bg-white/10 cursor-pointer"
+              >
+                Cycle Voice (V)
+              </button>
+            </div>
+          </div>
+
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">
+            <div className="rounded-lg border border-white/10 bg-[#10151d] p-2">
+              <dt className="text-slate-400">System Status</dt>
+              <dd className="text-white font-semibold mt-0.5">{systemStatusPill}</dd>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-[#10151d] p-2">
+              <dt className="text-slate-400">Speech STT</dt>
+              <dd className="text-white font-semibold mt-0.5">{voiceCaps.sttSupported ? 'Supported' : 'Unsupported'}</dd>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-[#10151d] p-2">
+              <dt className="text-slate-400">Speech TTS</dt>
+              <dd className="text-white font-semibold mt-0.5">{voiceCaps.ttsSupported ? 'Supported' : 'Unsupported'}</dd>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-[#10151d] p-2">
+              <dt className="text-slate-400">Local Bridge</dt>
+              <dd className="text-white font-semibold mt-0.5">127.0.0.1:8787</dd>
+            </div>
+          </dl>
+
+          <p className="text-[11px] text-slate-400 font-mono">
+            Keys (outside inputs): <kbd className="px-1 py-0.5 bg-white/10 rounded">Space</kbd> talk ·{' '}
+            <kbd className="px-1 py-0.5 bg-white/10 rounded">Esc</kbd> stand down ·{' '}
+            <kbd className="px-1 py-0.5 bg-white/10 rounded">V</kbd> voice ·{' '}
+            <kbd className="px-1 py-0.5 bg-white/10 rounded">T</kbd> audio test ·{' '}
+            <kbd className="px-1 py-0.5 bg-white/10 rounded">D</kbd> diagnostics
+            {diagAudioMsg ? ` — ${diagAudioMsg}` : ''}
+          </p>
         </section>
       )}
 
