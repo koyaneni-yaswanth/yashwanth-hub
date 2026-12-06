@@ -365,34 +365,21 @@ async function runGeminiWithTools(
   let finalText = '';
 
   for (let round = 0; round < 4; round++) {
+    const isThinkingModel = /^gemini-(2\.5|3)/i.test(activeModel);
+    const isPro = /-pro\b/i.test(activeModel);
     const payloadBody = JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents,
       tools: [{ functionDeclarations: toGeminiFunctionDeclarations() }],
+      generationConfig: {
+        maxOutputTokens: 2048,
+        ...(isThinkingModel ? { thinkingConfig: { thinkingBudget: isPro ? 512 : 0 } } : {}),
+      },
     });
 
-    let resp = await fetchImpl(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: payloadBody,
-        signal: AbortSignal.timeout(28000),
-      }
-    );
-
+    let resp: Response | null = null;
     let firstErrorMsg = '';
-    if (!resp.ok) {
-      const errData = await resp.json().catch(() => ({}));
-      firstErrorMsg = errData.error?.message || `HTTP ${resp.status}`;
-    }
-
-    // Automatic fallback if primary model is unavailable or spikes (404/503/400)
-    if (!resp.ok && fallbackModel && activeModel !== fallbackModel && (resp.status === 404 || resp.status === 503 || resp.status === 400)) {
-      activeModel = fallbackModel;
+    try {
       resp = await fetchImpl(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent`,
         {
@@ -402,9 +389,51 @@ async function runGeminiWithTools(
             'x-goog-api-key': apiKey,
           },
           body: payloadBody,
-          signal: AbortSignal.timeout(28000),
+          signal: AbortSignal.timeout(18000),
         }
       );
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => ({}));
+        firstErrorMsg = errData.error?.message || `HTTP ${resp.status}`;
+      }
+    } catch (err: any) {
+      firstErrorMsg = err?.message || 'Timeout';
+    }
+
+    // Automatic fallback if primary model timed out or is unavailable (404/503/400/429)
+    const shouldFallback =
+      fallbackModel &&
+      activeModel !== fallbackModel &&
+      (!resp || resp.status === 404 || resp.status === 503 || resp.status === 400 || resp.status === 429);
+    if (shouldFallback && fallbackModel) {
+      activeModel = fallbackModel;
+      const fbIsThinking = /^gemini-(2\.5|3)/i.test(activeModel);
+      const fbIsPro = /-pro\b/i.test(activeModel);
+      const fbBody = JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        tools: [{ functionDeclarations: toGeminiFunctionDeclarations() }],
+        generationConfig: {
+          maxOutputTokens: 2048,
+          ...(fbIsThinking ? { thinkingConfig: { thinkingBudget: fbIsPro ? 512 : 0 } } : {}),
+        },
+      });
+      resp = await fetchImpl(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: fbBody,
+          signal: AbortSignal.timeout(18000),
+        }
+      );
+    }
+
+    if (!resp) {
+      throw new Error(firstErrorMsg || 'Gemini request failed');
     }
 
     if (!resp.ok) {
@@ -492,27 +521,21 @@ async function runGeminiStreamingWithTools(
   let finalText = '';
 
   for (let round = 0; round < 4; round++) {
+    const isThinkingModel = /^gemini-(2\.5|3)/i.test(activeModel);
+    const isPro = /-pro\b/i.test(activeModel);
     const payloadBody = JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents,
       tools: [{ functionDeclarations: toGeminiFunctionDeclarations() }],
+      generationConfig: {
+        maxOutputTokens: 2048,
+        ...(isThinkingModel ? { thinkingConfig: { thinkingBudget: isPro ? 512 : 0 } } : {}),
+      },
     });
 
-    let resp = await fetchImpl(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:streamGenerateContent?alt=sse`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: payloadBody,
-        signal: AbortSignal.timeout(28000),
-      }
-    );
-
-    if (!resp.ok && fallbackModel && activeModel !== fallbackModel && (resp.status === 404 || resp.status === 503 || resp.status === 400)) {
-      activeModel = fallbackModel;
+    let resp: Response | null = null;
+    let firstErr = '';
+    try {
       resp = await fetchImpl(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:streamGenerateContent?alt=sse`,
         {
@@ -522,9 +545,46 @@ async function runGeminiStreamingWithTools(
             'x-goog-api-key': apiKey,
           },
           body: payloadBody,
-          signal: AbortSignal.timeout(28000),
+          signal: AbortSignal.timeout(18000),
         }
       );
+    } catch (err: any) {
+      firstErr = err?.message || 'Timeout';
+    }
+
+    const shouldFallback =
+      fallbackModel &&
+      activeModel !== fallbackModel &&
+      (!resp || resp.status === 404 || resp.status === 503 || resp.status === 400 || resp.status === 429);
+    if (shouldFallback && fallbackModel) {
+      activeModel = fallbackModel;
+      const fbIsThinking = /^gemini-(2\.5|3)/i.test(activeModel);
+      const fbIsPro = /-pro\b/i.test(activeModel);
+      const fbBody = JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        tools: [{ functionDeclarations: toGeminiFunctionDeclarations() }],
+        generationConfig: {
+          maxOutputTokens: 2048,
+          ...(fbIsThinking ? { thinkingConfig: { thinkingBudget: fbIsPro ? 512 : 0 } } : {}),
+        },
+      });
+      resp = await fetchImpl(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:streamGenerateContent?alt=sse`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: fbBody,
+          signal: AbortSignal.timeout(18000),
+        }
+      );
+    }
+
+    if (!resp) {
+      throw new Error(firstErr || 'Gemini stream failed');
     }
 
     if (!resp.ok) {
@@ -1342,12 +1402,12 @@ export function createAiChatHandler(
             return null;
           };
 
-          // Single jittered safe retry on transient rate/5xx failure before failing over
+          // Single jittered safe retry on transient 429/5xx failure (never re-run a timed-out request)
           try {
             llmResult = await runAttempt();
           } catch (firstErr: any) {
             const msg = String(firstErr?.message || '');
-            const transient = /(429|502|503|504|timeout|abort|rate)/i.test(msg);
+            const transient = /(429|502|503|504|rate)/i.test(msg) && !/(timeout|abort)/i.test(msg);
             if (!transient || streamedInline) throw firstErr;
             await new Promise((r) => setTimeout(r, computeJitteredBackoffMs(0, 200)));
             llmResult = await runAttempt();
