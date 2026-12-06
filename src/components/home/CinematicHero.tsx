@@ -28,20 +28,16 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
   onScrollToNext,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [webglStatus, setWebglStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [entered, setEntered] = useState(false);
   const [taglineIndex, setTaglineIndex] = useState(0);
   const [showStats, setShowStats] = useState(false);
-  const enteredRef = useRef(false);
-  const mousePosRef = useRef({ x: 0.5, y: 0.5 });
+  const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
   const prefersReduced = useRef(false);
   const rafRef = useRef<number>(0);
   const lastTimeRef = useRef(0);
   const startTimeRef = useRef(performance.now());
-
-  useEffect(() => {
-    enteredRef.current = entered;
-  }, [entered]);
 
   // Check reduced motion preference
   useEffect(() => {
@@ -79,6 +75,7 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
             antialias: true,
             alpha: true,
             powerPreference: 'high-performance',
+            canvas: canvasRef.current || undefined,
           });
         } catch {
           if (mounted) setWebglStatus('fallback');
@@ -86,8 +83,7 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
         }
 
         const canvas = renderer.domElement;
-        canvas.className = 'w-full h-full block';
-        canvas.setAttribute('aria-hidden', 'true');
+        if (!canvasRef.current) canvasRef.current = canvas;
 
         const unwatchContextLoss = watchContextLoss(canvas, () => {
           if (mounted) setWebglStatus('fallback');
@@ -100,8 +96,8 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.04;
 
-        mount.replaceChildren(canvas);
-        if (mounted) setWebglStatus('ready');
+        mount.innerHTML = '';
+        mount.appendChild(canvas);
 
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(cinematicLighting.cinema.bg);
@@ -417,26 +413,10 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
 
         if (mounted) setWebglStatus('ready');
 
-        // Animation loop (pauses when off-screen or hidden)
-        let isOnScreen = true;
-        const visObs =
-          typeof IntersectionObserver !== 'undefined'
-            ? new IntersectionObserver(
-                (entries) => {
-                  const visibleNow = entries.some((e) => e.isIntersecting);
-                  if (visibleNow && !isOnScreen) {
-                    lastTimeRef.current = performance.now();
-                  }
-                  isOnScreen = visibleNow;
-                },
-                { threshold: 0.05 }
-              )
-            : null;
-        visObs?.observe(mount);
-
+        // Animation loop
         const animate = (now: number) => {
           rafRef.current = requestAnimationFrame(animate);
-          if (document.hidden || !isOnScreen) return;
+          if (document.hidden) return;
 
           const dt = Math.min(0.05, (now - lastTimeRef.current) / 1000);
           lastTimeRef.current = now;
@@ -500,9 +480,9 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
           });
 
           // Mouse parallax
-          if (enteredRef.current) {
-            const parallaxX = (mousePosRef.current.x - 0.5) * 0.4;
-            const parallaxY = (mousePosRef.current.y - 0.5) * 0.3;
+          if (entered) {
+            const parallaxX = (mousePos.x - 0.5) * 0.4;
+            const parallaxY = (mousePos.y - 0.5) * 0.3;
             camera.position.x += (parallaxX - camera.position.x + startDolly[0]) * 0.02;
             camera.position.y += (parallaxY - camera.position.y + startDolly[1]) * 0.02;
           }
@@ -516,7 +496,6 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
 
         cleanup = () => {
           cancelAnimationFrame(rafRef.current);
-          visObs?.disconnect();
           resizeObs.disconnect();
           unwatchContextLoss();
           orbit.dispose();
@@ -547,7 +526,7 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
       mounted = false;
       cleanup();
     };
-  }, []);
+  }, [entered, mousePos]);
 
   // Tagline rotation
   useEffect(() => {
@@ -569,10 +548,10 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
   // Mouse move for parallax
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    mousePosRef.current = {
-      x: (e.clientX - rect.left) / Math.max(1, rect.width),
-      y: (e.clientY - rect.top) / Math.max(1, rect.height),
-    };
+    setMousePos({
+      x: (e.clientX - rect.left) / rect.width,
+      y: (e.clientY - rect.top) / rect.height,
+    });
   }, []);
 
   const handleEnter = () => {
@@ -587,8 +566,73 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
     }
   };
 
+  if (webglStatus === 'loading') {
+    return (
+      <div
+        ref={mountRef}
+        className="relative w-full h-screen bg-[#050608] flex items-center justify-center"
+        onMouseMove={handleMouseMove}
+        onKeyDown={handleKeyDown}
+        tabIndex={0}
+      >
+        <div className="text-center space-y-6">
+          <div className="w-16 h-16 border-2 border-[#C6A46B]/30 border-t-[#C6A46B] rounded-full animate-spin mx-auto" />
+          <p className="font-mono text-sm text-slate-400">Initializing Cinematic Engine...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (webglStatus === 'fallback') {
+    return (
+      <div
+        ref={mountRef}
+        className="relative w-full h-screen bg-[#050608] flex flex-col items-center justify-center p-8"
+        onKeyDown={handleKeyDown}
+        tabIndex={0}
+      >
+        <div className="text-center space-y-8 max-w-2xl">
+          <div className="space-y-4">
+            <p className="font-mono text-xs tracking-[0.3em] uppercase text-[#C6A46B]">
+              Engineering · Robotics · AI
+            </p>
+            <h1 className="font-serif text-5xl sm:text-7xl font-bold text-[#F5F3EF] tracking-tight leading-[1.02]">
+              Yashwanth
+            </h1>
+            <p className="text-lg text-slate-300 max-w-xl mx-auto">
+              An interactive 3D studio for hardware engineering, JARVIS AI, and creative work.
+            </p>
+          </div>
+
+          <button
+            onClick={handleEnter}
+            className="group relative w-36 h-36 rounded-full flex flex-col items-center justify-center gap-1 bg-gradient-to-b from-[#151D2C]/92 to-[#080B12]/95 border border-[#C6A46B]/80 text-xs font-bold tracking-[0.22em] text-[#F5F3EF] hover:scale-105 hover:border-[#E8D5B0] transition-all cursor-pointer shadow-[0_0_65px_rgba(198,164,107,0.34)]"
+          >
+            <svg
+              viewBox="0 0 120 120"
+              className="pointer-events-none absolute -inset-3 w-[calc(100%+1.5rem)] h-[calc(100%+1.5rem)] text-[#C6A46B]/45 group-hover:text-[#3BE8FF]/65 transition-colors"
+              aria-hidden="true"
+            >
+              <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="10 8" />
+              <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" strokeWidth="0.75" strokeOpacity="0.55" />
+            </svg>
+            <Sparkles className="w-4 h-4 text-[#C6A46B] group-hover:text-[#3BE8FF] transition-colors" />
+            <span>ENTER STUDIO</span>
+          </button>
+
+          <div className="flex items-center justify-center gap-6 text-sm text-slate-400">
+            <button onClick={() => onEnterStudio?.()} className="hover:text-white underline cursor-pointer">Enter 2D Studio</button>
+            <span>·</span>
+            <button onClick={() => onEnterStudio?.()} className="hover:text-white underline cursor-pointer">Classic HUD</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
+      ref={mountRef}
       className="relative w-full h-screen bg-[#050608] overflow-hidden"
       onMouseMove={handleMouseMove}
       onKeyDown={handleKeyDown}
@@ -596,61 +640,12 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
       role="region"
       aria-label="Cinematic hero experience"
     >
-      {/* Dedicated empty Three.js mount container (React never manages children inside mountRef) */}
-      <div
-        ref={mountRef}
-        className="absolute inset-0 w-full h-full"
+      {/* Three.js Canvas */}
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 w-full h-full block"
         aria-hidden="true"
       />
-
-      {webglStatus === 'loading' && (
-        <div className="absolute inset-0 z-30 bg-[#050608] flex items-center justify-center">
-          <div className="text-center space-y-6">
-            <div className="w-16 h-16 border-2 border-[#C6A46B]/30 border-t-[#C6A46B] rounded-full animate-spin mx-auto" />
-            <p className="font-mono text-sm text-slate-400">Initializing Cinematic Engine...</p>
-          </div>
-        </div>
-      )}
-
-      {webglStatus === 'fallback' && (
-        <div className="absolute inset-0 z-30 bg-[#050608] flex flex-col items-center justify-center p-8">
-          <div className="text-center space-y-8 max-w-2xl">
-            <div className="space-y-4">
-              <p className="font-mono text-xs tracking-[0.3em] uppercase text-[#C6A46B]">
-                Engineering · Robotics · AI
-              </p>
-              <h1 className="font-serif text-5xl sm:text-7xl font-bold text-[#F5F3EF] tracking-tight leading-[1.02]">
-                Yashwanth
-              </h1>
-              <p className="text-lg text-slate-300 max-w-xl mx-auto">
-                An interactive 3D studio for hardware engineering, JARVIS AI, and creative work.
-              </p>
-            </div>
-
-            <button
-              onClick={handleEnter}
-              className="group relative w-36 h-36 rounded-full flex flex-col items-center justify-center gap-1 bg-gradient-to-b from-[#151D2C]/92 to-[#080B12]/95 border border-[#C6A46B]/80 text-xs font-bold tracking-[0.22em] text-[#F5F3EF] hover:scale-105 hover:border-[#E8D5B0] transition-all cursor-pointer shadow-[0_0_65px_rgba(198,164,107,0.34)]"
-            >
-              <svg
-                viewBox="0 0 120 120"
-                className="pointer-events-none absolute -inset-3 w-[calc(100%+1.5rem)] h-[calc(100%+1.5rem)] text-[#C6A46B]/45 group-hover:text-[#3BE8FF]/65 transition-colors"
-                aria-hidden="true"
-              >
-                <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="10 8" />
-                <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" strokeWidth="0.75" strokeOpacity="0.55" />
-              </svg>
-              <Sparkles className="w-4 h-4 text-[#C6A46B] group-hover:text-[#3BE8FF] transition-colors" />
-              <span>ENTER STUDIO</span>
-            </button>
-
-            <div className="flex items-center justify-center gap-6 text-sm text-slate-400">
-              <button onClick={() => onEnterStudio?.()} className="hover:text-white underline cursor-pointer">Enter 2D Studio</button>
-              <span>·</span>
-              <button onClick={() => onEnterStudio?.()} className="hover:text-white underline cursor-pointer">Classic HUD</button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Vignette overlay */}
       <div
