@@ -1029,15 +1029,42 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
         )}
         <div className="flex flex-wrap items-center gap-1.5">
           {[
-            { label: "What's happening?", prompt: "Hey Jarvis, what's happening across my projects and priorities?" },
-            { label: 'Morning Briefing', prompt: 'Give me a crisp executive morning briefing with top actions.' },
-            { label: 'Check Dev & CI', prompt: 'Inspect latest GitHub commits, workflow runs, and Vercel deployment state.' },
+            {
+              label: 'Plan My Day',
+              run: true,
+              prompt: 'Look at my open and overdue tasks right now and give me a crisp plan for today: 1 main objective, top 3 concrete actions, and a suggested focus block.',
+            },
+            {
+              label: 'Break Down Task',
+              run: false,
+              prompt: 'Break down this task into concrete 30-minute engineering steps with acceptance criteria: ',
+            },
+            {
+              label: '+ Add Task',
+              run: false,
+              prompt: 'Create a task to ',
+            },
+            {
+              label: 'PAWAN SHAKTI Next Step',
+              run: true,
+              prompt: 'Based on my PAWAN SHAKTI project baseline and open tasks, what is the highest-leverage engineering step I should execute next?',
+            },
+            {
+              label: 'Debug / Code',
+              run: false,
+              prompt: 'Help me debug and fix this technical issue (give root cause + exact code): ',
+            },
+            {
+              label: 'Draft Email / Update',
+              run: false,
+              prompt: 'Draft a concise, professional message for: ',
+            },
           ].map((q) => (
             <button
               key={q.label}
               type="button"
-              onClick={() => handleSend(q.prompt)}
-              className="text-xs px-3 py-1 rounded-full border border-white/10 bg-[#10151d] hover:bg-white/10 text-slate-300 transition"
+              onClick={() => (q.run ? handleSend(q.prompt) : setInput(q.prompt))}
+              className="text-xs px-3 py-1 rounded-full border border-white/10 bg-[#10151d] hover:bg-white/10 text-slate-300 transition cursor-pointer"
             >
               {q.label}
             </button>
@@ -1045,10 +1072,10 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={handleCreateHandover}
-            className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full border border-amber-400/25 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 transition"
+            className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full border border-amber-400/25 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 transition cursor-pointer"
           >
             <FileText className="h-3 w-3" />
-            <span>Create Handover Doc</span>
+            <span>Handover Doc</span>
           </button>
         </div>
 
