@@ -27,6 +27,7 @@ import { SupabaseAuthService } from '../auth/supabaseAuthService';
 import { SyncQueueService } from '../sync/syncQueueService';
 import { AutomationService } from '../automationService';
 import { beginAiThinking, endAiThinking } from '../../lib/aiActivity';
+import { callOpenJarvisLocal } from '../../lib/openJarvis';
 import {
   AI_TOOL_DEFINITIONS,
   buildDeterministicGroundedResponse,
@@ -771,8 +772,43 @@ export class AIGateway {
     const provider = options.provider || selectedModel.provider;
     const workspaceSnapshot = await this.buildWorkspaceSnapshot(provider, options.projectId);
 
-    // Local-first private path through JARVIS Local Python Runtime -> Ollama
+    // Local-first private path: OpenJarvis Local (:8000) -> JARVIS Python Runtime (:8787) -> Ollama (:11434)
     if (options.privateOfflineOnly || routeCategory === 'LOCAL' || provider === 'ollama') {
+      const openJarvisOut = await callOpenJarvisLocal({
+        prompt: userPrompt,
+        systemPrompt: options.systemPrompt,
+        history: options.history,
+        model: options.modelId,
+        signal: controller.signal,
+      });
+      if (openJarvisOut) {
+        callbacks.onToken(openJarvisOut.text, openJarvisOut.text);
+        this.clientBreaker.recordSuccess('ollama');
+        this.pushTrace({
+          requestId,
+          category: 'LOCAL',
+          provider: 'ollama',
+          status: 'ok',
+          latencyMs: openJarvisOut.latencyMs,
+          note: 'Executed via OpenJarvis Local API (127.0.0.1:8000)',
+          timestamp: new Date().toISOString(),
+        });
+        this.activeControllers.delete(requestId);
+        return {
+          text: openJarvisOut.text,
+          provider: 'ollama',
+          modelId: openJarvisOut.modelId,
+          requestId,
+          routeCategory: 'LOCAL',
+          routeRationale: 'Routed locally on-device via OpenJarvis API (zero cloud cost).',
+          providerMode: 'client_override',
+          latencyMs: openJarvisOut.latencyMs,
+          tokensInput: openJarvisOut.tokensInput,
+          tokensOutput: openJarvisOut.tokensOutput,
+          estimatedCostUSD: 0,
+        };
+      }
+
       const localHealth = await LocalAgentClient.probeHealth();
       if (localHealth.online && localHealth.ollamaReachable) {
         try {

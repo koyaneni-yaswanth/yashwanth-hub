@@ -619,6 +619,7 @@ export class CompanionService {
     routeCategory?: 'FAST' | 'REASONING' | 'CODING' | 'MULTIMODAL' | 'LOCAL';
     privateOfflineOnly?: boolean;
     allowCloudFallback?: boolean;
+    extraSystemInstructions?: string;
     images?: PreparedImageAttachment[];
     signal?: AbortSignal;
     onToken?: (partial: string) => void;
@@ -731,6 +732,9 @@ export class CompanionService {
       let cancelled = false;
 
       try {
+        const combinedSystemPrompt = options.extraSystemInstructions
+          ? `${systemPrompt}\n\n${options.extraSystemInstructions}`
+          : systemPrompt;
         const aiRes = await AIGateway.streamPrompt(
           cleanInput,
           {
@@ -740,7 +744,7 @@ export class CompanionService {
             routeCategory: options.routeCategory,
             privateOfflineOnly: options.privateOfflineOnly,
             allowCloudFallback: options.allowCloudFallback,
-            systemPrompt,
+            systemPrompt: combinedSystemPrompt,
             history: options.history.slice(-8).map((m) => ({ role: m.role, content: m.content })),
             images: options.images,
             signal: options.signal,

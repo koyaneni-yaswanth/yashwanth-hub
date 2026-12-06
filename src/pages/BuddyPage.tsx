@@ -56,7 +56,15 @@ import { BriefingView } from '../components/jarvis-os/BriefingView';
 import { GymView } from '../components/jarvis-os/GymView';
 import { MemoryView } from '../components/jarvis-os/MemoryView';
 import { WeeklyView } from '../components/jarvis-os/WeeklyView';
-import { MessageSquare, Sun as SunIcon, Dumbbell, Brain as BrainIcon, BarChart3 } from 'lucide-react';
+import { MessageSquare, Sun as SunIcon, Dumbbell, Brain as BrainIcon, BarChart3, Terminal } from 'lucide-react';
+import {
+  OPENJARVIS_AGENTS,
+  OPENJARVIS_SKILLS,
+  getOpenJarvisUrl,
+  setOpenJarvisUrl,
+  probeOpenJarvisLocal,
+  type OpenJarvisAgentId,
+} from '../lib/openJarvis';
 
 type JarvisViewId = 'talk' | 'briefing' | 'gym' | 'memory' | 'weekly';
 const JARVIS_VIEWS: { id: JarvisViewId; label: string; icon: React.ElementType }[] = [
@@ -146,6 +154,11 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
   const [systemStatusPill, setSystemStatusPill] = useState<'LOCAL ONLINE' | 'CLOUD ONLINE' | 'CHECKING' | 'DEGRADED' | 'OFFLINE'>('CHECKING');
   const [showAllHistory, setShowAllHistory] = useState(false);
   const [attachedImages, setAttachedImages] = useState<PreparedImageAttachment[]>([]);
+  const [openJarvisAgent, setOpenJarvisAgent] = useState<OpenJarvisAgentId | null>(null);
+  const [activeSkills, setActiveSkills] = useState<string[]>([]);
+  const [showOpenJarvisPanel, setShowOpenJarvisPanel] = useState(false);
+  const [openJarvisUrlInput, setOpenJarvisUrlInput] = useState(() => getOpenJarvisUrl());
+  const [openJarvisProbe, setOpenJarvisProbe] = useState<{ reachable: boolean; latencyMs: number | null; models: string[] } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const streamAbortRef = useRef<AbortController | null>(null);
 
@@ -389,6 +402,16 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
               : undefined
             : routeCategory;
 
+        const openJarvisParts: string[] = [];
+        if (openJarvisAgent) {
+          const preset = OPENJARVIS_AGENTS.find((a) => a.id === openJarvisAgent);
+          if (preset) openJarvisParts.push(preset.protocol);
+        }
+        if (activeSkills.length > 0) {
+          const skillLines = OPENJARVIS_SKILLS.filter((s) => activeSkills.includes(s.id)).map((s) => s.instruction);
+          if (skillLines.length > 0) openJarvisParts.push(skillLines.join('\n'));
+        }
+
         const res = await CompanionService.sendCompanionMessage({
           userMessage: text,
           history: messages,
@@ -397,6 +420,7 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
           routeCategory: effectiveRoute,
           privateOfflineOnly,
           allowCloudFallback: !privateOfflineOnly,
+          extraSystemInstructions: openJarvisParts.length > 0 ? openJarvisParts.join('\n\n') : undefined,
           images: imagesToSend.length > 0 ? imagesToSend : undefined,
           signal: abortCtrl.signal,
           onToken: (partial) => setStreamingReply(partial),
@@ -429,7 +453,7 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
         setErrorBanner(err?.message || 'Unable to generate reply.');
       }
     },
-    [attachedImages, input, messages, modeId, privateOfflineOnly, refreshLocalState, routeCategory, selectedAgent, settings.autoSpeakReplies, settings.voiceEnabled, settings.voiceRate, visualState, voiceCaps.ttsSupported]
+    [activeSkills, attachedImages, input, messages, modeId, openJarvisAgent, privateOfflineOnly, refreshLocalState, routeCategory, selectedAgent, settings.autoSpeakReplies, settings.voiceEnabled, settings.voiceRate, visualState, voiceCaps.ttsSupported]
   );
 
   const handleStopStream = () => {
@@ -715,6 +739,26 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
 
           <button
             type="button"
+            aria-expanded={showOpenJarvisPanel}
+            onClick={() => {
+              setShowOpenJarvisPanel((v) => {
+                const next = !v;
+                if (next) void probeOpenJarvisLocal().then((r) => setOpenJarvisProbe(r));
+                return next;
+              });
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition cursor-pointer ${
+              showOpenJarvisPanel || openJarvisAgent || activeSkills.length > 0
+                ? 'border-teal-400/50 bg-teal-500/15 text-teal-200'
+                : 'border-white/10 bg-[#10151d] hover:bg-white/10 text-slate-200'
+            }`}
+          >
+            <Terminal className="h-3.5 w-3.5 text-teal-300" />
+            <span>OpenJarvis{(openJarvisAgent || activeSkills.length > 0) ? ` (${activeSkills.length + (openJarvisAgent ? 1 : 0)})` : ''}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowTimelineDrawer(true)}
             className="relative inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#10151d] hover:bg-white/10 px-2.5 py-1.5 text-xs text-slate-200 transition"
           >
@@ -796,6 +840,104 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
           })}
         </div>
       </nav>
+
+      {showOpenJarvisPanel && (
+        <section
+          aria-label="OpenJarvis Local-First Agents & Skills"
+          className="rounded-xl border border-teal-400/25 bg-[#0b1017] p-4 space-y-4 text-xs text-slate-200"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+            <div>
+              <h2 className="text-sm font-semibold text-white">OpenJarvis · Personal AI, On Personal Devices</h2>
+              <p className="text-[11px] text-slate-400">
+                Local-first agent presets, agentskills.io skills, and optional local OpenJarvis runtime bridge ({openJarvisProbe?.reachable ? `Online · ${openJarvisProbe.latencyMs}ms` : 'Local loopback off — cloud Gemini active'}).
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="url"
+                value={openJarvisUrlInput}
+                onChange={(e) => setOpenJarvisUrlInput(e.target.value)}
+                aria-label="OpenJarvis Local Server URL"
+                className="rounded-lg border border-white/15 bg-[#10151d] px-2.5 py-1 font-mono text-[11px] text-slate-200 w-44"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenJarvisUrl(openJarvisUrlInput);
+                  void probeOpenJarvisLocal().then((r) => setOpenJarvisProbe(r));
+                }}
+                className="rounded-lg border border-teal-400/40 bg-teal-500/15 px-2.5 py-1 text-[11px] font-medium text-teal-200 hover:bg-teal-500/25 cursor-pointer"
+              >
+                Test Local
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Built-in Agents (8)</div>
+            <div className="flex flex-wrap gap-1.5">
+              {OPENJARVIS_AGENTS.map((ag) => {
+                const active = openJarvisAgent === ag.id;
+                return (
+                  <button
+                    key={ag.id}
+                    type="button"
+                    title={`${ag.executionMode}: ${ag.description}`}
+                    onClick={() => setOpenJarvisAgent(active ? null : ag.id)}
+                    className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
+                      active
+                        ? 'border-teal-400 bg-teal-500/20 text-teal-100'
+                        : 'border-white/10 bg-[#10151d] text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {ag.label} <span className="opacity-60">· {ag.executionMode}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Skills (agentskills.io)</div>
+            <div className="flex flex-wrap gap-1.5">
+              {OPENJARVIS_SKILLS.map((sk) => {
+                const active = activeSkills.includes(sk.id);
+                return (
+                  <button
+                    key={sk.id}
+                    type="button"
+                    title={`${sk.source}: ${sk.description}`}
+                    onClick={() =>
+                      setActiveSkills((prev) =>
+                        prev.includes(sk.id) ? prev.filter((id) => id !== sk.id) : [...prev, sk.id]
+                      )
+                    }
+                    className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
+                      active
+                        ? 'border-amber-400 bg-amber-500/20 text-amber-100'
+                        : 'border-white/10 bg-[#10151d] text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {sk.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-white/10 bg-[#10151d] p-2.5 font-mono text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
+            <span className="truncate">Windows local install: irm https://open-jarvis.github.io/OpenJarvis/install.ps1 | iex</span>
+            <button
+              type="button"
+              onClick={() => navigator.clipboard?.writeText('irm https://open-jarvis.github.io/OpenJarvis/install.ps1 | iex')}
+              className="rounded border border-white/15 px-2 py-0.5 text-[10px] hover:bg-white/10 cursor-pointer shrink-0"
+            >
+              Copy
+            </button>
+          </div>
+        </section>
+      )}
 
       <div id="jarvis-view-panel" role="tabpanel" aria-labelledby={`jarvis-tab-${jarvisView}`} className="flex flex-col gap-4">
       {jarvisView === 'briefing' && (
