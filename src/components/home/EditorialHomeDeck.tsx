@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Crosshair, Plus, ArrowRight, Calendar, AlertCircle, Moon } from 'lucide-react';
+import { Check, Crosshair, Plus, ArrowRight, Calendar, AlertCircle, Moon, Terminal } from 'lucide-react';
 import type { Area, EventItem, Habit, HabitLog, Meeting, Task } from '../../types';
 import { getGreeting, formatShortDate } from '../../lib/utils';
 import { Button, Panel, Badge } from '../ui/primitives';
@@ -100,7 +100,11 @@ export const EditorialHomeDeck: React.FC<EditorialHomeDeckProps> = ({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="primary" size="sm" onClick={() => onNavigate('buddy')}>
+            <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Open JARVIS</span>
+          </Button>
           <Button variant="secondary" size="sm" onClick={onOpenShutdown}>
             <Moon className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Daily Shutdown</span>
@@ -337,6 +341,35 @@ export const EditorialHomeDeck: React.FC<EditorialHomeDeckProps> = ({
                 Clear schedule ahead.
               </p>
             )}
+          </Panel>
+
+          {/* Direct AI Agent Link */}
+          <Panel className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--hub-accent)] flex items-center gap-1.5">
+                <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>JARVIS · Personal Agent</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate('buddy')}
+                className="font-mono text-xs text-[var(--hub-accent)] hover:underline cursor-pointer"
+              >
+                Open →
+              </button>
+            </div>
+            <p className="text-xs text-[var(--hub-muted)] leading-relaxed">
+              Daily briefing, 8 reasoning modes, Thinking Gym, and verified personal memory.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" onClick={() => onNavigate('buddy')}>
+                <span>Ask JARVIS</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => onNavigate('ai-copilot')}>
+                <span>AI Copilot</span>
+              </Button>
+            </div>
           </Panel>
         </div>
       </div>
