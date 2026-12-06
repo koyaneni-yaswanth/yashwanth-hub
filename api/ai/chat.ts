@@ -389,7 +389,7 @@ async function runGeminiWithTools(
             'x-goog-api-key': apiKey,
           },
           body: payloadBody,
-          signal: AbortSignal.timeout(18000),
+          signal: AbortSignal.timeout(/^gemini-3/i.test(activeModel) ? 10000 : 18000),
         }
       );
       if (!resp.ok) {
@@ -549,7 +549,7 @@ async function runGeminiStreamingWithTools(
             'x-goog-api-key': apiKey,
           },
           body: payloadBody,
-          signal: AbortSignal.timeout(18000),
+          signal: AbortSignal.timeout(/^gemini-3/i.test(activeModel) ? 10000 : 18000),
         }
       );
     } catch (err: any) {
@@ -1307,22 +1307,44 @@ export function createAiChatHandler(
               const safeFallback =
                 /^gemini-3/i.test(resolved.primary) && resolved.fallback !== 'gemini-2.5-flash'
                   ? 'gemini-2.5-flash'
-                  : resolved.fallback;
+                  : resolved.fallback || 'gemini-2.5-flash';
               if (wantsStream) {
-                streamedInline = true;
-                return await runGeminiStreamingWithTools(
-                  geminiKey,
-                  resolved.primary,
-                  prompt,
-                  history,
-                  systemPrompt,
-                  snapshot,
-                  safeFallback,
-                  (delta) => writeSseEvent(res, { type: 'token', delta }),
-                  (toolMeta) => writeSseEvent(res, { type: 'tool', ...toolMeta }),
-                  fetchImpl,
-                  images
-                );
+                let emittedTokens = false;
+                try {
+                  const streamRes = await runGeminiStreamingWithTools(
+                    geminiKey,
+                    resolved.primary,
+                    prompt,
+                    history,
+                    systemPrompt,
+                    snapshot,
+                    safeFallback,
+                    (delta) => {
+                      emittedTokens = true;
+                      streamedInline = true;
+                      writeSseEvent(res, { type: 'token', delta });
+                    },
+                    (toolMeta) => writeSseEvent(res, { type: 'tool', ...toolMeta }),
+                    fetchImpl,
+                    images
+                  );
+                  return streamRes;
+                } catch (streamErr) {
+                  // If SSE stalled/timed out before emitting tokens, fail over cleanly to non-streaming gemini-2.5-flash
+                  if (emittedTokens) throw streamErr;
+                  resolvedModelId = safeFallback;
+                  return await runGeminiWithTools(
+                    geminiKey,
+                    safeFallback,
+                    prompt,
+                    history,
+                    systemPrompt,
+                    snapshot,
+                    null,
+                    images,
+                    fetchImpl
+                  );
+                }
               }
               return await runGeminiWithTools(
                 geminiKey,
