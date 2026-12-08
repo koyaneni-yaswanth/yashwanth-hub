@@ -20,6 +20,7 @@ import { StatCard } from '../components/common/StatCard';
 import { Modal } from '../components/common/Modal';
 import { SyncQueueService } from '../services/sync/syncQueueService';
 import { ExpensesPage } from './ExpensesPage';
+import { expensePaise, fromPaise, isValidExpenseRecord } from '../lib/expensesEngine';
 
 interface FinancePageProps {
   currentArea: string;
@@ -94,9 +95,12 @@ export const FinancePage: React.FC<FinancePageProps> = ({ currentArea, areas }) 
     });
   };
 
-  const allExpenses = useLiveQuery(() => db.expenses.toArray(), []) || [];
+  const rawExpenses = useLiveQuery(() => db.expenses.toArray(), []) || [];
+  const allExpenses = rawExpenses.filter(isValidExpenseRecord);
   const currentMonthExpenses = allExpenses.filter((e) => e.date.startsWith(currentMonth));
-  const currentMonthTotal = currentMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
+  const currentMonthTotal = fromPaise(
+    currentMonthExpenses.reduce((sum, e) => sum + expensePaise(e), 0)
+  );
 
   const monthlyBurn = currentMonthTotal > 0 ? currentMonthTotal : 0;
   const runwayMonths =
