@@ -204,28 +204,82 @@ export interface Note {
   updated_at: string;
 }
 
-export type ExpenseCategory = 'Food' | 'Travel' | 'Business' | 'Parts' | 'Bills' | 'Equipment' | 'Other';
+export type ExpenseCategory =
+  | 'Food'
+  | 'Travel'
+  | 'Stay'
+  | 'Parcel Charges'
+  | 'Tools in Blinkit'
+  | 'Business'
+  | 'Parts'
+  | 'Bills'
+  | 'Equipment'
+  | 'Other'
+  | (string & {});
 
-export type PaymentMethod = 'UPI' | 'Card' | 'NetBanking' | 'Cash' | 'Reimbursement' | 'Other';
+export type PaymentMethod = 'UPI' | 'Card' | 'Bank Transfer' | 'NetBanking' | 'Cash' | 'CASH' | 'Reimbursement' | 'Other';
+
+export type ExpensePaymentStatus = 'PENDING' | 'CLEARED';
+export type ExpenseSheetSyncStatus = 'PENDING' | 'SYNCED' | 'FAILED' | 'NOT_CONFIGURED';
+export type ExpenseAttachmentType = 'RECEIPT' | 'INVOICE' | 'PAYMENT_PROOF' | 'CLEARANCE_PROOF' | 'OTHER';
 
 export interface Expense {
   id: string;
   amount: number;
+  amount_paise?: number;
+  currency?: string;
   category: ExpenseCategory;
+  subcategory?: string;
   area: string;
   note: string;
+  description?: string;
   date: string; // YYYY-MM-DD
   payment_method?: PaymentMethod;
+  transaction_reference?: string;
+  payment_status?: ExpensePaymentStatus;
+  check_mark?: boolean;
+  receipt_attached?: boolean;
+  verified?: boolean;
   receipt_doc_id?: string;
   receipt_url?: string;
   linked_task_id?: string;
   project_id?: string;
-  source?: 'USER_ENTERED' | 'MANUAL_IMPORT' | 'QUARANTINE';
+  source?: 'USER_ENTERED' | 'MANUAL_IMPORT' | 'GOOGLE_SHEETS_IMPORT' | 'QUARANTINE';
   created_by?: string;
   last_verified_at?: string;
+  cleared_at?: string;
+  cleared_by?: string;
+  deleted_at?: string;
+  google_sheet_row?: number;
+  google_sheet_sync_status?: ExpenseSheetSyncStatus;
+  google_sheet_synced_at?: string;
+  sync_error?: string;
   status?: 'active' | 'quarantined' | 'archived';
   created_at: string;
   updated_at: string;
+}
+
+export interface ExpenseAttachment {
+  id: string;
+  expense_id: string;
+  storage_path: string;
+  original_filename: string;
+  mime_type: string;
+  file_size: number;
+  attachment_type: ExpenseAttachmentType;
+  local_data_url?: string;
+  uploaded_at: string;
+  updated_at: string;
+}
+
+export interface ExpenseAuditLog {
+  id: string;
+  expense_id: string;
+  action: string;
+  previous_value?: Record<string, unknown> | null;
+  new_value?: Record<string, unknown> | null;
+  reason?: string;
+  created_at: string;
 }
 
 export interface Contact {

@@ -11,6 +11,13 @@ import { google } from 'googleapis';
 import { applyCors } from '../_lib/http.ts';
 import { fetchResearchIntelligence } from '../_lib/researchConnectors.ts';
 import { fetchDevMonitorReport } from '../_lib/devMonitor.ts';
+import {
+  importExpenseSpreadsheetRows,
+  inspectExpenseSpreadsheet,
+  resolveSheetsAuth,
+  upsertExpenseToSpreadsheet,
+} from '../_lib/googleSheetsExpenses.ts';
+import { randomUUID } from 'node:crypto';
 
 export function createIntegrationsSyncHandler(fetchImpl: typeof fetch = fetch) {
   return async function handler(req: any, res: any) {
@@ -53,6 +60,97 @@ export function createIntegrationsSyncHandler(fetchImpl: typeof fetch = fetch) {
       error: 'Unauthorized',
       message: 'Valid Supabase Bearer session is required.',
     });
+  }
+
+  if (action === 'expense_sheets_status') {
+    const authRes = await resolveSheetsAuth(userId, getAuthenticatedGoogleOAuthClient, process.env);
+    if (!authRes.ok) {
+      return res.status(200).json({
+        success: false,
+        configured: false,
+        authMethod: authRes.authMethod,
+        error: authRes.error,
+        setupInstructions: authRes.setupInstructions,
+      });
+    }
+    try {
+      const inspection = await inspectExpenseSpreadsheet(authRes.auth);
+      return res.status(200).json({
+        success: true,
+        configured: true,
+        authMethod: authRes.authMethod,
+        ...inspection,
+      });
+    } catch (err: any) {
+      return res.status(200).json({
+        success: false,
+        configured: true,
+        authMethod: authRes.authMethod,
+        error: err?.message || 'Unable to access spreadsheet (check sheet sharing or spreadsheets OAuth scope).',
+      });
+    }
+  }
+
+  if (req.method === 'POST' && action === 'expense_sheets_sync') {
+    const authRes = await resolveSheetsAuth(userId, getAuthenticatedGoogleOAuthClient, process.env);
+    if (!authRes.ok) {
+      return res.status(200).json({
+        success: false,
+        configured: false,
+        syncStatus: 'NOT_CONFIGURED',
+        error: authRes.error,
+        setupInstructions: authRes.setupInstructions,
+      });
+    }
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    const expense = body.expense;
+    if (!expense?.id) {
+      return res.status(400).json({ success: false, error: 'Missing expense payload.' });
+    }
+    try {
+      const synced = await upsertExpenseToSpreadsheet(authRes.auth, expense, body.receiptLink);
+      return res.status(200).json({
+        success: true,
+        configured: true,
+        syncStatus: 'SYNCED',
+        ...synced,
+      });
+    } catch (err: any) {
+      return res.status(200).json({
+        success: false,
+        configured: true,
+        syncStatus: 'FAILED',
+        error: err?.message || 'Google Sheets API sync failed.',
+      });
+    }
+  }
+
+  if (req.method === 'POST' && action === 'expense_sheets_import') {
+    const authRes = await resolveSheetsAuth(userId, getAuthenticatedGoogleOAuthClient, process.env);
+    if (!authRes.ok) {
+      return res.status(200).json({
+        success: false,
+        configured: false,
+        error: authRes.error,
+        setupInstructions: authRes.setupInstructions,
+      });
+    }
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    const existing = Array.isArray(body.existingExpenses) ? body.existingExpenses : [];
+    try {
+      const imported = await importExpenseSpreadsheetRows(authRes.auth, existing, () => randomUUID());
+      return res.status(200).json({
+        success: true,
+        configured: true,
+        ...imported,
+      });
+    } catch (err: any) {
+      return res.status(200).json({
+        success: false,
+        configured: true,
+        error: err?.message || 'Google Sheets import failed.',
+      });
+    }
   }
 
   const startTime = Date.now();

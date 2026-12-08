@@ -11,6 +11,8 @@ import type {
   TravelRecord,
   Note,
   Expense,
+  ExpenseAttachment,
+  ExpenseAuditLog,
   Contact,
   DocumentItem,
   Area,
@@ -54,6 +56,8 @@ export class YashwanthHubDatabase extends Dexie {
   travel!: Table<TravelRecord, string>;
   notes!: Table<Note, string>;
   expenses!: Table<Expense, string>;
+  expense_attachments!: Table<ExpenseAttachment, string>;
+  expense_audit_logs!: Table<ExpenseAuditLog, string>;
   contacts!: Table<Contact, string>;
   documents!: Table<DocumentItem, string>;
   areas!: Table<Area, string>;
@@ -170,6 +174,12 @@ export class YashwanthHubDatabase extends Dexie {
     this.version(11).stores({
       task_events: 'id, task_id, kind, at',
       thinking_assessments: 'id, exercise_id, type, level, created_at',
+    });
+
+    // Live Expense & Reimbursement system: attachments & audit logs. Additive only.
+    this.version(12).stores({
+      expense_attachments: 'id, expense_id, attachment_type, uploaded_at',
+      expense_audit_logs: 'id, expense_id, action, created_at',
     });
   }
 }
