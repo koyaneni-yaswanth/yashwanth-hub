@@ -19,6 +19,7 @@ import { Badge } from '../components/common/Badge';
 import { StatCard } from '../components/common/StatCard';
 import { Modal } from '../components/common/Modal';
 import { SyncQueueService } from '../services/sync/syncQueueService';
+import { ExpensesPage } from './ExpensesPage';
 
 interface FinancePageProps {
   currentArea: string;
@@ -51,7 +52,7 @@ export const FinancePage: React.FC<FinancePageProps> = ({ currentArea, areas }) 
   const today = getTodayISO();
   const currentMonth = today.slice(0, 7);
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'expenses' | 'grants'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'expenses' | 'grants'>('expenses');
   const [treasury, setTreasury] = useState<TreasuryConfig>(DEFAULT_TREASURY);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditTreasuryOpen, setIsEditTreasuryOpen] = useState(false);
@@ -330,49 +331,9 @@ export const FinancePage: React.FC<FinancePageProps> = ({ currentArea, areas }) 
         </div>
       )}
 
-      {/* TAB 2: EXPENSES LIST */}
+      {/* TAB 2: FULL EXPENSE & REIMBURSEMENT MANAGER */}
       {activeTab === 'expenses' && (
-        <div className="bg-[var(--hub-surface)] border border-[var(--hub-line)] rounded-xl p-5 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-heading font-bold text-base text-[var(--hub-ink)]">
-              Recorded Transactions ({allExpenses.length} Records)
-            </h3>
-            <span className="text-xs text-[var(--hub-muted)]">Stored in Dexie & Sync Queue</span>
-          </div>
-
-          {allExpenses.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[var(--hub-muted)]">
-              <p>No expenses recorded yet.</p>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="mt-2 text-teal-700 dark:text-teal-300 font-bold hover:underline cursor-pointer"
-              >
-                Record first expense
-              </button>
-            </div>
-          ) : (
-            <div className="divide-y divide-[var(--hub-line)]">
-              {allExpenses.slice(0, 20).map((exp) => (
-                <div key={exp.id} className="py-3 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-bold text-[var(--hub-ink)] block">{exp.note}</span>
-                    <div className="flex items-center gap-2 text-[var(--hub-muted)] mt-0.5">
-                      <Badge variant="teal">{exp.area}</Badge>
-                      <span>{exp.category}</span>
-                      <span>•</span>
-                      <span>{formatShortDate(exp.date)}</span>
-                      <span>•</span>
-                      <span>{exp.payment_method}</span>
-                    </div>
-                  </div>
-                  <span className="font-mono font-bold text-[var(--hub-ink)] text-sm">
-                    {formatINR(exp.amount)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <ExpensesPage currentArea={currentArea} areas={areas} />
       )}
 
       {/* TAB 3: GRANTS */}
