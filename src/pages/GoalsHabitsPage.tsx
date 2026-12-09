@@ -216,7 +216,7 @@ export const GoalsHabitsPage: React.FC<GoalsHabitsPageProps> = ({ currentArea, a
       )}
 
       {/* Summary */}
-      <figure className="relative overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/6] min-h-[120px] max-h-[200px]">
+      <figure className="relative w-full overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/6] min-h-[120px] max-h-[200px]">
         <img
           src="/media/nature/notebook-chai-morning-1376.webp"
           srcSet="/media/nature/notebook-chai-morning-800.webp 800w, /media/nature/notebook-chai-morning-1376.webp 1376w"

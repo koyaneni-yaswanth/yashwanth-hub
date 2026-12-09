@@ -118,7 +118,7 @@ export const EditorialHomeDeck: React.FC<EditorialHomeDeckProps> = ({
       </header>
 
       {/* Atmospheric Editorial Hero Strip (Poster-first; silent loop when video files are present) */}
-      <figure className="relative overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/7] min-h-[140px] max-h-[240px]">
+      <figure className="relative w-full overflow-hidden rounded-[var(--hub-radius)] border border-[var(--hub-line)] bg-[var(--hub-surface)] aspect-[21/7] min-h-[140px] max-h-[240px]">
         {showHeroVideo ? (
           <video
             className="w-full h-full object-cover"
