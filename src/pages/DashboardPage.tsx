@@ -91,6 +91,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const allGoals = useLiveQuery(() => db.goals.toArray(), []) ?? NO_ARR;
   const activeGoalsCount = allGoals.filter((g) => g.status !== 'achieved').length;
   const allHabitLogs = useLiveQuery(() => db.habit_logs.toArray(), []) ?? NO_ARR;
+  const allFocusSessions = useLiveQuery(() => db.focus_sessions.toArray(), []) ?? NO_ARR;
+  const focusMinutesToday = allFocusSessions
+    .filter((s) => s.date === today)
+    .reduce((sum, s) => sum + (s.actual_minutes || 0), 0);
   const roboticsRecords = useLiveQuery(() => db.robotics_records.count(), []) ?? 0;
   const neoMemories = useLiveQuery(() => db.neo_memories.toArray(), []) ?? NO_ARR;
   const neoMemoriesCount = neoMemories.length;
@@ -205,6 +209,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         neoMemories={neoMemories}
         allHabits={allHabits}
         allHabitLogs={allHabitLogs}
+        focusMinutesToday={focusMinutesToday}
         roboticsRecords={roboticsRecords}
         hasVerifiedPvTelemetry={Boolean((pvSetting?.value as { meetsV3f1HzRequirement?: boolean } | undefined)?.meetsV3f1HzRequirement)}
       />
@@ -238,6 +243,7 @@ interface ShellProps {
   neoMemories: any[];
   allHabits: any[];
   allHabitLogs: any[];
+  focusMinutesToday: number;
   roboticsRecords: number;
   hasVerifiedPvTelemetry: boolean;
 }
@@ -268,6 +274,7 @@ const DashboardHudShell: React.FC<ShellProps> = ({
   neoMemories,
   allHabits,
   allHabitLogs,
+  focusMinutesToday,
   roboticsRecords,
   hasVerifiedPvTelemetry,
 }) => {
@@ -585,6 +592,7 @@ const DashboardHudShell: React.FC<ShellProps> = ({
         todayTasksTotal={todayTasksList.length}
         habits={allHabits}
         habitLogs={allHabitLogs}
+        focusMinutesToday={focusMinutesToday}
         upcomingItems={upcomingTimeline}
         onCompleteTask={handleToggleTask}
         onStartFocus={(task) => {

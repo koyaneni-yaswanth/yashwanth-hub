@@ -66,6 +66,7 @@ export function isNavigationTab(value: unknown): value is NavigationTab {
 /** Reads the active tab from `?tab=` in a URL search string. */
 export function readTabFromSearch(search: string): NavigationTab | null {
   const tab = new URLSearchParams(search).get('tab');
+  if (tab === 'knowledge') return 'knowledge-memory';
   return isNavigationTab(tab) ? canonicalTab(tab) : null;
 }
 

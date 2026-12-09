@@ -14,6 +14,7 @@ interface EditorialHomeDeckProps {
   todayTasksTotal: number;
   habits: Habit[];
   habitLogs: HabitLog[];
+  focusMinutesToday?: number;
   upcomingItems: Array<{ id: string; title: string; date: string; time?: string }>;
   onCompleteTask: (task: Task) => void;
   onStartFocus: (task: Task) => void;
@@ -34,6 +35,7 @@ export const EditorialHomeDeck: React.FC<EditorialHomeDeckProps> = ({
   todayTasksTotal,
   habits,
   habitLogs,
+  focusMinutesToday = 0,
   upcomingItems,
   onCompleteTask,
   onStartFocus,
@@ -263,47 +265,71 @@ export const EditorialHomeDeck: React.FC<EditorialHomeDeckProps> = ({
 
         {/* Right 5 Columns: Today's Progress + Next Two Events */}
         <div className="lg:col-span-5 space-y-5">
-          {/* Today's Progress (Tasks + Habits) */}
-          <Panel className="flex items-center justify-between gap-5">
-            <div className="space-y-1.5 min-w-0">
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--hub-muted)]">
-                Today’s Progress
-              </p>
-              <p className="font-display text-2xl font-bold text-[var(--hub-ink)] tabular-nums">
-                {doneUnits} / {totalUnits}
-              </p>
-              <p className="text-xs text-[var(--hub-muted)]">
-                {todayTasksDone}/{todayTasksTotal} tasks · {habitsDoneToday}/{activeHabits.length} habits
-              </p>
+          {/* Today's Progress (Tasks + Habits + Focus Check-In) */}
+          <Panel className="space-y-3">
+            <div className="flex items-center justify-between gap-5">
+              <div className="space-y-1.5 min-w-0">
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--hub-muted)]">
+                  Today’s Progress
+                </p>
+                <p className="font-display text-2xl font-bold text-[var(--hub-ink)] tabular-nums">
+                  {doneUnits} / {totalUnits}
+                </p>
+                <p className="text-xs text-[var(--hub-muted)]">
+                  {todayTasksDone}/{todayTasksTotal} tasks · {habitsDoneToday}/{activeHabits.length} habits · {focusMinutesToday}m focus
+                </p>
+              </div>
+
+              {/* One meaningful motion: progress ring */}
+              <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 64 64" className="w-16 h-16 -rotate-90" aria-hidden="true">
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r={ringR}
+                    fill="none"
+                    stroke="var(--hub-line)"
+                    strokeWidth="5"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r={ringR}
+                    fill="none"
+                    stroke="var(--hub-accent)"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeDasharray={ringC}
+                    strokeDashoffset={ringOffset}
+                    className="transition-[stroke-dashoffset] duration-300 ease-out"
+                  />
+                </svg>
+                <span className="absolute font-mono text-xs font-semibold text-[var(--hub-ink)] tabular-nums">
+                  {progressPct}%
+                </span>
+              </div>
             </div>
 
-            {/* One meaningful motion: progress ring */}
-            <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
-              <svg viewBox="0 0 64 64" className="w-16 h-16 -rotate-90" aria-hidden="true">
-                <circle
-                  cx="32"
-                  cy="32"
-                  r={ringR}
-                  fill="none"
-                  stroke="var(--hub-line)"
-                  strokeWidth="5"
-                />
-                <circle
-                  cx="32"
-                  cy="32"
-                  r={ringR}
-                  fill="none"
-                  stroke="var(--hub-accent)"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  strokeDasharray={ringC}
-                  strokeDashoffset={ringOffset}
-                  className="transition-[stroke-dashoffset] duration-300 ease-out"
-                />
-              </svg>
-              <span className="absolute font-mono text-xs font-semibold text-[var(--hub-ink)] tabular-nums">
-                {progressPct}%
+            <div className="pt-3 border-t border-[var(--hub-line)] flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[11px] text-[var(--hub-muted)]">
+                Discipline check-in
               </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => (focusTask ? onStartFocus(focusTask) : onNavigate('focus'))}
+                  className="px-2.5 py-1 rounded-[7px] border border-[var(--hub-line)] bg-[var(--hub-surface-2)] text-xs font-medium text-[var(--hub-ink)] hover:border-[var(--hub-accent)] hover:text-[var(--hub-accent)] transition-colors cursor-pointer"
+                >
+                  Focus 25m
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('goals')}
+                  className="px-2.5 py-1 rounded-[7px] border border-[var(--hub-line)] bg-[var(--hub-surface-2)] text-xs font-medium text-[var(--hub-ink)] hover:border-[var(--hub-accent)] hover:text-[var(--hub-accent)] transition-colors cursor-pointer"
+                >
+                  Habits
+                </button>
+              </div>
             </div>
           </Panel>
 

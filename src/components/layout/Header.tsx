@@ -273,7 +273,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onOpenCommandPalette}
             aria-label="Search or jump to any page (Ctrl+K)"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-white/12 bg-white/5 text-xs text-[#A8B8D0] hover:text-[#E6F1FF] hover:border-[#5ce3e8]/50 transition-all cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 mr-1 rounded-xl border border-white/12 bg-white/5 text-xs text-[#A8B8D0] hover:text-[#E6F1FF] hover:border-[#5ce3e8]/50 transition-all cursor-pointer shrink-0"
           >
             <Search className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden 2xl:inline truncate">Jump…</span>
@@ -284,7 +284,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right: Essential Controls Only */}
-        <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {/* Mobile & Tablet 1-Tap 3D Studio Pill */}
           <button
             type="button"
@@ -318,7 +318,7 @@ export const Header: React.FC<HeaderProps> = ({
               value={currentArea}
               onChange={(e) => onAreaChange(e.target.value)}
               aria-label="Filter by workspace area"
-              className="text-xs font-medium py-1.5 pl-2.5 pr-2 rounded-xl border border-white/12 bg-white/5 text-[#E6F1FF] focus:outline-none focus:ring-2 focus:ring-[#5ce3e8] transition-colors cursor-pointer"
+              className="max-w-[120px] truncate text-xs font-medium py-1.5 pl-2.5 pr-2 rounded-xl border border-white/12 bg-white/5 text-[#E6F1FF] focus:outline-none focus:ring-2 focus:ring-[#5ce3e8] transition-colors cursor-pointer"
             >
               <option value="All" className="bg-[#0c1118] text-[#E6F1FF]">All Areas</option>
               {areas.map((a) => (

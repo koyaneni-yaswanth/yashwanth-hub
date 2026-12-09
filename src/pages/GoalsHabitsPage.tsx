@@ -105,6 +105,19 @@ export const GoalsHabitsPage: React.FC<GoalsHabitsPageProps> = ({ currentArea, a
   );
   const habitsDoneToday = visibleHabits.filter((h) => (logsByHabit.get(h.id) || []).includes(today)).length;
 
+  // 30-day consistency matrix (calculated from real habit_logs)
+  const consistencyDays = Array.from({ length: 30 }, (_, idx) => {
+    const date = addDays(today, idx - 29);
+    const doneCount = visibleHabits.filter((h) => (logsByHabit.get(h.id) || []).includes(date)).length;
+    const ratio = visibleHabits.length > 0 ? doneCount / visibleHabits.length : 0;
+    return { date, doneCount, ratio };
+  });
+  const activeDays30 = consistencyDays.filter((d) => d.doneCount > 0).length;
+  const bestLiveStreak = visibleHabits.reduce((max, h) => {
+    const s = computeHabitStats(logsByHabit.get(h.id) || [], today).current;
+    return s > max ? s : max;
+  }, 0);
+
   // ── Mutations ─────────────────────────────────────────────────────────────
   const toggleHabitDay = async (habit: Habit, date: string) => {
     const id = `${habit.id}:${date}`;
@@ -253,6 +266,47 @@ export const GoalsHabitsPage: React.FC<GoalsHabitsPageProps> = ({ currentArea, a
               <Flame className="w-5 h-5 text-[var(--hub-amber)]" />
               Today&apos;s habits
             </h2>
+            {visibleHabits.length > 0 && (
+              <div className={`${card} p-3.5 sm:p-4 space-y-2.5`} aria-label="30-Day Consistency Pixels">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--hub-muted)]">
+                    30-Day Consistency · {activeDays30}/30 active days
+                  </span>
+                  <span className="font-mono text-[11px] text-[var(--hub-accent)]">
+                    Best live streak: {bestLiveStreak}d
+                  </span>
+                </div>
+                <div className="grid grid-cols-15 sm:grid-cols-30 gap-1.5" role="list" aria-label="Daily habit check-ins over the last 30 days">
+                  {consistencyDays.map((day) => {
+                    const isToday = day.date === today;
+                    const tone =
+                      day.ratio === 0
+                        ? 'bg-[var(--hub-line)]/70'
+                        : day.ratio < 0.5
+                          ? 'bg-[var(--hub-accent)]/35'
+                          : day.ratio < 1
+                            ? 'bg-[var(--hub-accent)]/70'
+                            : 'bg-[var(--hub-accent)]';
+                    return (
+                      <div
+                        key={day.date}
+                        role="listitem"
+                        title={`${formatDate(day.date)}: ${day.doneCount}/${visibleHabits.length} habits`}
+                        aria-label={`${formatDate(day.date)}: ${day.doneCount} of ${visibleHabits.length} habits`}
+                        className={`h-3.5 rounded-[4px] transition-colors ${tone} ${
+                          isToday ? 'ring-1 ring-offset-1 ring-offset-[var(--hub-surface)] ring-[var(--hub-amber)]' : ''
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-[var(--hub-muted)]">
+                  {activeDays30 === 0
+                    ? 'Every streak begins with one check-in today.'
+                    : 'Missed days are part of the curve — pick up cleanly right here.'}
+                </p>
+              </div>
+            )}
             {visibleHabits.length === 0 ? (
               <div className={`${card} p-5 text-sm text-[var(--hub-muted)]`}>
                 Habits are the small repeatable actions behind a goal — like “Read 20 pages” or “30-minute workout”.{' '}
