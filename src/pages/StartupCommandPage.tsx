@@ -23,6 +23,7 @@ import { openUniverseStation } from '../lib/universeConfig';
 const EngineeringModelViewer = lazy(() =>
   import('../components/three/EngineeringModelViewer').then((m) => ({ default: m.EngineeringModelViewer }))
 );
+import { PawanShaktiCfoWorkspace } from '../components/startup/PawanShaktiCfoWorkspace';
 import { db } from '../db';
 import { Badge } from '../components/common/Badge';
 import { StatCard } from '../components/common/StatCard';
@@ -201,7 +202,7 @@ const BOM_DATA = [
 export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) => void }> = ({
   onNavigate,
 }) => {
-  const [activeTab, setActiveTab] = useState<'v3f' | 'viewer' | 'telemetry' | 'plan15' | 'bom' | 'risks' | 'roadmap'>('v3f');
+  const [activeTab, setActiveTab] = useState<'v3f' | 'cfo' | 'viewer' | 'telemetry' | 'plan15' | 'bom' | 'risks' | 'roadmap'>('v3f');
   const [assessmentItems, setAssessmentItems] = useState<V3FAssessmentItem[]>(INITIAL_V3F_DATA);
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [expandedItem, setExpandedItem] = useState<string | null>(null);
@@ -590,6 +591,7 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
       <div className="flex items-center flex-wrap gap-1.5 border-b border-[var(--hub-line)] pb-2.5">
         {[
           { id: 'v3f', label: 'V3F Rubric (12)', icon: ShieldCheck },
+          { id: 'cfo', label: 'CFO Financial Model', icon: IndianRupee },
           { id: 'viewer', label: '3D Turbine CAD', icon: Box },
           { id: 'telemetry', label: 'Bench P-v Telemetry & Serial DAQ', icon: Activity },
           { id: 'plan15', label: 'Submission Plan', icon: Calendar },
@@ -1157,6 +1159,9 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
           </div>
         </div>
       )}
+
+      {/* TAB: CFO & MASTER FINANCIAL MODEL */}
+      {activeTab === 'cfo' && <PawanShaktiCfoWorkspace />}
 
       {/* TAB: INTERACTIVE 3D TURBINE CAD & SUB-ASSEMBLY VIEWER */}
       {activeTab === 'viewer' && (
