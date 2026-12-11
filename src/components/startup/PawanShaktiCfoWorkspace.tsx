@@ -103,7 +103,7 @@ export const PawanShaktiCfoWorkspace: React.FC = () => {
             )}
           </div>
           <p className="text-xs text-[var(--hub-muted)]">
-            Synced to 34-sheet workbook (<code className="font-mono">docs/financial-model/Pawan_Shakti_Master_Financial_Model.xlsx</code>). Unapproved grants = ₹0 cash.
+            Synced to 34-sheet workbook (<code className="font-mono break-all">docs/financial-model/Pawan_Shakti_Master_Financial_Model.xlsx</code>). Unapproved grants = ₹0 cash.
           </p>
         </div>
 

@@ -588,12 +588,12 @@ export const StartupCommandPage: React.FC<{ onNavigate?: (tab: NavigationTab) =>
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex items-center flex-wrap gap-1.5 border-b border-[var(--hub-line)] pb-2.5">
+      <div className="flex items-center overflow-x-auto lg:flex-wrap gap-1.5 border-b border-[var(--hub-line)] pb-2.5">
         {[
           { id: 'v3f', label: 'V3F Rubric (12)', icon: ShieldCheck },
           { id: 'cfo', label: 'CFO Financial Model', icon: IndianRupee },
           { id: 'viewer', label: '3D Turbine CAD', icon: Box },
-          { id: 'telemetry', label: 'Bench P-v Telemetry & Serial DAQ', icon: Activity },
+          { id: 'telemetry', label: 'P-v Telemetry & DAQ', icon: Activity },
           { id: 'plan15', label: 'Submission Plan', icon: Calendar },
           { id: 'bom', label: 'BOM Economics', icon: IndianRupee },
           { id: 'risks', label: 'Risks & TRL 4', icon: AlertTriangle },
