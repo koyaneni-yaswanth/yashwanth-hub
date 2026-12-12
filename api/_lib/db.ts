@@ -61,8 +61,20 @@ export interface RequestAuthResult {
   userId: string | null;
   email?: string;
   isCron?: boolean;
+  /** The owner using the app through the local Vite dev server on this machine (see vite.config.ts). */
+  isLocalDevOwner?: boolean;
   error?: string;
   client?: any;
+}
+
+/**
+ * True only for requests the local Vite dev API bridge marked as coming from this
+ * machine's loopback interface with LOCAL_DEV_AI_OWNER=1 set in .env.local.
+ * The marker is a property on the in-process request object, which no HTTP client
+ * can set, and it is ignored entirely on Vercel.
+ */
+export function isLocalDevOwnerRequest(req: any): boolean {
+  return req?.__localDevOwner === true && !process.env.VERCEL && process.env.NODE_ENV !== 'production';
 }
 
 /**
@@ -76,6 +88,10 @@ export async function resolveAuthenticatedUser(
 ): Promise<RequestAuthResult> {
   const authHeader = req?.headers?.authorization || req?.headers?.Authorization;
   if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
+    if (isLocalDevOwnerRequest(req)) {
+      // Local development on the owner's PC without a cloud session: server env keys only, no user rows.
+      return { authenticated: true, userId: null, isLocalDevOwner: true };
+    }
     return { authenticated: false, userId: null, error: 'Missing Authorization Bearer token.' };
   }
 

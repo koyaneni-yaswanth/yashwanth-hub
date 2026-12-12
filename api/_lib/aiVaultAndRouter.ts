@@ -22,6 +22,7 @@ const PROVIDER_ENV_KEY: Record<CloudOrLocalProviderId, string> = {
   openrouter: 'OPENROUTER_API_KEY',
   huggingface: 'HF_TOKEN',
   ollama: 'OLLAMA_BASE_URL',
+  freellmapi: 'FREELLMAPI_API_KEY',
 };
 
 export interface UserProviderConfigRow {
@@ -32,6 +33,8 @@ export interface UserProviderConfigRow {
   base_url: string | null;
   hasUserKey: boolean;
   hasServerEnvKey: boolean;
+  /** True only when the user saved a base URL (not the display default). */
+  hasUserBaseUrl?: boolean;
   last_health_status: string | null;
   last_latency_ms: number | null;
   last_checked_at: string | null;
@@ -153,6 +156,7 @@ export async function loadEffectiveProviderContext(
       base_url: baseUrl || (id === 'ollama' ? (baseEnv.OLLAMA_BASE_URL || 'http://127.0.0.1:11434') : null),
       hasUserKey: Boolean(row?.encrypted_api_key),
       hasServerEnvKey,
+      hasUserBaseUrl: Boolean(baseUrl),
       last_health_status: row?.last_health_status || null,
       last_latency_ms: typeof row?.last_latency_ms === 'number' ? row.last_latency_ms : null,
       last_checked_at: row?.last_checked_at || null,
@@ -207,6 +211,8 @@ export function extractConfigMap(configs: UserProviderConfigRow[]): ProviderConf
     anthropic: Boolean(configs.find((c) => c.provider === 'anthropic' && c.enabled && (c.hasUserKey || c.hasServerEnvKey))),
     openrouter: Boolean(configs.find((c) => c.provider === 'openrouter' && c.enabled && (c.hasUserKey || c.hasServerEnvKey))),
     huggingface: Boolean(configs.find((c) => c.provider === 'huggingface' && c.enabled && (c.hasUserKey || c.hasServerEnvKey))),
-    ollama: Boolean(configs.find((c) => c.provider === 'ollama' && c.enabled && (c.hasServerEnvKey || c.base_url))),
+    // base_url always carries a localhost default for display, so only a server URL or a user-saved one counts.
+    ollama: Boolean(configs.find((c) => c.provider === 'ollama' && c.enabled && (c.hasServerEnvKey || c.hasUserBaseUrl))),
+    freellmapi: Boolean(configs.find((c) => c.provider === 'freellmapi' && c.enabled && (c.hasUserKey || c.hasServerEnvKey))),
   };
 }

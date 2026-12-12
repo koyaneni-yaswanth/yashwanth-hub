@@ -7,7 +7,13 @@
 
 import crypto from 'node:crypto';
 import { isServerSupabaseConfigured, supabaseServer } from '../_lib/db.ts';
-import { applyCors } from '../_lib/http.ts';
+import { applyCors, readRawBody } from '../_lib/http.ts';
+
+// Webhook signatures are computed over the exact bytes sent, so the body is read raw
+// (see readRawBody) instead of letting the runtime parse and re-encode it.
+export const config = {
+  api: { bodyParser: false },
+};
 
 const NEOSAPIEN_BASE_URL = 'https://api.neosapien.xyz';
 const MCP_ENDPOINT = `${NEOSAPIEN_BASE_URL}/mcp`;
@@ -55,6 +61,9 @@ export default async function handler(req: any, res: any) {
     return res.status(200).end();
   }
 
+  // Body parsing is off for this route: read the exact bytes once, then expose parsed JSON as req.body.
+  const rawRequestBody = req.method === 'POST' ? await readRawBody(req) : '';
+
   const action = req.query?.action || (req.body && req.body.action) || 'status';
 
   // ---------------------------------------------------------------------------
@@ -78,7 +87,7 @@ export default async function handler(req: any, res: any) {
       });
     }
 
-    const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body ?? {});
+    const rawBody = rawRequestBody;
     const timestampHeader = (req.headers?.['x-neosapien-timestamp'] || req.headers?.['X-NeoSapien-Timestamp']) as string | undefined;
     const signatureHeader = (req.headers?.['x-neosapien-signature'] || req.headers?.['X-NeoSapien-Signature']) as string | undefined;
 
@@ -105,13 +114,22 @@ export default async function handler(req: any, res: any) {
     // Resolve destination user ID via explicit query param or active neosapien connection
     let targetUserId = req.query?.user_id ? String(req.query.user_id) : payload?.user_id ? String(payload.user_id) : null;
     if (!targetUserId) {
-      const { data: conn } = await supabaseServer
+      // Without an explicit user, only an unambiguous single connection may receive the memories:
+      // never guess between several users.
+      const { data: conns } = await supabaseServer
         .from('neosapien_connections')
         .select('user_id')
         .eq('status', 'connected')
-        .limit(1)
-        .single();
-      targetUserId = conn?.user_id || null;
+        .limit(2);
+      const owners = Array.from(new Set((conns || []).map((c: any) => c?.user_id).filter(Boolean)));
+      if (owners.length > 1) {
+        return res.status(400).json({
+          success: false,
+          error: 'Ambiguous Webhook User',
+          message: 'Several NeoSapien connections exist; include user_id in the webhook URL or payload.',
+        });
+      }
+      targetUserId = (owners[0] as string) || null;
     }
 
     if (!targetUserId) {

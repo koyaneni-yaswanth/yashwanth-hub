@@ -80,10 +80,10 @@ test('Focus Mode supports all 4 founder workspaces and filters items cleanly', (
   assert.deepEqual(careerOnly.map((t) => t.id), ['3']);
 });
 
-test('Unified Multi-AI Provider Registry covers all 6 providers and routes fastest healthy first', async () => {
+test('Unified Multi-AI Provider Registry covers all 7 providers and routes fastest healthy first', async () => {
   assert.deepEqual(
     Object.keys(AI_PROVIDER_REGISTRY).sort(),
-    ['anthropic', 'gemini', 'huggingface', 'ollama', 'openai', 'openrouter']
+    ['anthropic', 'freellmapi', 'gemini', 'huggingface', 'ollama', 'openai', 'openrouter']
   );
 
   const cfg = detectConfiguredProviders({
@@ -126,7 +126,7 @@ test('Unified Multi-AI Provider Registry covers all 6 providers and routes faste
   };
 
   const reports = await probeAllProviders({ GEMINI_API_KEY: 'test-key' }, mockFetch, 2000);
-  assert.equal(reports.length, 6);
+  assert.equal(reports.length, 7);
   const gemini = reports.find((r) => r.id === 'gemini');
   const openrouter = reports.find((r) => r.id === 'openrouter');
   const hf = reports.find((r) => r.id === 'huggingface');
@@ -175,7 +175,7 @@ test('Server /api/ai/chat supports GET ?action=health and routes OpenRouter with
     await handler({ method: 'GET', query: { action: 'health' }, headers: {} }, healthCall.res);
     assert.equal(healthCall.out.code, 200);
     assert.equal(healthCall.out.body.success, true);
-    assert.equal(healthCall.out.body.providers.length, 6);
+    assert.equal(healthCall.out.body.providers.length, 7);
 
     const chatCall = fakeRes();
     await handler(

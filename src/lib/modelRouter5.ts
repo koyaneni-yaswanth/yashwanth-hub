@@ -146,10 +146,10 @@ export interface Jarvis5RoutePlan {
 }
 
 const CATEGORY_PRIORITY: Record<TaskRouteCategory, CloudOrLocalProviderId[]> = {
-  FAST: ['gemini', 'ollama', 'openai', 'openrouter', 'huggingface', 'anthropic'],
-  REASONING: ['anthropic', 'openai', 'gemini', 'openrouter', 'ollama', 'huggingface'],
-  CODING: ['anthropic', 'openai', 'gemini', 'ollama', 'openrouter', 'huggingface'],
-  MULTIMODAL: ['gemini', 'openai', 'anthropic', 'openrouter', 'huggingface', 'ollama'],
+  FAST: ['gemini', 'ollama', 'freellmapi', 'openai', 'openrouter', 'huggingface', 'anthropic'],
+  REASONING: ['anthropic', 'openai', 'gemini', 'freellmapi', 'openrouter', 'ollama', 'huggingface'],
+  CODING: ['anthropic', 'openai', 'gemini', 'freellmapi', 'ollama', 'openrouter', 'huggingface'],
+  MULTIMODAL: ['gemini', 'openai', 'anthropic', 'openrouter', 'huggingface', 'ollama', 'freellmapi'],
   LOCAL: ['ollama'],
 };
 
@@ -181,7 +181,7 @@ export function buildJarvis5RoutePlan(input: {
   const orderBase = CATEGORY_PRIORITY[category];
   const candidateOrder: CloudOrLocalProviderId[] =
     category === 'LOCAL' && allowCloudFallback
-      ? ['ollama', 'gemini', 'openai', 'anthropic', 'openrouter']
+      ? ['ollama', 'gemini', 'freellmapi', 'openai', 'anthropic', 'openrouter']
       : orderBase;
 
   const isEnabled = (p: CloudOrLocalProviderId) => input.enabledProviders?.[p] !== false;

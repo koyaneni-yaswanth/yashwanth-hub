@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { apiDevBridge } from './scripts/vite-api-dev-bridge.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -21,6 +22,8 @@ export default defineConfig({
     },
   },
   plugins: [
+    // Dev only: serves api/*.ts like Vercel so local AI and integrations work with .env.local.
+    apiDevBridge(),
     react(),
     tailwindcss(),
     VitePWA({

@@ -87,7 +87,8 @@ export default async function handler(req: any, res: any) {
 
         // Notify parent window if opened in a popup
         if (window.opener && window.opener !== window) {
-          window.opener.postMessage(authData, '*');
+          // Only the app's own origin may receive the authorization code.
+          window.opener.postMessage(authData, window.location.origin);
           setTimeout(() => {
             window.close();
           }, 800);

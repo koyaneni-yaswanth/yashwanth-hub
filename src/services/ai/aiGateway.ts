@@ -539,6 +539,7 @@ export class AIGateway {
 
     // 1. Primary path: Server-side /api/ai/chat (keeps keys off client & executes tool calling)
     let signInNotice: string | undefined;
+    let serverErrorNotice: string | undefined;
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       const jwt = await SupabaseAuthService.getAccessToken();
@@ -554,12 +555,15 @@ export class AIGateway {
       const resp = await fetch('/api/ai/chat', {
         method: 'POST',
         headers,
+        signal: options.signal,
         body: JSON.stringify({
           prompt: userPrompt,
           provider,
           modelId: selectedModel.modelId,
           mode,
           routeCategory: options.routeCategory,
+          privateOfflineOnly: Boolean(options.privateOfflineOnly),
+          allowCloudFallback: Boolean(options.allowCloudFallback),
           hasImageInput: serializedImages.length > 0,
           images: serializedImages.length > 0 ? serializedImages : undefined,
           projectId: options.projectId,
@@ -573,6 +577,12 @@ export class AIGateway {
       if (resp.status === 401) {
         signInNotice =
           'Sign in (Integrations & Sync) to use the AI model. This answer comes from local reasoning over your workspace.';
+      } else if (!resp.ok) {
+        // Say what actually failed instead of pretending no keys are configured.
+        const errBody = contentType.includes('application/json') ? await resp.json().catch(() => ({})) : {};
+        serverErrorNotice = `The AI server returned an error (HTTP ${resp.status}${
+          errBody?.message ? `: ${String(errBody.message).slice(0, 160)}` : ''
+        }). This answer comes from local reasoning over your workspace.`;
       }
       if (resp.ok && contentType.includes('application/json')) {
         const data = await resp.json();
@@ -618,8 +628,10 @@ export class AIGateway {
           configuredProviders: data.configuredProviders,
         };
       }
-    } catch {
-      // Static Vite dev without Vercel API proxy falls through gracefully below
+    } catch (err: any) {
+      if (options.signal?.aborted || err?.name === 'AbortError') throw err;
+      serverErrorNotice =
+        'The AI server could not be reached. This answer comes from local reasoning over your workspace.';
     }
 
     // 1b. Direct browser-local Ollama when running locally on localhost
@@ -720,6 +732,7 @@ export class AIGateway {
       providerMode: 'grounded_deterministic',
       providerNotice:
         signInNotice ||
+        serverErrorNotice ||
         'Using local grounded Chief of Staff reasoning over verified workspace records (server LLM API keys not active).',
       latencyMs: Math.round(performance.now() - startTime),
       tokensInput: 0,
@@ -941,6 +954,7 @@ export class AIGateway {
         let buffer = '';
         let accumulated = '';
         let doneData: any = null;
+        let streamFailure: string | null = null;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -956,6 +970,12 @@ export class AIGateway {
               if (ev.type === 'token' && typeof ev.delta === 'string') {
                 accumulated += ev.delta;
                 callbacks.onToken(ev.delta, accumulated);
+              } else if (ev.type === 'reset') {
+                // The server switched provider mid-answer: drop the partial text before the next one streams.
+                accumulated = '';
+                callbacks.onToken('', '');
+              } else if (ev.type === 'error') {
+                streamFailure = String(ev.message || 'AI stream failed on the server.');
               } else if (ev.type === 'tool') {
                 callbacks.onTool?.({ tool: ev.tool, summary: ev.summary });
               } else if (ev.type === 'done') {
@@ -965,6 +985,7 @@ export class AIGateway {
               /* ignore partial frame */
             }
           }
+          if (streamFailure) throw new Error(streamFailure);
         }
 
         if (doneData) {

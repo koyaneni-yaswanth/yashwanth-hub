@@ -12,7 +12,15 @@ export type CloudOrLocalProviderId =
   | 'anthropic'
   | 'openrouter'
   | 'huggingface'
-  | 'ollama';
+  | 'ollama'
+  | 'freellmapi';
+
+/** FreeLLMAPI desktop router (OpenAI-compatible). Runs on the owner's PC by default. */
+export const FREELLMAPI_DEFAULT_BASE_URL = 'http://127.0.0.1:31415/v1';
+
+export function getFreeLlmApiBaseUrl(env: Record<string, string | undefined> = {}): string {
+  return (env.FREELLMAPI_BASE_URL || FREELLMAPI_DEFAULT_BASE_URL).trim().replace(/\/$/, '');
+}
 
 export interface ProviderCapabilities {
   chat: boolean;
@@ -130,6 +138,23 @@ export const AI_PROVIDER_REGISTRY: Record<CloudOrLocalProviderId, ProviderRegist
     defaultModel: 'llama3.2',
     strengthSummary: 'Zero-cost private local inference on workstation/laptop GPUs.',
   },
+  freellmapi: {
+    id: 'freellmapi',
+    name: 'FreeLLMAPI (free router)',
+    endpoint: FREELLMAPI_DEFAULT_BASE_URL,
+    envVar: 'FREELLMAPI_API_KEY',
+    capabilities: {
+      chat: true,
+      tools: true,
+      vision: false,
+      embeddings: false,
+      modelDiscovery: true,
+      // It forwards prompts to cloud free tiers, so it is never treated as private/offline.
+      localPrivate: false,
+    },
+    defaultModel: 'auto',
+    strengthSummary: 'Zero-cost router over many free cloud models (Gemini, Llama, Qwen, GPT-OSS) with automatic upstream failover.',
+  },
 };
 
 export interface ProviderConfigMap {
@@ -139,6 +164,7 @@ export interface ProviderConfigMap {
   openrouter: boolean;
   huggingface: boolean;
   ollama: boolean;
+  freellmapi: boolean;
 }
 
 export interface ProviderHealthReport {
@@ -162,7 +188,8 @@ export function detectConfiguredProviders(env: Record<string, string | undefined
   const openrouter = Boolean((env.OPENROUTER_API_KEY || '').trim());
   const huggingface = Boolean((env.HF_TOKEN || env.HUGGINGFACE_API_KEY || '').trim());
   const ollama = Boolean(ollamaUrl);
-  return { gemini, openai, anthropic, openrouter, huggingface, ollama };
+  const freellmapi = Boolean((env.FREELLMAPI_API_KEY || '').trim());
+  return { gemini, openai, anthropic, openrouter, huggingface, ollama, freellmapi };
 }
 
 /**
@@ -176,6 +203,7 @@ export function buildProviderExecutionChain(
 ): CloudOrLocalProviderId[] {
   const priorityOrder: CloudOrLocalProviderId[] = [
     'gemini',
+    'freellmapi',
     'openrouter',
     'openai',
     'anthropic',
@@ -483,6 +511,61 @@ export async function probeAllProviders(
           latencyMs: null,
           capabilities: entry.capabilities,
           note: err?.message || 'Ollama endpoint unreachable',
+        };
+      }
+    })(),
+
+    (async () => {
+      const entry = AI_PROVIDER_REGISTRY.freellmapi;
+      const key = (env.FREELLMAPI_API_KEY || '').trim();
+      const baseUrl = getFreeLlmApiBaseUrl(env);
+      if (!key) {
+        return {
+          id: 'freellmapi',
+          name: entry.name,
+          configured: false,
+          status: 'not_configured',
+          reachable: false,
+          latencyMs: null,
+          capabilities: entry.capabilities,
+          note: 'Set FREELLMAPI_API_KEY (and FREELLMAPI_BASE_URL if not on this PC) to enable.',
+        };
+      }
+      const t0 = Date.now();
+      try {
+        const res = await fetchImpl(`${baseUrl}/models`, {
+          headers: { Authorization: `Bearer ${key}` },
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        const latencyMs = Date.now() - t0;
+        const body = res.ok ? await res.json().catch(() => ({})) : {};
+        const models: string[] = Array.isArray(body.data)
+          ? body.data.map((m: any) => String(m.id || '')).filter(Boolean)
+          : [];
+        return {
+          id: 'freellmapi',
+          name: entry.name,
+          configured: true,
+          status: res.ok ? 'connected' : 'degraded',
+          reachable: true,
+          latencyMs,
+          discoveredModelsCount: models.length || undefined,
+          sampleModels: models.slice(0, 5),
+          capabilities: entry.capabilities,
+          note: res.ok
+            ? `Live key verified (${models.length} free models)`
+            : `FreeLLMAPI returned HTTP ${res.status}${res.status === 401 ? ' (key rejected)' : ''}`,
+        };
+      } catch (err: any) {
+        return {
+          id: 'freellmapi',
+          name: entry.name,
+          configured: true,
+          status: 'unreachable',
+          reachable: false,
+          latencyMs: null,
+          capabilities: entry.capabilities,
+          note: `${err?.message || 'Unreachable'} at ${baseUrl}. Is the FreeLLMAPI app running?`,
         };
       }
     })(),

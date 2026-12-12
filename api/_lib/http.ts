@@ -37,6 +37,45 @@ export function applyCors(req: any, res: any, methods: string, headers = 'Conten
   }
 }
 
+/**
+ * Returns the request body exactly as it was sent, for signature checks.
+ * With `config.api.bodyParser = false` Vercel leaves the stream unread, so the
+ * bytes are read here and `req.body` is filled with the parsed JSON for the rest
+ * of the handler. When a body was already provided (tests, other runtimes), a
+ * string or Buffer is used as-is; only a pre-parsed object falls back to
+ * re-serialising, which cannot match a signature over different bytes.
+ */
+export async function readRawBody(req: any): Promise<string> {
+  if (typeof req.rawBody === 'string') return req.rawBody;
+  if (Buffer.isBuffer(req.rawBody)) return req.rawBody.toString('utf8');
+  const existing = req.body;
+  if (typeof existing === 'string') {
+    req.rawBody = existing;
+    return existing;
+  }
+  if (Buffer.isBuffer(existing)) {
+    req.rawBody = existing.toString('utf8');
+    return req.rawBody;
+  }
+  if (existing === undefined && typeof req.on === 'function' && req.readable !== false) {
+    const chunks: Buffer[] = [];
+    await new Promise<void>((resolve, reject) => {
+      req.on('data', (c: Buffer | string) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+      req.on('end', () => resolve());
+      req.on('error', reject);
+    });
+    const raw = Buffer.concat(chunks).toString('utf8');
+    req.rawBody = raw;
+    try {
+      req.body = raw ? JSON.parse(raw) : {};
+    } catch {
+      req.body = raw;
+    }
+    return raw;
+  }
+  return JSON.stringify(existing ?? {});
+}
+
 /** A loggable summary of an error: code and message only, never request config, headers or bodies. */
 export function safeError(err: any): string {
   const code = err?.response?.data?.error || err?.code || err?.status || err?.name || 'error';

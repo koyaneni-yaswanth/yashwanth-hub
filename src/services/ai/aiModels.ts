@@ -79,6 +79,16 @@ export const SUPPORTED_MODELS: AIModelConfig[] = [
     latencyProfile: 'balanced',
   },
   {
+    provider: 'freellmapi',
+    modelId: 'freellmapi/auto',
+    displayName: 'FreeLLMAPI Free Router · Auto (needs FREELLMAPI_API_KEY)',
+    contextWindow: 128000,
+    costPer1kInputTokensUSD: 0,
+    costPer1kOutputTokensUSD: 0,
+    supportedModes: ['personal', 'engineering', 'startup', 'research', 'meeting', 'writing'],
+    latencyProfile: 'balanced',
+  },
+  {
     provider: 'ollama',
     modelId: 'llama3.2',
     displayName: 'Ollama Local (Private / Offline localhost:11434)',

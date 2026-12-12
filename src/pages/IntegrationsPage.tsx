@@ -196,6 +196,8 @@ export const IntegrationsPage: React.FC = () => {
   // NeoSapien OAuth Callback Listener (Popup PostMessage & URL search param)
   useEffect(() => {
     const handleMessage = async (event: MessageEvent) => {
+      // Ignore messages from any other site: only our own callback page may hand over the code.
+      if (event.origin !== window.location.origin) return;
       if (event.data?.type === 'NEOSAPIEN_AUTH_CODE') {
         setIsConnectingOAuth(true);
         setMcpFeedback('Exchanging NeoSapien authorization code...');

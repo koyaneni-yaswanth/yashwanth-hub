@@ -610,6 +610,7 @@ export type AIProvider =
   | 'openrouter'
   | 'huggingface'
   | 'ollama'
+  | 'freellmapi'
   | 'local_heuristic';
 
 export type AIMode =
