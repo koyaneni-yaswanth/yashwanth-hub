@@ -1433,12 +1433,15 @@ export function createAiChatHandler(
         const runAttempt = async (): Promise<any> => {
           if (candidateProvider === 'gemini') {
             const geminiKey = (effectiveEnv.GEMINI_API_KEY || '').trim();
-            const resolved = await resolveGeminiModel(geminiKey, modelId);
+            const normalizedReq = /^gemini-2\.5-/i.test(modelId) ? GEMINI_AUTO : modelId;
+            const resolved = await resolveGeminiModel(geminiKey, normalizedReq);
             resolvedModelId = resolved.primary;
             const safeFallback =
-              /^gemini-3/i.test(resolved.primary) && resolved.fallback !== 'gemini-2.5-flash'
-                ? 'gemini-2.5-flash'
-                : resolved.fallback || 'gemini-2.5-flash';
+              resolved.fallback && !/^gemini-2\.5-/i.test(resolved.fallback)
+                ? resolved.fallback
+                : resolved.primary !== 'gemini-3.5-flash-lite'
+                  ? 'gemini-3.5-flash-lite'
+                  : 'gemini-3.5-flash';
             if (wantsStream) {
               try {
                 return await runGeminiStreamingWithTools(

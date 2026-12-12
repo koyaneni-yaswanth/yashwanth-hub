@@ -67,12 +67,12 @@ export function chooseGeminiModels(available: string[] | null, requested: string
   const wanted = requested.trim();
   const tier: GeminiTier = wanted === GEMINI_AUTO_PRO || /-pro\b/.test(wanted) ? 'pro' : 'flash';
   if (!available || available.length === 0) {
-    const passthrough = !wanted || wanted === GEMINI_AUTO || wanted === GEMINI_AUTO_PRO ? 'gemini-2.5-flash' : wanted;
+    const passthrough = !wanted || wanted === GEMINI_AUTO || wanted === GEMINI_AUTO_PRO ? 'gemini-3.5-flash-lite' : wanted;
     return { primary: passthrough, fallback: null };
   }
   const ids = available.map((n) => n.replace(/^models\//, ''));
   const ranked = rankGeminiModels(ids, tier);
-  const primary = wanted && wanted !== GEMINI_AUTO && wanted !== GEMINI_AUTO_PRO && ids.includes(wanted) ? wanted : ranked[0] ?? (wanted || 'gemini-2.5-flash');
+  const primary = wanted && wanted !== GEMINI_AUTO && wanted !== GEMINI_AUTO_PRO && ids.includes(wanted) ? wanted : ranked[0] ?? (wanted || 'gemini-3.5-flash-lite');
   const fallback = ranked.find((id) => id !== primary) ?? null;
   return { primary, fallback };
 }

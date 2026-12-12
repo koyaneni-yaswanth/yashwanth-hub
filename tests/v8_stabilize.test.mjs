@@ -31,7 +31,7 @@ test('chooseGeminiModels: aliases, explicit ids, retired and invented ids', () =
   assert.equal(chooseGeminiModels(['gemini-2.5-flash', 'gemini-2.5-pro'], 'gemini-1.5-pro').primary, 'gemini-2.5-pro', 'retired pro -> best pro');
   assert.equal(chooseGeminiModels(ids, 'gemini-3.8-flash').primary, 'gemini-2.5-flash', 'invented id -> best flash');
   assert.equal(chooseGeminiModels(ids, '').primary, 'gemini-2.5-flash');
-  assert.deepEqual(chooseGeminiModels(null, 'gemini-auto'), { primary: 'gemini-2.5-flash', fallback: null }, 'listing failed: sensible default');
+  assert.deepEqual(chooseGeminiModels(null, 'gemini-auto'), { primary: 'gemini-3.5-flash-lite', fallback: null }, 'listing failed: sensible default');
   assert.deepEqual(chooseGeminiModels(null, 'gemini-2.0-flash'), { primary: 'gemini-2.0-flash', fallback: null }, 'listing failed: pass explicit id through');
 });
 
