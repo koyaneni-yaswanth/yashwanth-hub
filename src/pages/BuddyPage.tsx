@@ -361,8 +361,13 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
   };
 
   const handleClearConversation = async () => {
+    AIGateway.cancel();
+    setStreamingReply('');
+    setErrorBanner(null);
+    setInput('');
     setMessages([]);
     setAttachedImages([]);
+    setVisualState('idle');
     await CompanionService.saveConversationMessages([], 'executive');
   };
 
@@ -1138,7 +1143,26 @@ export const BuddyPage: React.FC<BuddyPageProps> = ({ onNavigate }) => {
           <p className="text-xs text-slate-400 mt-0.5 truncate">{topInsight.detail}</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleClearConversation()}
+            title="Start a fresh JARVIS chat"
+            className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-slate-200 cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>New Chat</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleClearConversation()}
+            disabled={messages.length === 0 && !streamingReply}
+            title="Clear current chat history"
+            className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-rose-500/15 hover:border-rose-400/35 hover:text-rose-200 disabled:opacity-40 disabled:pointer-events-none text-slate-300 cursor-pointer"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>Clear</span>
+          </button>
           {pendingApprovals.length > 0 ? (
             <button
               type="button"
