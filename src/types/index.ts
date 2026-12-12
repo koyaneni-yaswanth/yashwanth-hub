@@ -365,7 +365,8 @@ export type GoogleServiceKey =
   | 'photos'
   | 'tasks'
   | 'contacts'
-  | 'docs';
+  | 'docs'
+  | 'sheets';
 
 export interface GoogleServiceStatus {
   enabled: boolean;

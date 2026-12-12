@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { evaluateOwnerIdentity } from '../../src/lib/ownerAllowlist.ts';
 
 // Server-side Supabase client initialization
 const rawUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
@@ -120,6 +121,25 @@ export async function resolveAuthenticatedUser(
         authenticated: false,
         userId: null,
         error: error?.message || 'Invalid or expired Supabase user session.',
+      };
+    }
+    const googleIdentity = Array.isArray(data.user.identities)
+      ? data.user.identities.find((i: any) => i?.provider === 'google')
+      : null;
+    const googleSub =
+      (typeof data.user.user_metadata?.sub === 'string' && data.user.user_metadata.sub) ||
+      (typeof googleIdentity?.id === 'string' && googleIdentity.id) ||
+      null;
+    const ownerCheck = evaluateOwnerIdentity({
+      email: data.user.email || null,
+      googleSub,
+      provider: data.user.app_metadata?.provider || null,
+    });
+    if (!ownerCheck.allowed) {
+      return {
+        authenticated: false,
+        userId: null,
+        error: ownerCheck.reason || 'Unauthorized: account is not on the owner allowlist.',
       };
     }
     return {

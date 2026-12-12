@@ -9,10 +9,11 @@ export const SERVICE_SCOPES: Record<GoogleServiceKey | 'identity', string> = {
   tasks: 'https://www.googleapis.com/auth/tasks',
   contacts: 'https://www.googleapis.com/auth/contacts.readonly',
   docs: 'https://www.googleapis.com/auth/drive.file',
+  sheets: 'https://www.googleapis.com/auth/spreadsheets',
 };
 
 export const GOOGLE_SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
-export const ALL_GOOGLE_SCOPES = `${Object.values(SERVICE_SCOPES).join(' ')} ${GOOGLE_SHEETS_SCOPE}`;
+export const ALL_GOOGLE_SCOPES = `${Object.values(SERVICE_SCOPES).join(' ')}`;
 
 export const DEFAULT_GOOGLE_SERVICES_LIST: (GoogleServiceKey | 'identity')[] = [
   'identity',
@@ -22,6 +23,7 @@ export const DEFAULT_GOOGLE_SERVICES_LIST: (GoogleServiceKey | 'identity')[] = [
   'tasks',
   'contacts',
   'photos',
+  'sheets',
 ];
 
 export interface OAuthCallbackResult {
@@ -65,6 +67,7 @@ export function getDefaultGoogleServices(): Record<GoogleServiceKey, GoogleServi
     tasks: { enabled: false, authorized: false },
     contacts: { enabled: false, authorized: false },
     docs: { enabled: false, authorized: false },
+    sheets: { enabled: false, authorized: false },
   };
 }
 

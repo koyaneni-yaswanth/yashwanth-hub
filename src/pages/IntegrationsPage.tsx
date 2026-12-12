@@ -31,6 +31,7 @@ import {
   Key,
   ShieldCheck,
   UserCheck,
+  FileText,
 } from 'lucide-react';
 import { db } from '../db';
 import type { GoogleServiceKey } from '../types';
@@ -41,6 +42,7 @@ import { NeoSapienService } from '../services/neoSapienService';
 import { NeoSapienMemoryService } from '../services/neoSapienMemoryService';
 import { NeoSapienMCPService, type McpToolDefinition } from '../services/neoSapienMcpService';
 import { DeviceFleetService } from '../services/deviceFleetService';
+import { getConfiguredOwnerAllowlist } from '../lib/ownerAllowlist';
 import { Badge } from '../components/common/Badge';
 import { IntegrationVaultService, type IntegrationStatusSummary } from '../services/integrationVaultService';
 
@@ -474,8 +476,10 @@ export const IntegrationsPage: React.FC = () => {
   };
 
   const isConnected = GoogleAuthService.isConnected();
+  const ownerAllowlist = getConfiguredOwnerAllowlist();
 
   const servicesList: { key: GoogleServiceKey; name: string; icon: any; description: string }[] = [
+    { key: 'sheets', name: 'Google Sheets (Expenses)', icon: FileText, description: 'Read/write expense & Pawan Shakti ledger sync (gid=584435399)' },
     { key: 'calendar', name: 'Google Calendar & Meet', icon: Calendar, description: 'Two-way event sync, conflict detection, and Meet conference generation' },
     { key: 'gmail', name: 'Gmail Intelligence', icon: Mail, description: 'Scan unread messages, detect supplier deadlines, create tasks & draft replies' },
     { key: 'drive', name: 'Google Drive & Docs', icon: HardDrive, description: 'Cloud file browser, Google Docs/Sheets/Slides creation, project linking' },
@@ -528,9 +532,14 @@ export const IntegrationsPage: React.FC = () => {
               </span>
             </div>
           </div>
-          <Badge variant={authState.user ? 'emerald' : authState.configured ? 'amber' : 'red'}>
-            {authState.user ? 'Authenticated' : authState.configured ? 'Signed Out' : 'Env Required'}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant={ownerAllowlist.configured ? 'emerald' : 'amber'}>
+              {ownerAllowlist.configured ? 'Owner Allowlist Active' : 'Allowlist Open (Set OWNER_GOOGLE_EMAIL)'}
+            </Badge>
+            <Badge variant={authState.user ? 'emerald' : authState.configured ? 'amber' : 'red'}>
+              {authState.user ? 'Authenticated' : authState.configured ? 'Signed Out' : 'Env Required'}
+            </Badge>
+          </div>
         </div>
 
         {!authState.configured ? (
@@ -569,9 +578,9 @@ export const IntegrationsPage: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-3">
-            {authMessage && (
-              <div className="p-2.5 rounded-lg bg-[var(--hub-bg)] border border-[var(--hub-line)] text-xs text-[var(--hub-ink)]">
-                {authMessage}
+            {(authState.unauthorizedError || authMessage) && (
+              <div className="p-2.5 rounded-lg bg-[var(--hub-bg)] border border-rose-500/40 text-xs text-rose-700 dark:text-rose-200">
+                {authState.unauthorizedError || authMessage}
               </div>
             )}
             <div className="flex flex-col sm:flex-row gap-2.5">

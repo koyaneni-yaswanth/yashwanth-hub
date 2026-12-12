@@ -1,4 +1,5 @@
 import { getSupabaseClient, getSupabaseConfig, isSupabaseConfigured } from '../../lib/supabase.ts';
+import { evaluateOwnerIdentity } from '../../lib/ownerAllowlist.ts';
 import { CapacitorService } from '../native/capacitorService.ts';
 import type { Session, User } from '@supabase/supabase-js';
 
@@ -7,6 +8,7 @@ export interface AuthState {
   loading: boolean;
   user: User | null;
   session: Session | null;
+  unauthorizedError?: string | null;
 }
 
 class SupabaseAuthManager {
@@ -32,11 +34,31 @@ class SupabaseAuthManager {
     if (!this.initialized) {
       this.initialized = true;
       client.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          const check = evaluateOwnerIdentity({
+            email: session.user.email || null,
+            googleSub: (session.user.user_metadata?.sub as string | undefined) || null,
+            provider: (session.user.app_metadata?.provider as string | undefined) || null,
+          });
+          if (!check.allowed) {
+            void client.auth.signOut();
+            this.state = {
+              configured: true,
+              loading: false,
+              user: null,
+              session: null,
+              unauthorizedError: check.reason || 'Unauthorized Google account.',
+            };
+            this.notify();
+            return;
+          }
+        }
         this.state = {
           configured: true,
           loading: false,
           user: session?.user ?? null,
           session: session ?? null,
+          unauthorizedError: null,
         };
         this.notify();
       });
@@ -47,11 +69,31 @@ class SupabaseAuthManager {
       if (error) {
         console.warn('[SupabaseAuth] getSession warning:', error.message);
       }
+      if (data?.session?.user) {
+        const check = evaluateOwnerIdentity({
+          email: data.session.user.email || null,
+          googleSub: (data.session.user.user_metadata?.sub as string | undefined) || null,
+          provider: (data.session.user.app_metadata?.provider as string | undefined) || null,
+        });
+        if (!check.allowed) {
+          await client.auth.signOut();
+          this.state = {
+            configured: true,
+            loading: false,
+            user: null,
+            session: null,
+            unauthorizedError: check.reason || 'Unauthorized Google account.',
+          };
+          this.notify();
+          return this.state;
+        }
+      }
       this.state = {
         configured: true,
         loading: false,
         user: data?.session?.user ?? null,
         session: data?.session ?? null,
+        unauthorizedError: null,
       };
     } catch (err: any) {
       console.warn('[SupabaseAuth] init error:', err?.message || err);
