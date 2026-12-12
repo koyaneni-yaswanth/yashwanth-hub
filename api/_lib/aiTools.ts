@@ -1382,24 +1382,24 @@ function formatGroundedPayload(params: {
 }): GroundedResponsePayload {
   const citations = Array.from(new Set(params.toolResults.flatMap((t) => t.citations)));
 
-  const lines: string[] = [params.headline, ''];
+  const lines: string[] = [`**${params.headline}**`, ''];
   if (params.verifiedFacts.length > 0) {
-    lines.push('### Verified Facts (from your workspace records)');
+    lines.push('**Verified Facts**');
     for (const f of params.verifiedFacts) lines.push(`- ${f}`);
     lines.push('');
   }
   if (params.estimates.length > 0) {
-    lines.push('### Targets / Estimates (Unverified until completed)');
+    lines.push('**Targets & Progress**');
     for (const e of params.estimates) lines.push(`- ${e}`);
     lines.push('');
   }
   if (params.recommendations.length > 0) {
-    lines.push('### Recommended Next Actions');
+    lines.push('**Next Moves**');
     for (const r of params.recommendations) lines.push(`- ${r}`);
     lines.push('');
   }
   if (params.unknowns.length > 0) {
-    lines.push('### Unknowns / Missing Evidence');
+    lines.push('**Unknowns**');
     for (const u of params.unknowns) lines.push(`- ${u}`);
   }
 

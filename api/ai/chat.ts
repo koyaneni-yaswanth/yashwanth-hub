@@ -1409,6 +1409,7 @@ export function createAiChatHandler(
 
       let lastError: ProviderError | null = null;
       const tried: string[] = [];
+      const failureReasons: string[] = [];
       // Keep a margin under maxDuration (60s) so the grounded fallback can still be sent.
       const deadlineMs = startTime + 52000;
 
@@ -1632,6 +1633,8 @@ export function createAiChatHandler(
             status: err.status,
             retryAfterMs: err.retryAfterMs,
           });
+          const pName = AI_PROVIDER_REGISTRY[candidateProvider]?.name || candidateProvider;
+          failureReasons.push(`${pName}: ${userFacingProviderMessage(lastError, pName)}`);
           if (wantsStream && tokensEmitted) {
             // The partial answer from this provider is discarded on the client before the next one streams.
             writeSseEvent(res, {
@@ -1662,7 +1665,7 @@ export function createAiChatHandler(
             providerMode: 'grounded_fallback_after_error',
             providerError: `${userFacingProviderMessage(lastError, lastProviderName)} (${lastError.type})`,
             providerErrorType: lastError.type,
-            providerNotice: `Every AI provider failed (tried: ${tried.join(', ')}). ${userFacingProviderMessage(lastError, lastProviderName)} This answer comes from your own workspace records.`,
+            providerNotice: `AI fallback active (tried: ${tried.join(' → ')}). ${failureReasons.join(' | ')} Showing your local workspace brief.`,
             provider: 'local_heuristic',
             modelId: 'grounded-chief-of-staff-v2',
             ...grounded,
