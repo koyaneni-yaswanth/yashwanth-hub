@@ -283,6 +283,8 @@ export const CORE_NAV_ITEMS: CoreNavItem[] = [
     children: [
       { tab: 'projects', label: 'Projects', description: 'Active portfolio & milestones' },
       { tab: 'tasks', label: 'Tasks', description: 'Priority board & due actions' },
+      { tab: 'goals', label: 'Goals & Habits', description: 'Milestones & 30-day consistency' },
+      { tab: 'finance', label: 'Finance & Expenses', description: 'Capital, Google Sheets sync & bills' },
       { tab: 'calendar', label: 'Calendar', description: 'Schedule & deadlines' },
       { tab: 'focus', label: 'Deep Work', description: 'Timed focus & distraction capture' },
     ],
